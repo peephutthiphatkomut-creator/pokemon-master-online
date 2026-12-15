@@ -4173,7 +4173,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
 
 
 <style>
-#adm-btn{position:fixed;right:12px;bottom:12px;z-index:99990;border:1px solid #65618c;border-radius:999px;padding:8px 14px;background:#2b2750;color:#ffd76b;font-weight:800;cursor:pointer;opacity:.85}
+#adm-btn{position:fixed;left:12px;bottom:12px;z-index:99990;border:1px solid #65618c;border-radius:999px;padding:8px 14px;background:#2b2750;color:#ffd76b;font-weight:800;cursor:pointer;opacity:.85}
 #adm-btn:hover{opacity:1}
 #adm-scrim{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:16px;background:rgba(8,8,20,.85);backdrop-filter:blur(6px)}
 #adm-scrim[hidden]{display:none}
@@ -4195,7 +4195,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
    the result into ADMIN_HASH below.  NOTE: this is a client-side game, so it is not real security. */
 (() => {
   "use strict";
-  const ADMIN_HASH = "d6b702f94809eb3e13953ddf90c5604c26a897a21dd955081cf7627099b43e37";
+  const ADMIN_HASH = "5e2b26a5e5370de2836efeb8d4a6d45b8aa3e7dc98baacd8ef52f3333b078dd9";
   const SESSION_FLAG = "pokemon_admin_unlocked_v1";
   const GK = "pokemon_gacha_cards_v3", EK = "pmc_complete_v4";
   const $ = id => document.getElementById(id);
