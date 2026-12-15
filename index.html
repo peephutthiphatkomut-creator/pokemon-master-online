@@ -4173,7 +4173,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
 
 
 <style>
-#adm-btn{position:fixed;left:12px;bottom:12px;z-index:99990;border:1px solid #65618c;border-radius:999px;padding:8px 14px;background:#2b2750;color:#ffd76b;font-weight:800;cursor:pointer;opacity:.85}
+#adm-btn{cursor:pointer}
 #adm-btn:hover{opacity:1}
 #adm-scrim{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:16px;background:rgba(8,8,20,.85);backdrop-filter:blur(6px)}
 #adm-scrim[hidden]{display:none}
@@ -4187,19 +4187,22 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
 #adm-msg{min-height:20px;font-size:13px;margin-top:8px}
 #adm-msg.ok{color:#7dffa0}#adm-msg.err{color:#ff8a8a}
 </style>
-<button id="adm-btn" type="button" aria-label="Admin">🛠 Admin</button>
 <div id="adm-scrim" hidden><div id="adm-card" role="dialog" aria-modal="true"></div></div>
 <script>
 /* Admin code system: ONE admin code. Only its SHA-256 hash is stored here, not the code itself.
-   To change the code: open the browser console, run  pokemonAdmin.hash("รหัสใหม่")  then paste
+   To change the code: open the browser console, run  pokemonAdmin.hash("รหัสใหม่")  (letters/digits only count, case ignored) then paste
    the result into ADMIN_HASH below.  NOTE: this is a client-side game, so it is not real security. */
 (() => {
   "use strict";
-  const ADMIN_HASH = "5e2b26a5e5370de2836efeb8d4a6d45b8aa3e7dc98baacd8ef52f3333b078dd9";
+  const ADMIN_HASH = "818c21af8e1ae76f788e2854d0cbf83eed90dcbea1b877fd3ac5de615d5ec131";
   const SESSION_FLAG = "pokemon_admin_unlocked_v1";
   const GK = "pokemon_gacha_cards_v3", EK = "pmc_complete_v4";
   const $ = id => document.getElementById(id);
-  const btn = $("adm-btn"), scrim = $("adm-scrim"), card = $("adm-card");
+  const scrim = $("adm-scrim"), card = $("adm-card");
+  const btn = document.createElement("button");
+  btn.id = "adm-btn"; btn.type = "button"; btn.className = "ghost"; btn.textContent = "🛠 Admin";
+  const bar = document.querySelector("#trainer-account-bar .tb-actions");
+  if (bar) bar.insertBefore(btn, $("trainer-logout")); else { btn.style.cssText = "position:fixed;left:12px;top:12px;z-index:99990"; document.body.appendChild(btn); }
   const store = () => window.pokemonGameStorage || localStorage;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -4227,7 +4230,8 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
     }
     return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
   }
-  window.pokemonAdmin = { hash: sha256 };
+  const norm = v => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  window.pokemonAdmin = { hash: v => sha256(norm(v)) };
 
   const unlocked = () => { try { return sessionStorage.getItem(SESSION_FLAG) === "1"; } catch (_) { return false; } };
   const say = (t, ok) => { const m = $("adm-msg"); if (m) { m.textContent = t || ""; m.className = ok ? "ok" : "err"; } };
@@ -4236,11 +4240,11 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
 
   function login() {
     card.innerHTML = `<h3><span>🔐 รหัสแอดมิน</span><button class="ghost" id="adm-x" type="button">ปิด</button></h3>
-      <input id="adm-code" type="password" autocomplete="off" placeholder="ใส่รหัสแอดมิน">
+      <input id="adm-code" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ใส่รหัสแอดมิน">
       <button id="adm-go" type="button">ยืนยัน</button><div id="adm-msg"></div>`;
     $("adm-x").onclick = close;
     const go = () => {
-      if (sha256($("adm-code").value.trim()) === ADMIN_HASH) { try { sessionStorage.setItem(SESSION_FLAG, "1"); } catch (_) {} panel(); }
+      if (sha256(norm($("adm-code").value)) === ADMIN_HASH) { try { sessionStorage.setItem(SESSION_FLAG, "1"); } catch (_) {} panel(); }
       else say("รหัสไม่ถูกต้อง");
     };
     $("adm-go").onclick = go; $("adm-code").onkeydown = e => { if (e.key === "Enter") go(); };
@@ -4270,6 +4274,13 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
         <input id="adm-plv" type="number" min="1" max="100" placeholder="เลเวล (1–100)"></div>
         <select id="adm-rar"><option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option></select>
         <button id="adm-give" type="button">ให้ Pokémon</button></div>
+      <div class="sec"><b>🌐 ส่งให้ผู้เล่นอื่น (ออนไลน์)</b>
+        <input id="adm-to" list="adm-users" autocomplete="off" placeholder="ชื่อ Trainer ผู้รับ"><datalist id="adm-users"></datalist>
+        <select id="adm-gt"><option value="coins">Coins</option><option value="pokemon">Pokémon</option></select>
+        <input id="adm-gamt" type="number" min="1" placeholder="จำนวน Coins หรือ Pokédex ID">
+        <div class="row"><input id="adm-glv" type="number" min="1" max="100" placeholder="เลเวล (Pokémon)">
+        <select id="adm-grar"><option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option></select></div>
+        <button id="adm-send" type="button">ส่งให้ผู้เล่น</button></div>
       <div class="sec"><b>⚙️ อื่น ๆ</b><br>
         <button id="adm-maxlv" class="ghost" type="button">เลเวลทุกตัว = 100</button>
         <button id="adm-free" class="ghost" type="button">รีเซ็ตสุ่มฟรีวันนี้</button>
@@ -4295,8 +4306,77 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
       writeJSON(GK, g); reloadSoon("ตั้งเลเวลทุกตัวเป็น 100 แล้ว.");
     };
     $("adm-free").onclick = () => { const g = readJSON(GK); g.lastFreeDate = ""; writeJSON(GK, g); reloadSoon("รีเซ็ตสุ่มฟรีแล้ว."); };
+    fb("players", "GET", null, "?shallow=true").then(d => {
+      const dl = $("adm-users"); if (!dl || !d) return;
+      Object.keys(d).forEach(n => { const o = document.createElement("option"); o.value = decodeURIComponent(n); dl.appendChild(o); });
+    }).catch(() => {});
+    $("adm-send").onclick = async () => {
+      const to = $("adm-to").value.trim().toLowerCase(), type = $("adm-gt").value, n = Math.floor(Number($("adm-gamt").value));
+      if (!/^[a-z0-9_]{3,20}$/.test(to)) return say("ใส่ชื่อ Trainer ผู้รับให้ถูกต้อง");
+      if (!dbUrl()) return say("ยังไม่ได้ตั้งลิงก์ออนไลน์ — กดปุ่มออนไลน์ในเกมแล้วใส่ลิงก์ Firebase ก่อน");
+      let gift;
+      if (type === "coins") {
+        if (!(n >= 1)) return say("ใส่จำนวน Coins");
+        gift = { type: "coins", amt: Math.min(n, 1000000000), ts: Date.now() };
+      } else {
+        if (!(n >= 1 && n <= 1025)) return say("Pokédex ID ต้องอยู่ระหว่าง 1–1025");
+        let name = "pokemon-" + n;
+        try { const r = await fetch("https://pokeapi.co/api/v2/pokemon-species/" + n); if (r.ok) name = (await r.json()).name || name; } catch (_) {}
+        gift = { type: "pokemon", id: n, name, rar: $("adm-grar").value, lv: Math.min(100, Math.max(1, Math.floor(Number($("adm-glv").value)) || 1)), ts: Date.now() };
+      }
+      try { await fb("gifts/" + encodeURIComponent(to), "POST", gift); say("ส่งให้ " + to + " แล้ว (เขาจะได้รับตอนเปิดเกม)", true); }
+      catch (e) { say("ส่งไม่สำเร็จ: " + e.message); }
+    };
     $("adm-lock").onclick = () => { try { sessionStorage.removeItem(SESSION_FLAG); } catch (_) {} login(); };
   }
+
+  function dbUrl() { try { return (localStorage.getItem("pk_online_db") || "").replace(/\/+$/, ""); } catch (_) { return ""; } }
+  async function fb(path, method, body, query) {
+    const u = dbUrl(); if (!u) throw new Error("no-url");
+    const r = await fetch(u + "/" + path + ".json" + (query || ""), { method, headers: { "Content-Type": "application/json" }, body: body == null ? undefined : JSON.stringify(body) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }
+  function giftToast(t) {
+    const d = document.createElement("div");
+    d.textContent = t;
+    d.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:100001;max-width:92vw;padding:10px 16px;border-radius:12px;background:#ffd76b;color:#211b31;font-weight:800;text-align:center";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 7000);
+  }
+  let claiming = false;
+  async function claimGifts() {
+    const me = window.__pokemonLoadedUser || "guest";
+    if (claiming || me === "guest" || !dbUrl()) return;
+    claiming = true;
+    try {
+      const path = "gifts/" + encodeURIComponent(me);
+      const d = await fb(path, "GET");
+      if (!d || typeof d !== "object") return;
+      const RARS = ["Common", "Rare", "Epic", "Legend", "Mystical"];
+      let reload = false; const msgs = [];
+      for (const [id, g] of Object.entries(d)) {
+        if (!g || typeof g !== "object") continue;
+        try { await fb(path + "/" + encodeURIComponent(id), "DELETE"); } catch (_) { continue; }
+        if (g.type === "coins") {
+          const n = Math.min(1000000000, Math.max(0, Math.floor(Number(g.amt)) || 0));
+          if (n && window.pokemonWallet) { window.pokemonWallet.add(n); msgs.push("+" + n + " Coins"); }
+        } else if (g.type === "pokemon") {
+          const pid = Math.floor(Number(g.id));
+          if (!(pid >= 1 && pid <= 1025)) continue;
+          const name = /^[a-z0-9' .-]{1,40}$/i.test(String(g.name || "")) ? String(g.name) : "pokemon-" + pid;
+          const rar = RARS.includes(g.rar) ? g.rar : "Common";
+          const lv = Math.min(100, Math.max(1, Math.floor(Number(g.lv)) || 1));
+          const gd = readJSON(GK); gd.collection = gd.collection || {};
+          const old = gd.collection[pid] || {};
+          gd.collection[pid] = { ...old, name: old.name || name, count: (old.count || 0) + 1, shinyCount: old.shinyCount || 0, rarity: rar, lv: Math.max(old.lv || 1, lv), xp: old.xp || 0 };
+          writeJSON(GK, gd); reload = true; msgs.push(name);
+        }
+      }
+      if (msgs.length) giftToast("🎁 แอดมินส่งของให้คุณ: " + msgs.join(", "));
+      if (reload) setTimeout(() => location.reload(), 2500);
+    } catch (_) {} finally { claiming = false; }
+  }
+  setTimeout(claimGifts, 2500); setInterval(claimGifts, 30000);
 
   btn.onclick = open;
   scrim.addEventListener("click", e => { if (e.target === scrim) close(); });
