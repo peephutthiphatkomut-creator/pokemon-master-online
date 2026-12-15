@@ -4174,17 +4174,19 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
 
 <style>
 #adm-btn{cursor:pointer}
-#adm-btn:hover{opacity:1}
 #adm-scrim{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:16px;background:rgba(8,8,20,.85);backdrop-filter:blur(6px)}
 #adm-scrim[hidden]{display:none}
-#adm-card{width:min(460px,100%);max-height:90vh;overflow:auto;background:#1c1c32;color:#f6f5ff;border:1px solid #424264;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#adm-card{width:min(480px,100%);max-height:90vh;overflow:auto;background:#1c1c32;color:#f6f5ff;border:1px solid #424264;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #adm-card h3{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
 #adm-card input,#adm-card select{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 8px;border-radius:8px;border:1px solid #424264;background:#12121f;color:#fff}
 #adm-card button{border:0;border-radius:8px;padding:9px 12px;background:#ffd76b;color:#211b31;font-weight:800;cursor:pointer;margin:2px 4px 2px 0}
 #adm-card button.ghost{background:#3b365f;color:#fff;border:1px solid #65618c}
 #adm-card .sec{border-top:1px solid #424264;margin-top:10px;padding-top:10px}
+#adm-card details{border-top:1px solid #424264;margin-top:10px;padding-top:10px}
+#adm-card summary{font-weight:800;cursor:pointer;margin-bottom:6px}
+#adm-card small{color:#b8b8d0;font-size:12px}
 #adm-card .row{display:flex;gap:8px}
-#adm-msg{min-height:20px;font-size:13px;margin-top:8px}
+#adm-msg{min-height:20px;font-size:13px;margin-top:10px}
 #adm-msg.ok{color:#7dffa0}#adm-msg.err{color:#ff8a8a}
 </style>
 <div id="adm-scrim" hidden><div id="adm-card" role="dialog" aria-modal="true"></div></div>
@@ -4196,7 +4198,11 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
   "use strict";
   const ADMIN_HASH = "818c21af8e1ae76f788e2854d0cbf83eed90dcbea1b877fd3ac5de615d5ec131";
   const SESSION_FLAG = "pokemon_admin_unlocked_v1";
-  const GK = "pokemon_gacha_cards_v3", EK = "pmc_complete_v4";
+  const GK = "pokemon_gacha_cards_v3", EK = "pmc_complete_v4", ADV = "pokemon_adventure_kanto_v1";
+  const GROUPS = {"general": {"candy": "🍬 Rare Candy", "s": "🍪 EXP Snack S", "m": "🍖 EXP Snack M", "l": "🍱 EXP Snack L", "box": "🎁 Mystery Box", "boost": "⚡ Training Boost", "potion": "🧪 Potion", "super": "💧 Super Potion", "xatk": "💥 X Attack", "revive": "💎 Revive"}, "held": {"leftovers": "🥪 Leftovers", "choiceband": "🧣 Choice Band", "choicespecs": "👓 Choice Specs", "assaultvest": "🦺 Assault Vest", "eviolite": "🛡️ Eviolite", "lifeorb": "🔮 Life Orb", "muscleband": "💪 Muscle Band", "wiseglasses": "🕶️ Wise Glasses", "focusash": "🪶 Focus Sash", "rockyhelmet": "⛑️ Rocky Helmet", "shellbell": "🐚 Shell Bell", "expertbelt": "🥋 Expert Belt", "charcoal": "🔥 Charcoal", "mysticwater": "💧 Mystic Water", "magnet": "🧲 Magnet", "miracleseed": "🌱 Miracle Seed", "nevermeltice": "❄️ Never-Melt Ice", "softsand": "🏜️ Soft Sand", "blackglasses": "🌑 Black Glasses", "twistedspoon": "🥄 Twisted Spoon", "dragonfang": "🐉 Dragon Fang", "metalcoat": "⚙️ Metal Coat", "poisonbarb": "☠️ Poison Barb", "sharpbeak": "🪶 Sharp Beak", "hardstone": "🪨 Hard Stone", "silverpowder": "🦋 Silver Powder", "spelltag": "👻 Spell Tag", "blackbelt": "🥋 Black Belt", "pixieplate": "🧚 Pixie Plate", "sharpclaw": "🗡️ Razor Claw", "scopelens": "🔭 Scope Lens"}, "skill": {"tm_normal": "📜 TM Normal · Body Slam", "tm_fire": "📜 TM Fire · Flamethrower", "tm_water": "📜 TM Water · Surf", "tm_electric": "📜 TM Electric · Thunderbolt", "tm_grass": "📜 TM Grass · Energy Ball", "tm_ice": "📜 TM Ice · Ice Beam", "tm_fighting": "📜 TM Fighting · Brick Break", "tm_poison": "📜 TM Poison · Sludge Bomb", "tm_ground": "📜 TM Ground · Earthquake", "tm_flying": "📜 TM Flying · Air Slash", "tm_psychic": "📜 TM Psychic · Psychic", "tm_bug": "📜 TM Bug · Bug Buzz", "tm_rock": "📜 TM Rock · Rock Slide", "tm_ghost": "📜 TM Ghost · Shadow Ball", "tm_dragon": "📜 TM Dragon · Dragon Pulse", "tm_dark": "📜 TM Dark · Dark Pulse", "tm_steel": "📜 TM Steel · Flash Cannon", "tm_fairy": "📜 TM Fairy · Moonblast", "tm_normal_extra1": "📜 TM NORMAL · Hyper Voice", "tm_normal_extra2": "📜 TM NORMAL · Facade", "tm_fire_extra1": "📜 TM FIRE · Fire Blast", "tm_fire_extra2": "📜 TM FIRE · Flame Charge", "tm_water_extra1": "📜 TM WATER · Water Pulse", "tm_water_extra2": "📜 TM WATER · Aqua Tail", "tm_electric_extra1": "📜 TM ELECTRIC · Discharge", "tm_electric_extra2": "📜 TM ELECTRIC · Volt Switch", "tm_grass_extra1": "📜 TM GRASS · Leaf Blade", "tm_grass_extra2": "📜 TM GRASS · Giga Drain", "tm_ice_extra1": "📜 TM ICE · Blizzard", "tm_ice_extra2": "📜 TM ICE · Icicle Crash", "tm_fighting_extra1": "📜 TM FIGHTING · Aura Sphere", "tm_fighting_extra2": "📜 TM FIGHTING · Drain Punch", "tm_poison_extra1": "📜 TM POISON · Poison Jab", "tm_poison_extra2": "📜 TM POISON · Venoshock", "tm_ground_extra1": "📜 TM GROUND · Bulldoze", "tm_ground_extra2": "📜 TM GROUND · Drill Run", "tm_flying_extra1": "📜 TM FLYING · Aerial Ace", "tm_flying_extra2": "📜 TM FLYING · Hurricane", "tm_psychic_extra1": "📜 TM PSYCHIC · Psyshock", "tm_psychic_extra2": "📜 TM PSYCHIC · Future Sight", "tm_bug_extra1": "📜 TM BUG · X-Scissor", "tm_bug_extra2": "📜 TM BUG · U-turn", "tm_rock_extra1": "📜 TM ROCK · Power Gem", "tm_rock_extra2": "📜 TM ROCK · Rock Blast", "tm_ghost_extra1": "📜 TM GHOST · Hex", "tm_ghost_extra2": "📜 TM GHOST · Phantom Force", "tm_dragon_extra1": "📜 TM DRAGON · Dragon Claw", "tm_dragon_extra2": "📜 TM DRAGON · Outrage", "tm_dark_extra1": "📜 TM DARK · Crunch", "tm_dark_extra2": "📜 TM DARK · Night Slash", "tm_steel_extra1": "📜 TM STEEL · Iron Head", "tm_steel_extra2": "📜 TM STEEL · Meteor Mash", "tm_fairy_extra1": "📜 TM FAIRY · Dazzling Gleam", "tm_fairy_extra2": "📜 TM FAIRY · Play Rough"}};
+  const ITEMS = Object.assign({}, GROUPS.general, GROUPS.held, GROUPS.skill);
+  const RARS = ["Common", "Rare", "Epic", "Legend", "Mystical"];
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const $ = id => document.getElementById(id);
   const scrim = $("adm-scrim"), card = $("adm-card");
   const btn = document.createElement("button");
@@ -4206,7 +4212,6 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
   const store = () => window.pokemonGameStorage || localStorage;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-  /* ---- SHA-256 (pure JS so it also works on file://) ---- */
   function sha256(str) {
     const m = new TextEncoder().encode(str), l = m.length, K = [], H = [];
     for (let n = 2, c = 0; c < 64; n++) {
@@ -4238,19 +4243,6 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
   const open = () => { scrim.hidden = false; unlocked() ? panel() : login(); };
   const close = () => { scrim.hidden = true; };
 
-  function login() {
-    card.innerHTML = `<h3><span>🔐 รหัสแอดมิน</span><button class="ghost" id="adm-x" type="button">ปิด</button></h3>
-      <input id="adm-code" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ใส่รหัสแอดมิน">
-      <button id="adm-go" type="button">ยืนยัน</button><div id="adm-msg"></div>`;
-    $("adm-x").onclick = close;
-    const go = () => {
-      if (sha256(norm($("adm-code").value)) === ADMIN_HASH) { try { sessionStorage.setItem(SESSION_FLAG, "1"); } catch (_) {} panel(); }
-      else say("รหัสไม่ถูกต้อง");
-    };
-    $("adm-go").onclick = go; $("adm-code").onkeydown = e => { if (e.key === "Enter") go(); };
-    setTimeout(() => $("adm-code").focus(), 50);
-  }
-
   function readJSON(k) { try { return JSON.parse(store().getItem(k) || "{}") || {}; } catch (_) { return {}; } }
   function writeJSON(k, v) { store().setItem(k, JSON.stringify(v)); }
   const coins = () => (window.pokemonWallet ? window.pokemonWallet.getBalance() : Number(readJSON(EK).coins) || 0);
@@ -4260,76 +4252,6 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
     else { const d = readJSON(EK); d.coins = v; writeJSON(EK, d); }
     return v;
   };
-  const reloadSoon = t => { say(t + " กำลังรีโหลด…", true); setTimeout(() => location.reload(), 700); };
-
-  function panel() {
-    const me = window.__pokemonLoadedUser || "guest";
-    card.innerHTML = `<h3><span>🛠 แผงแอดมิน</span><button class="ghost" id="adm-x" type="button">ปิด</button></h3>
-      <div>บัญชี: <b>${esc(me)}</b> · Coins ตอนนี้: <b id="adm-coins">${coins()}</b></div>
-      <div class="sec"><b>💰 Coins</b>
-        <input id="adm-amt" type="number" min="0" placeholder="จำนวน Coins">
-        <button id="adm-add" type="button">เพิ่ม</button><button id="adm-set" class="ghost" type="button">ตั้งค่าเป็น</button></div>
-      <div class="sec"><b>🎴 ให้ Pokémon</b>
-        <div class="row"><input id="adm-pid" type="number" min="1" max="1025" placeholder="Pokédex ID (1–1025)">
-        <input id="adm-plv" type="number" min="1" max="100" placeholder="เลเวล (1–100)"></div>
-        <select id="adm-rar"><option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option></select>
-        <button id="adm-give" type="button">ให้ Pokémon</button></div>
-      <div class="sec"><b>🌐 ส่งให้ผู้เล่นอื่น (ออนไลน์)</b>
-        <input id="adm-to" list="adm-users" autocomplete="off" placeholder="ชื่อ Trainer ผู้รับ"><datalist id="adm-users"></datalist>
-        <select id="adm-gt"><option value="coins">Coins</option><option value="pokemon">Pokémon</option></select>
-        <input id="adm-gamt" type="number" min="1" placeholder="จำนวน Coins หรือ Pokédex ID">
-        <div class="row"><input id="adm-glv" type="number" min="1" max="100" placeholder="เลเวล (Pokémon)">
-        <select id="adm-grar"><option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option></select></div>
-        <button id="adm-send" type="button">ส่งให้ผู้เล่น</button></div>
-      <div class="sec"><b>⚙️ อื่น ๆ</b><br>
-        <button id="adm-maxlv" class="ghost" type="button">เลเวลทุกตัว = 100</button>
-        <button id="adm-free" class="ghost" type="button">รีเซ็ตสุ่มฟรีวันนี้</button>
-        <button id="adm-lock" class="ghost" type="button">🔒 ล็อกแอดมิน</button></div>
-      <div id="adm-msg"></div>`;
-    $("adm-x").onclick = close;
-    const amt = () => Math.max(0, Math.floor(Number($("adm-amt").value) || 0));
-    $("adm-add").onclick = () => { const n = amt(); if (!n) return say("ใส่จำนวนก่อน"); $("adm-coins").textContent = setCoins(coins() + n); say("เพิ่ม Coins +" + n, true); };
-    $("adm-set").onclick = () => { $("adm-coins").textContent = setCoins(amt()); say("ตั้งค่า Coins แล้ว", true); };
-    $("adm-give").onclick = async () => {
-      const id = Math.floor(Number($("adm-pid").value)), lv = Math.min(100, Math.max(1, Math.floor(Number($("adm-plv").value)) || 1));
-      if (!(id >= 1 && id <= 1025)) return say("ID ต้องอยู่ระหว่าง 1–1025");
-      let name = "pokemon-" + id;
-      try { const r = await fetch("https://pokeapi.co/api/v2/pokemon-species/" + id); if (r.ok) name = (await r.json()).name || name; } catch (_) {}
-      const g = readJSON(GK); g.collection = g.collection || {};
-      const old = g.collection[id] || {};
-      g.collection[id] = { ...old, name: old.name || name, count: (old.count || 0) + 1, shinyCount: old.shinyCount || 0, rarity: $("adm-rar").value, lv: Math.max(old.lv || 1, lv), xp: old.xp || 0 };
-      writeJSON(GK, g); reloadSoon("ให้ " + name + " แล้ว.");
-    };
-    $("adm-maxlv").onclick = () => {
-      const g = readJSON(GK); const c = g.collection || {};
-      Object.values(c).forEach(v => { v.lv = 100; v.xp = 0; });
-      writeJSON(GK, g); reloadSoon("ตั้งเลเวลทุกตัวเป็น 100 แล้ว.");
-    };
-    $("adm-free").onclick = () => { const g = readJSON(GK); g.lastFreeDate = ""; writeJSON(GK, g); reloadSoon("รีเซ็ตสุ่มฟรีแล้ว."); };
-    fb("players", "GET", null, "?shallow=true").then(d => {
-      const dl = $("adm-users"); if (!dl || !d) return;
-      Object.keys(d).forEach(n => { const o = document.createElement("option"); o.value = decodeURIComponent(n); dl.appendChild(o); });
-    }).catch(() => {});
-    $("adm-send").onclick = async () => {
-      const to = $("adm-to").value.trim().toLowerCase(), type = $("adm-gt").value, n = Math.floor(Number($("adm-gamt").value));
-      if (!/^[a-z0-9_]{3,20}$/.test(to)) return say("ใส่ชื่อ Trainer ผู้รับให้ถูกต้อง");
-      if (!dbUrl()) return say("ยังไม่ได้ตั้งลิงก์ออนไลน์ — กดปุ่มออนไลน์ในเกมแล้วใส่ลิงก์ Firebase ก่อน");
-      let gift;
-      if (type === "coins") {
-        if (!(n >= 1)) return say("ใส่จำนวน Coins");
-        gift = { type: "coins", amt: Math.min(n, 1000000000), ts: Date.now() };
-      } else {
-        if (!(n >= 1 && n <= 1025)) return say("Pokédex ID ต้องอยู่ระหว่าง 1–1025");
-        let name = "pokemon-" + n;
-        try { const r = await fetch("https://pokeapi.co/api/v2/pokemon-species/" + n); if (r.ok) name = (await r.json()).name || name; } catch (_) {}
-        gift = { type: "pokemon", id: n, name, rar: $("adm-grar").value, lv: Math.min(100, Math.max(1, Math.floor(Number($("adm-glv").value)) || 1)), ts: Date.now() };
-      }
-      try { await fb("gifts/" + encodeURIComponent(to), "POST", gift); say("ส่งให้ " + to + " แล้ว (เขาจะได้รับตอนเปิดเกม)", true); }
-      catch (e) { say("ส่งไม่สำเร็จ: " + e.message); }
-    };
-    $("adm-lock").onclick = () => { try { sessionStorage.removeItem(SESSION_FLAG); } catch (_) {} login(); };
-  }
-
   function dbUrl() { try { return (localStorage.getItem("pk_online_db") || "").replace(/\/+$/, ""); } catch (_) { return ""; } }
   async function fb(path, method, body, query) {
     const u = dbUrl(); if (!u) throw new Error("no-url");
@@ -4337,6 +4259,87 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
   }
+
+  /* ---------- actions: one definition used for self AND for gifts to other players ---------- */
+  const int = (v, lo, hi, d) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  function sanitize(a) {
+    if (!a || typeof a !== "object") return null;
+    switch (a.type) {
+      case "coins": return { type: "coins", mode: a.mode === "set" ? "set" : "add", amt: int(a.amt, 0, 1e9, 0) };
+      case "tlevel": return { type: "tlevel", lv: int(a.lv, 1, 999, 1) };
+      case "pokemon": {
+        const id = int(a.id, 1, 1025, 0); if (!id) return null;
+        const name = /^[a-z0-9' .-]{1,40}$/i.test(String(a.name || "")) ? String(a.name) : "pokemon-" + id;
+        return { type: "pokemon", id, name, rar: RARS.includes(a.rar) ? a.rar : "Common", lv: int(a.lv, 1, 100, 1), star: int(a.star, 0, 5, 0), copies: int(a.copies, 1, 99, 1) };
+      }
+      case "item": return has(ITEMS, a.key) ? { type: "item", key: a.key, qty: int(a.qty, 1, 9999, 1) } : null;
+      case "allitems": return { type: "allitems", qty: int(a.qty, 1, 999, 10) };
+      case "allpokemon": return { type: "allpokemon", rar: RARS.includes(a.rar) ? a.rar : "Common", lv: int(a.lv, 1, 100, 1) };
+      case "boost": return { type: "boost", hours: int(a.hours, 1, 720, 1) };
+      case "maxlv": case "maxstar": case "freepull": return { type: a.type };
+      default: return null;
+    }
+  }
+  function describe(a) {
+    switch (a.type) {
+      case "coins": return a.mode === "set" ? "Coins = " + a.amt : "+" + a.amt + " Coins";
+      case "tlevel": return "เลเวลเทรนเนอร์ = " + a.lv;
+      case "pokemon": return a.name + " Lv." + a.lv + (a.star ? " ⭐" + a.star : "") + (a.copies > 1 ? " ×" + a.copies : "");
+      case "item": return (ITEMS[a.key] || a.key) + " ×" + a.qty;
+      case "allitems": return "ไอเท็มทุกชิ้น ×" + a.qty;
+      case "allpokemon": return "Pokémon ครบ 1,025 ตัว";
+      case "maxlv": return "Pokémon ทุกตัว Lv.100";
+      case "maxstar": return "Pokémon ทุกตัว ⭐5";
+      case "boost": return "Training Boost " + a.hours + " ชม.";
+      case "freepull": return "สุ่มฟรีรอบใหม่";
+    }
+    return "";
+  }
+  async function speciesNames() {
+    const names = {};
+    try {
+      const r = await fetch("https://pokeapi.co/api/v2/pokemon-species?limit=1025");
+      if (r.ok) (await r.json()).results.forEach(x => { const m = /\/(\d+)\/?$/.exec(x.url); if (m) names[+m[1]] = x.name; });
+    } catch (_) {}
+    return names;
+  }
+  /* returns true when the page must reload to show the change */
+  async function applyAction(a) {
+    const g = readJSON(GK); g.collection = g.collection || {}; g.bag = g.bag || {};
+    switch (a.type) {
+      case "coins": setCoins(a.mode === "set" ? a.amt : coins() + a.amt); return false;
+      case "tlevel": {
+        const e = readJSON(EK); e.xp = (a.lv - 1) * 100; writeJSON(EK, e);
+        const ad = readJSON(ADV); if (ad && typeof ad === "object" && "level" in ad) { ad.level = a.lv; ad.xp = 0; writeJSON(ADV, ad); }
+        return true;
+      }
+      case "pokemon": {
+        const old = g.collection[a.id] || {};
+        g.collection[a.id] = { ...old, name: old.name || a.name, count: (old.count || 0) + a.copies, shinyCount: old.shinyCount || 0, rarity: old.rarity || a.rar, lv: Math.max(old.lv || 1, a.lv), xp: old.xp || 0, star: Math.max(old.star || 0, a.star) };
+        break;
+      }
+      case "item": g.bag[a.key] = (g.bag[a.key] || 0) + a.qty; break;
+      case "allitems": Object.keys(ITEMS).forEach(k => { g.bag[k] = (g.bag[k] || 0) + a.qty; }); break;
+      case "allpokemon": {
+        const names = await speciesNames();
+        for (let id = 1; id <= 1025; id++) {
+          const old = g.collection[id];
+          if (old) old.lv = Math.max(old.lv || 1, a.lv);
+          else g.collection[id] = { name: names[id] || "pokemon-" + id, count: 1, shinyCount: 0, rarity: a.rar, lv: a.lv, xp: 0 };
+        }
+        break;
+      }
+      case "maxlv": Object.values(g.collection).forEach(v => { v.lv = 100; v.xp = 0; }); break;
+      case "maxstar": Object.values(g.collection).forEach(v => { v.star = 5; }); break;
+      case "boost": g.boost = Math.max(Date.now(), Number(g.boost) || 0) + a.hours * 3600000; break;
+      case "freepull": g.lastFreeDate = ""; break;
+      default: return false;
+    }
+    writeJSON(GK, g);
+    return true;
+  }
+
+  /* ---------- receive gifts sent by the admin (online) ---------- */
   function giftToast(t) {
     const d = document.createElement("div");
     d.textContent = t;
@@ -4352,31 +4355,115 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
       const path = "gifts/" + encodeURIComponent(me);
       const d = await fb(path, "GET");
       if (!d || typeof d !== "object") return;
-      const RARS = ["Common", "Rare", "Epic", "Legend", "Mystical"];
       let reload = false; const msgs = [];
-      for (const [id, g] of Object.entries(d)) {
-        if (!g || typeof g !== "object") continue;
+      for (const [id, raw] of Object.entries(d)) {
+        const a = sanitize(raw); if (!a) { try { await fb(path + "/" + encodeURIComponent(id), "DELETE"); } catch (_) {} continue; }
         try { await fb(path + "/" + encodeURIComponent(id), "DELETE"); } catch (_) { continue; }
-        if (g.type === "coins") {
-          const n = Math.min(1000000000, Math.max(0, Math.floor(Number(g.amt)) || 0));
-          if (n && window.pokemonWallet) { window.pokemonWallet.add(n); msgs.push("+" + n + " Coins"); }
-        } else if (g.type === "pokemon") {
-          const pid = Math.floor(Number(g.id));
-          if (!(pid >= 1 && pid <= 1025)) continue;
-          const name = /^[a-z0-9' .-]{1,40}$/i.test(String(g.name || "")) ? String(g.name) : "pokemon-" + pid;
-          const rar = RARS.includes(g.rar) ? g.rar : "Common";
-          const lv = Math.min(100, Math.max(1, Math.floor(Number(g.lv)) || 1));
-          const gd = readJSON(GK); gd.collection = gd.collection || {};
-          const old = gd.collection[pid] || {};
-          gd.collection[pid] = { ...old, name: old.name || name, count: (old.count || 0) + 1, shinyCount: old.shinyCount || 0, rarity: rar, lv: Math.max(old.lv || 1, lv), xp: old.xp || 0 };
-          writeJSON(GK, gd); reload = true; msgs.push(name);
-        }
+        try { if (await applyAction(a)) reload = true; msgs.push(describe(a)); } catch (_) {}
       }
       if (msgs.length) giftToast("🎁 แอดมินส่งของให้คุณ: " + msgs.join(", "));
       if (reload) setTimeout(() => location.reload(), 2500);
     } catch (_) {} finally { claiming = false; }
   }
   setTimeout(claimGifts, 2500); setInterval(claimGifts, 30000);
+
+  /* ---------- UI ---------- */
+  function login() {
+    card.innerHTML = `<h3><span>🔐 รหัสแอดมิน</span><button class="ghost" id="adm-x" type="button">ปิด</button></h3>
+      <input id="adm-code" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ใส่รหัสแอดมิน">
+      <button id="adm-go" type="button">ยืนยัน</button><div id="adm-msg"></div>`;
+    $("adm-x").onclick = close;
+    const go = () => {
+      if (sha256(norm($("adm-code").value)) === ADMIN_HASH) { try { sessionStorage.setItem(SESSION_FLAG, "1"); } catch (_) {} panel(); }
+      else say("รหัสไม่ถูกต้อง");
+    };
+    $("adm-go").onclick = go; $("adm-code").onkeydown = e => { if (e.key === "Enter") go(); };
+    setTimeout(() => { const c = $("adm-code"); if (c) c.focus(); }, 50);
+  }
+
+  const rarOpts = '<option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option>';
+  const itemOpts = () => [["general", "ทั่วไป / เพิ่มเลเวล"], ["held", "ของถือ"], ["skill", "คัมภีร์สกิล (TM)"]]
+    .map(([k, label]) => `<optgroup label="${label}">${Object.entries(GROUPS[k]).map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join("")}</optgroup>`).join("");
+
+  function panel() {
+    const me = window.__pokemonLoadedUser || "guest";
+    card.innerHTML = `<h3><span>🛠 แผงแอดมิน</span><button class="ghost" id="adm-x" type="button">ปิด</button></h3>
+      <div>บัญชีของคุณ: <b>${esc(me)}</b> · Coins: <b id="adm-coins">${coins()}</b></div>
+      <div class="sec"><b>🎯 ผู้รับ</b>
+        <input id="adm-to" list="adm-users" autocomplete="off" autocapitalize="none" placeholder="เว้นว่าง = ตัวเอง · หรือใส่ชื่อ Trainer คนอื่น"><datalist id="adm-users"></datalist>
+        <small id="adm-hint">ผู้เล่นอื่นต้องตั้งลิงก์ออนไลน์ไว้ จะได้รับตอนเปิดเกม</small></div>
+      <details open><summary>💰 Coins และเลเวลเทรนเนอร์</summary>
+        <input id="adm-amt" type="number" min="0" placeholder="จำนวน Coins">
+        <button id="adm-add" type="button">เพิ่ม Coins</button><button id="adm-set" class="ghost" type="button">ตั้งเป็น</button>
+        <input id="adm-tlv" type="number" min="1" max="999" placeholder="เลเวลเทรนเนอร์ (1–999)">
+        <button id="adm-tlvb" type="button">ตั้งเลเวลเทรนเนอร์</button></details>
+      <details><summary>🎴 Pokémon</summary>
+        <input id="adm-pid" type="number" min="1" max="1025" placeholder="Pokédex ID (1–1025)">
+        <div class="row"><input id="adm-plv" type="number" min="1" max="100" placeholder="เลเวล 1–100"><input id="adm-pst" type="number" min="0" max="5" placeholder="ดาว 0–5"></div>
+        <div class="row"><input id="adm-pcp" type="number" min="1" max="99" placeholder="จำนวนใบ"><select id="adm-rar">${rarOpts}</select></div>
+        <button id="adm-give" type="button">ให้ Pokémon</button>
+        <button id="adm-maxlv" class="ghost" type="button">ทุกตัว Lv.100</button>
+        <button id="adm-maxstar" class="ghost" type="button">ทุกตัว ⭐5</button>
+        <button id="adm-allpk" class="ghost" type="button">ให้ครบ 1,025 ตัว</button></details>
+      <details><summary>🎒 ไอเท็ม</summary>
+        <select id="adm-item">${itemOpts()}</select>
+        <input id="adm-iq" type="number" min="1" max="9999" placeholder="จำนวน">
+        <button id="adm-igive" type="button">ให้ไอเท็ม</button>
+        <button id="adm-iall" class="ghost" type="button">ไอเท็มทุกชิ้น ×10</button></details>
+      <details><summary>⚙️ อื่น ๆ</summary>
+        <button id="adm-boost" class="ghost" type="button">Training Boost 24 ชม.</button>
+        <button id="adm-free" class="ghost" type="button">รีเซ็ตสุ่มฟรีวันนี้</button>
+        <button id="adm-lock" class="ghost" type="button">🔒 ล็อกแอดมิน</button></details>
+      <div id="adm-msg"></div>`;
+    $("adm-x").onclick = close;
+    if (dbUrl()) fb("players", "GET", null, "?shallow=true").then(d => {
+      const dl = $("adm-users"); if (!dl || !d) return;
+      Object.keys(d).forEach(n => { const o = document.createElement("option"); o.value = decodeURIComponent(n); dl.appendChild(o); });
+    }).catch(() => {});
+
+    async function run(raw) {
+      const a = sanitize(raw); if (!a) return say("ข้อมูลไม่ถูกต้อง");
+      const to = $("adm-to").value.trim().toLowerCase();
+      if (!to || to === String(me).toLowerCase()) {
+        try {
+          say("กำลังทำ…", true);
+          const reload = await applyAction(a);
+          $("adm-coins").textContent = coins();
+          if (reload) { say("เสร็จแล้ว: " + describe(a) + " กำลังรีโหลด…", true); setTimeout(() => location.reload(), 700); }
+          else say("เสร็จแล้ว: " + describe(a), true);
+        } catch (e) { say("ผิดพลาด: " + e.message); }
+        return;
+      }
+      if (!/^[a-z0-9_]{3,20}$/.test(to)) return say("ชื่อ Trainer ผู้รับไม่ถูกต้อง");
+      if (!dbUrl()) return say("ยังไม่ได้ตั้งลิงก์ออนไลน์ — กดปุ่มออนไลน์ในเกมแล้วใส่ลิงก์ Firebase ก่อน");
+      try { await fb("gifts/" + encodeURIComponent(to), "POST", { ...a, ts: Date.now() }); say("ส่งให้ " + to + " แล้ว: " + describe(a), true); }
+      catch (e) { say("ส่งไม่สำเร็จ: " + e.message); }
+    }
+    const num = id => Number($(id).value);
+    $("adm-add").onclick = () => { if (!(num("adm-amt") >= 1)) return say("ใส่จำนวน Coins"); run({ type: "coins", mode: "add", amt: num("adm-amt") }); };
+    $("adm-set").onclick = () => { if ($("adm-amt").value === "") return say("ใส่จำนวน Coins"); run({ type: "coins", mode: "set", amt: num("adm-amt") }); };
+    $("adm-tlvb").onclick = () => { if (!(num("adm-tlv") >= 1)) return say("ใส่เลเวล"); run({ type: "tlevel", lv: num("adm-tlv") }); };
+    $("adm-give").onclick = async () => {
+      const id = Math.floor(num("adm-pid"));
+      if (!(id >= 1 && id <= 1025)) return say("ID ต้องอยู่ระหว่าง 1–1025");
+      let name = "pokemon-" + id;
+      try { const r = await fetch("https://pokeapi.co/api/v2/pokemon-species/" + id); if (r.ok) name = (await r.json()).name || name; } catch (_) {}
+      run({ type: "pokemon", id, name, rar: $("adm-rar").value, lv: num("adm-plv") || 1, star: num("adm-pst") || 0, copies: num("adm-pcp") || 1 });
+    };
+    $("adm-maxlv").onclick = () => run({ type: "maxlv" });
+    $("adm-maxstar").onclick = () => run({ type: "maxstar" });
+    let armed = false;
+    $("adm-allpk").onclick = () => {
+      if (!armed) { armed = true; $("adm-allpk").textContent = "กดอีกครั้งเพื่อยืนยัน"; setTimeout(() => { armed = false; const b = $("adm-allpk"); if (b) b.textContent = "ให้ครบ 1,025 ตัว"; }, 5000); return; }
+      armed = false; $("adm-allpk").textContent = "ให้ครบ 1,025 ตัว";
+      run({ type: "allpokemon", rar: $("adm-rar").value, lv: num("adm-plv") || 1 });
+    };
+    $("adm-igive").onclick = () => run({ type: "item", key: $("adm-item").value, qty: num("adm-iq") || 1 });
+    $("adm-iall").onclick = () => run({ type: "allitems", qty: 10 });
+    $("adm-boost").onclick = () => run({ type: "boost", hours: 24 });
+    $("adm-free").onclick = () => run({ type: "freepull" });
+    $("adm-lock").onclick = () => { try { sessionStorage.removeItem(SESSION_FLAG); } catch (_) {} login(); };
+  }
 
   btn.onclick = open;
   scrim.addEventListener("click", e => { if (e.target === scrim) close(); });
