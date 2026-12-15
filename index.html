@@ -4171,5 +4171,137 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
 })();
 </script>
 
+
+<style>
+#adm-btn{position:fixed;right:12px;bottom:12px;z-index:99990;border:1px solid #65618c;border-radius:999px;padding:8px 14px;background:#2b2750;color:#ffd76b;font-weight:800;cursor:pointer;opacity:.85}
+#adm-btn:hover{opacity:1}
+#adm-scrim{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:16px;background:rgba(8,8,20,.85);backdrop-filter:blur(6px)}
+#adm-scrim[hidden]{display:none}
+#adm-card{width:min(460px,100%);max-height:90vh;overflow:auto;background:#1c1c32;color:#f6f5ff;border:1px solid #424264;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#adm-card h3{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+#adm-card input,#adm-card select{width:100%;box-sizing:border-box;padding:10px;margin:4px 0 8px;border-radius:8px;border:1px solid #424264;background:#12121f;color:#fff}
+#adm-card button{border:0;border-radius:8px;padding:9px 12px;background:#ffd76b;color:#211b31;font-weight:800;cursor:pointer;margin:2px 4px 2px 0}
+#adm-card button.ghost{background:#3b365f;color:#fff;border:1px solid #65618c}
+#adm-card .sec{border-top:1px solid #424264;margin-top:10px;padding-top:10px}
+#adm-card .row{display:flex;gap:8px}
+#adm-msg{min-height:20px;font-size:13px;margin-top:8px}
+#adm-msg.ok{color:#7dffa0}#adm-msg.err{color:#ff8a8a}
+</style>
+<button id="adm-btn" type="button" aria-label="Admin">🛠 Admin</button>
+<div id="adm-scrim" hidden><div id="adm-card" role="dialog" aria-modal="true"></div></div>
+<script>
+/* Admin code system: ONE admin code. Only its SHA-256 hash is stored here, not the code itself.
+   To change the code: open the browser console, run  pokemonAdmin.hash("รหัสใหม่")  then paste
+   the result into ADMIN_HASH below.  NOTE: this is a client-side game, so it is not real security. */
+(() => {
+  "use strict";
+  const ADMIN_HASH = "d6b702f94809eb3e13953ddf90c5604c26a897a21dd955081cf7627099b43e37";
+  const SESSION_FLAG = "pokemon_admin_unlocked_v1";
+  const GK = "pokemon_gacha_cards_v3", EK = "pmc_complete_v4";
+  const $ = id => document.getElementById(id);
+  const btn = $("adm-btn"), scrim = $("adm-scrim"), card = $("adm-card");
+  const store = () => window.pokemonGameStorage || localStorage;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  /* ---- SHA-256 (pure JS so it also works on file://) ---- */
+  function sha256(str) {
+    const m = new TextEncoder().encode(str), l = m.length, K = [], H = [];
+    for (let n = 2, c = 0; c < 64; n++) {
+      let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; }
+      if (p) { K[c] = (Math.cbrt(n) % 1 * 4294967296) | 0; if (c < 8) H[c] = (Math.sqrt(n) % 1 * 4294967296) | 0; c++; }
+    }
+    const b = new Uint8Array(((l + 9 + 63) >> 6) << 6); b.set(m); b[l] = 0x80;
+    const dv = new DataView(b.buffer); dv.setUint32(b.length - 4, (l * 8) >>> 0, false); dv.setUint32(b.length - 8, Math.floor(l * 8 / 4294967296), false);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let i = 0; i < b.length; i += 64) {
+      const W = new Array(64);
+      for (let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4, false) | 0;
+      for (let t = 16; t < 64; t++) { const s0 = rotr(W[t-15],7)^rotr(W[t-15],18)^(W[t-15]>>>3), s1 = rotr(W[t-2],17)^rotr(W[t-2],19)^(W[t-2]>>>10); W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0; }
+      let [a, bb, c, d, e, f, g, h] = H;
+      for (let t = 0; t < 64; t++) {
+        const S1 = rotr(e,6)^rotr(e,11)^rotr(e,25), ch = (e & f) ^ (~e & g), t1 = (h + S1 + ch + K[t] + W[t]) | 0;
+        const S0 = rotr(a,2)^rotr(a,13)^rotr(a,22), mj = (a & bb) ^ (a & c) ^ (bb & c), t2 = (S0 + mj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+      }
+      H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+    }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+  }
+  window.pokemonAdmin = { hash: sha256 };
+
+  const unlocked = () => { try { return sessionStorage.getItem(SESSION_FLAG) === "1"; } catch (_) { return false; } };
+  const say = (t, ok) => { const m = $("adm-msg"); if (m) { m.textContent = t || ""; m.className = ok ? "ok" : "err"; } };
+  const open = () => { scrim.hidden = false; unlocked() ? panel() : login(); };
+  const close = () => { scrim.hidden = true; };
+
+  function login() {
+    card.innerHTML = `<h3><span>🔐 รหัสแอดมิน</span><button class="ghost" id="adm-x" type="button">ปิด</button></h3>
+      <input id="adm-code" type="password" autocomplete="off" placeholder="ใส่รหัสแอดมิน">
+      <button id="adm-go" type="button">ยืนยัน</button><div id="adm-msg"></div>`;
+    $("adm-x").onclick = close;
+    const go = () => {
+      if (sha256($("adm-code").value.trim()) === ADMIN_HASH) { try { sessionStorage.setItem(SESSION_FLAG, "1"); } catch (_) {} panel(); }
+      else say("รหัสไม่ถูกต้อง");
+    };
+    $("adm-go").onclick = go; $("adm-code").onkeydown = e => { if (e.key === "Enter") go(); };
+    setTimeout(() => $("adm-code").focus(), 50);
+  }
+
+  function readJSON(k) { try { return JSON.parse(store().getItem(k) || "{}") || {}; } catch (_) { return {}; } }
+  function writeJSON(k, v) { store().setItem(k, JSON.stringify(v)); }
+  const coins = () => (window.pokemonWallet ? window.pokemonWallet.getBalance() : Number(readJSON(EK).coins) || 0);
+  const setCoins = v => {
+    v = Math.max(0, Math.floor(Number(v) || 0));
+    if (window.pokemonWallet) window.pokemonWallet.setBalance(v);
+    else { const d = readJSON(EK); d.coins = v; writeJSON(EK, d); }
+    return v;
+  };
+  const reloadSoon = t => { say(t + " กำลังรีโหลด…", true); setTimeout(() => location.reload(), 700); };
+
+  function panel() {
+    const me = window.__pokemonLoadedUser || "guest";
+    card.innerHTML = `<h3><span>🛠 แผงแอดมิน</span><button class="ghost" id="adm-x" type="button">ปิด</button></h3>
+      <div>บัญชี: <b>${esc(me)}</b> · Coins ตอนนี้: <b id="adm-coins">${coins()}</b></div>
+      <div class="sec"><b>💰 Coins</b>
+        <input id="adm-amt" type="number" min="0" placeholder="จำนวน Coins">
+        <button id="adm-add" type="button">เพิ่ม</button><button id="adm-set" class="ghost" type="button">ตั้งค่าเป็น</button></div>
+      <div class="sec"><b>🎴 ให้ Pokémon</b>
+        <div class="row"><input id="adm-pid" type="number" min="1" max="1025" placeholder="Pokédex ID (1–1025)">
+        <input id="adm-plv" type="number" min="1" max="100" placeholder="เลเวล (1–100)"></div>
+        <select id="adm-rar"><option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option></select>
+        <button id="adm-give" type="button">ให้ Pokémon</button></div>
+      <div class="sec"><b>⚙️ อื่น ๆ</b><br>
+        <button id="adm-maxlv" class="ghost" type="button">เลเวลทุกตัว = 100</button>
+        <button id="adm-free" class="ghost" type="button">รีเซ็ตสุ่มฟรีวันนี้</button>
+        <button id="adm-lock" class="ghost" type="button">🔒 ล็อกแอดมิน</button></div>
+      <div id="adm-msg"></div>`;
+    $("adm-x").onclick = close;
+    const amt = () => Math.max(0, Math.floor(Number($("adm-amt").value) || 0));
+    $("adm-add").onclick = () => { const n = amt(); if (!n) return say("ใส่จำนวนก่อน"); $("adm-coins").textContent = setCoins(coins() + n); say("เพิ่ม Coins +" + n, true); };
+    $("adm-set").onclick = () => { $("adm-coins").textContent = setCoins(amt()); say("ตั้งค่า Coins แล้ว", true); };
+    $("adm-give").onclick = async () => {
+      const id = Math.floor(Number($("adm-pid").value)), lv = Math.min(100, Math.max(1, Math.floor(Number($("adm-plv").value)) || 1));
+      if (!(id >= 1 && id <= 1025)) return say("ID ต้องอยู่ระหว่าง 1–1025");
+      let name = "pokemon-" + id;
+      try { const r = await fetch("https://pokeapi.co/api/v2/pokemon-species/" + id); if (r.ok) name = (await r.json()).name || name; } catch (_) {}
+      const g = readJSON(GK); g.collection = g.collection || {};
+      const old = g.collection[id] || {};
+      g.collection[id] = { ...old, name: old.name || name, count: (old.count || 0) + 1, shinyCount: old.shinyCount || 0, rarity: $("adm-rar").value, lv: Math.max(old.lv || 1, lv), xp: old.xp || 0 };
+      writeJSON(GK, g); reloadSoon("ให้ " + name + " แล้ว.");
+    };
+    $("adm-maxlv").onclick = () => {
+      const g = readJSON(GK); const c = g.collection || {};
+      Object.values(c).forEach(v => { v.lv = 100; v.xp = 0; });
+      writeJSON(GK, g); reloadSoon("ตั้งเลเวลทุกตัวเป็น 100 แล้ว.");
+    };
+    $("adm-free").onclick = () => { const g = readJSON(GK); g.lastFreeDate = ""; writeJSON(GK, g); reloadSoon("รีเซ็ตสุ่มฟรีแล้ว."); };
+    $("adm-lock").onclick = () => { try { sessionStorage.removeItem(SESSION_FLAG); } catch (_) {} login(); };
+  }
+
+  btn.onclick = open;
+  scrim.addEventListener("click", e => { if (e.target === scrim) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !scrim.hidden) close(); });
+})();
+</script>
 </body>
 </html>
