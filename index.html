@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15152a">
-<meta name="app-version" content="7">
+<meta name="app-version" content="8">
 <title>Pokémon Encyclopedia | Pokédex</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -4365,7 +4365,7 @@ renderStats();renderStory();renderMap();renderTeam();renderQuests();
 window.pkAuth=(()=>{
 const L=localStorage,K='pk_fb_auth';let st=null;try{st=JSON.parse(L.getItem(K)||'null')}catch(e){}
 const save=()=>{try{L.setItem(K,JSON.stringify(st))}catch(e){}};
-const cl=v=>(v||'').replace(/[^A-Za-z0-9_-]/g,'');const key=()=>{let k=cl(L.getItem('pk_online_key'))||'AIzaSyCIAO9wHjP-2h9061ElPsAtqvaMnK_ase0';if(!k){k=cl(prompt('ใส่ Firebase Web API Key (Project settings > General)'));if(k)L.setItem('pk_online_key',k)}return k};
+const cl=v=>(v||'').replace(/[^A-Za-z0-9_-]/g,'');const key=()=>'AIzaSyCIAO9wHjP-2h9061ElPsAtqvaMnK_ase0';
 async function tok(){const k=key();if(!k)return'';
  if(st&&st.exp>Date.now()+60000)return st.id;
  if(st&&st.rt){const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+k,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(st.rt)});
@@ -4407,8 +4407,7 @@ function showServerSettings(){
   P.innerHTML=`<h3>🌐 ตั้งค่าเซิร์ฟเวอร์ออนไลน์</h3>
     <p class="ol-m">ใส่ Firebase Realtime Database URL เช่น https://ชื่อโปรเจกต์-default-rtdb.firebaseio.com หรือ https://ชื่อโปรเจกต์-default-rtdb.firebasedatabase.app</p>
     <input id="ol-url" type="url" inputmode="url" autocomplete="url" placeholder="https://xxxx-default-rtdb.firebaseio.com" value="${esc(URL_)}">
-    <input id="ol-key" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Firebase Web API Key (ขึ้นต้นด้วย AIza)" value="${esc(localStorage.getItem('pk_online_key')||'AIzaSyCIAO9wHjP-2h9061ElPsAtqvaMnK_ase0')}" style="width:100%;box-sizing:border-box;margin-top:6px">
-    <p class="ol-m" id="ol-url-msg">วางลิงก์ฐานข้อมูลและ API Key แล้วกดบันทึก</p>
+    <p class="ol-m" id="ol-url-msg">วางลิงก์ฐานข้อมูลแล้วกดบันทึก</p>
     <button class="ol-b" id="ol-ok">บันทึกลิงก์</button>
     <button class="ol-b g" id="ol-x">กลับ</button>`;
   $('ol-ok').onclick=()=>{
@@ -4419,7 +4418,7 @@ function showServerSettings(){
       $('ol-url-msg').textContent='❌ กรุณาใช้ Firebase URL ที่ขึ้นต้นด้วย https:// และไม่มี query/hash';return;
     }
     const clean=raw.replace(/\/+$/,'');
-    const kk=$('ol-key').value.replace(/[^A-Za-z0-9_-]/g,'');if(!kk){$('ol-url-msg').textContent='❌ กรุณาใส่ Web API Key (ขึ้นต้นด้วย AIza)';return}localStorage.setItem('pk_online_key',kk);localStorage.removeItem('pk_fb_auth');URL_=clean;
+    URL_=clean;
     localStorage.setItem('pk_online_db',clean);
     $('ol-url-msg').textContent='กำลังตรวจสอบการเชื่อมต่อ...';
     api('players').then(()=>{say('✅ บันทึกลิงก์เซิร์ฟเวอร์แล้ว');render()})
