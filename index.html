@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15152a">
+<meta name="app-version" content="6">
 <title>Pokémon Encyclopedia | Pokédex</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -658,7 +659,7 @@ footer{color:var(--muted);border-top:1px solid var(--line);margin-top:24px}
       <button type="submit" id="trainer-submit">เข้าสู่ระบบ</button>
     </form>
     <p id="trainer-login-message" class="msg" aria-live="polite"></p>
-    <p>ระบบจะจำบัญชีที่เข้าสู่ระบบไว้จนกว่าจะกด “ออกจากระบบ” • ข้อมูลเก็บในเบราว์เซอร์และอุปกรณ์นี้ ยังไม่ซิงก์ข้ามอุปกรณ์ จึงควรกด “💾 สำรองข้อมูล” เป็นระยะ<br>⚠️ บัญชีนี้ใช้แยกเซฟเกมบนเครื่องนี้เท่านั้น ไม่ใช่ระบบความปลอดภัยจริง อย่าใช้รหัสผ่านเดียวกับบัญชีอื่นของคุณ</p>
+    <p>ระบบจะจำบัญชีที่เข้าสู่ระบบไว้จนกว่าจะกด “ออกจากระบบ” • ข้อมูลเก็บในเบราว์เซอร์และอุปกรณ์นี้ ยังไม่ซิงก์ข้ามอุปกรณ์ จึงควรกด “💾 สำรองข้อมูล” เป็นระยะ<br>🔒 เซฟจะถูกเข้ารหัสเมื่อออกจากระบบหรือสลับบัญชี (ต้องเปิดผ่าน https หรือ localhost)<br>⚠️ บัญชีนี้ใช้แยกเซฟเกมบนเครื่องนี้เท่านั้น ไม่ใช่ระบบความปลอดภัยจริง อย่าใช้รหัสผ่านเดียวกับบัญชีอื่นของคุณ</p>
   </div>
 </div>
 <div id="trainer-modal" hidden>
@@ -2367,6 +2368,12 @@ button[hidden]{display:none!important}
 .tslot{display:flex;gap:12px;align-items:center;margin:8px 0}.tslot img{width:80px;height:80px;object-fit:contain}
 .owned[data-open]:hover{transform:translateY(-2px)}
 @media(prefers-reduced-motion:reduce){.card,.card img{animation:none!important}}
+
+.wc-stats{display:flex;flex-direction:column;gap:3px;margin:8px 0;width:100%;text-align:left}
+.wc-stats span{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:6px;background:rgba(0,0,0,.22);border-radius:8px;padding:4px 8px;line-height:1.25}
+.wc-stats small{grid-column:1;font-size:12px;color:#d5deea}
+.wc-stats i{grid-column:1;grid-row:2;font-style:normal;font-size:10px;color:#93a5ba}
+.wc-stats b{grid-column:2;grid-row:1/3;font-size:17px;color:#ffe08a;font-variant-numeric:tabular-nums}
 </style>
 <script>
 (() => {
@@ -2481,7 +2488,7 @@ button[hidden]{display:none!important}
       <div id="collection"><div class="result-note">ยังไม่มีการ์ดในแฟ้มสะสม</div></div>
     </div>
   </section>
-  <div class="actions"><button class="secondary" id="reset">รีเซ็ตข้อมูลกาชา</button></div>
+  <div class="actions"><button class="secondary" id="reset">ล้างผลการสุ่ม</button></div>
 </section>
 
 
@@ -2496,9 +2503,9 @@ button[hidden]{display:none!important}
 </section>
 <section id="shop" class="screen">
   <div class="section-title" style="margin:8px 0 14px"><button class="secondary" data-back>← กลับ</button><span class="pill">🪙 <b id="shopCoins">0</b></span></div>
-  <section class="panel"><h2 style="margin:0">🛒 ร้านค้าไอเท็ม</h2><p class="note">ซื้อและขายไอเท็มได้ พร้อมระบบต่อรองราคา โอกาสต่อรองสำเร็จ 50% · ซื้อ ×5 ลด 5% ตามปกติ</p><div id="shopMsg" class="note" style="color:#ffd166"></div><div class="shop-tools"><input id="shopSearch" type="search" placeholder="ค้นหาไอเท็ม..."><select id="shopCategory"><option value="all">ทุกหมวดหมู่</option><option value="held">อุปกรณ์สวมใส่</option><option value="level">ฝึกและเพิ่มเลเวล</option><option value="battle">ยาและไอเท็มต่อสู้</option><option value="skills">📜 คัมภีร์สกิล</option></select></div></section>
+  <section class="panel"><h2 style="margin:0">🛒 ร้านค้าไอเท็ม</h2><p class="note">ซื้อและขายไอเท็มได้ · กด 🤝 ต่อรอง แล้วพิมพ์ราคาที่ต้องการได้เอง เสนอต่ำเกินไปเจ้าของร้านจะหมดความอดทน · ซื้อ ×5 ลด 5% ตามปกติ</p><div id="shopMsg" class="note" style="color:#ffd166"></div><div class="shop-tools"><input id="shopSearch" type="search" placeholder="ค้นหาไอเท็ม..."><select id="shopCategory"><option value="all">ทุกหมวดหมู่</option><option value="held">อุปกรณ์สวมใส่</option><option value="level">ฝึกและเพิ่มเลเวล</option><option value="battle">ยาและไอเท็มต่อสู้</option><option value="skills">📜 คัมภีร์สกิล</option></select></div></section>
   <section class="panel" id="dailyBox"></section>
-  <div id="shopBody" class="banners"></div><section class="panel" style="margin-top:12px"><h3 style="margin:0 0 6px">💰 ขายไอเท็มให้ร้านค้า</h3><p class="note">ขายได้ในราคาเริ่มต้น 50% ของราคาหน้าร้าน หากต่อรองสำเร็จจะได้เพิ่มอีก 20% · ต่อรองสำเร็จ/ไม่สำเร็จ 50%/50%</p><div id="shopSellBody" class="banners"></div></section>
+  <div id="shopBody" class="banners"></div><section class="panel" style="margin-top:12px"><h3 style="margin:0 0 6px">💰 ขายไอเท็มให้ร้านค้า</h3><p class="note">ขายได้ในราคามาตรฐาน 50% ของราคาหน้าร้าน · กด 🤝 ต่อรอง แล้วพิมพ์ราคาที่อยากได้ ร้านยอมจ่ายไม่เท่ากันทุกครั้ง</p><div id="shopSellBody" class="banners"></div></section>
 </section>
 <section id="collectionView" class="screen">
   <div class="section-title" style="margin:8px 0 14px"><button class="secondary" data-back>← กลับหน้าหลัก</button><span class="pill" id="wardrobeCount">0 ตัว</span></div>
@@ -2916,19 +2923,127 @@ function renderShop(){renderDaily();
  $("shopCoins").textContent=readSharedCoins().toLocaleString("en-US");
  const q=($("shopSearch")?.value||"").trim().toLowerCase(),cat=$("shopCategory")?.value||"all";
  const list=Object.entries(SHOP_ITEMS).filter(([k,v])=>(cat==="all"||v.category===cat)&&(!q||k.toLowerCase().includes(q)||v.n.toLowerCase().includes(q)||v.d.toLowerCase().includes(q)));
- $("shopBody").innerHTML=list.length?list.map(([k,v])=>{const held=v.category==="held";return `<article class="banner"><h3>${v.n}</h3><div class="price">${v.p.toLocaleString("en-US")} Coins</div><p>${v.d}</p><p>มีอยู่ในกระเป๋า: <b>${state.bag[k]||0}</b>${held?" · อุปกรณ์ถือ":v.box?" · สุ่มไอเท็ม":""}</p><div class="actions" style="margin:0"><button data-buy="${k}:1">ซื้อ ×1</button><button class="secondary" data-haggle-buy="${k}">🤝 ต่อรองซื้อ ×1</button><button class="secondary" data-buy="${k}:5">×5 · ${shopPrice(k,5).toLocaleString("en-US")}</button></div></article>`}).join(""):'<div class="inventory-empty">ไม่พบไอเท็มที่ค้นหา</div>';
+ $("shopBody").innerHTML=list.length?list.map(([k,v])=>{const held=v.category==="held";return `<article class="banner"><h3>${v.n}</h3><div class="price">${v.p.toLocaleString("en-US")} Coins</div><p>${v.d}</p><p>มีอยู่ในกระเป๋า: <b>${state.bag[k]||0}</b>${held?" · อุปกรณ์ถือ":v.box?" · สุ่มไอเท็ม":""}</p><div class="actions" style="margin:0"><button data-buy="${k}:1">ซื้อ ×1</button><button class="secondary" data-haggle-buy="${k}">🤝 ต่อรอง</button><button class="secondary" data-buy="${k}:5">×5 · ${shopPrice(k,5).toLocaleString("en-US")}</button></div></article>`}).join(""):'<div class="inventory-empty">ไม่พบไอเท็มที่ค้นหา</div>';
  const sellable=Object.entries(SHOP_ITEMS).filter(([k])=>(state.bag[k]||0)>0);
- $("shopSellBody").innerHTML=sellable.length?sellable.map(([k,v])=>{const base=Math.max(1,Math.floor(v.p*.5));return `<article class="banner"><h3>${v.n}</h3><p>มีในกระเป๋า: <b>${state.bag[k]||0}</b> ชิ้น</p><div class="price">ราคารับซื้อ ${base.toLocaleString("en-US")} Coins/ชิ้น</div><div class="actions" style="margin:0"><button data-sell-item="${k}">ขาย ×1</button><button class="secondary" data-haggle-sell="${k}">🤝 ต่อรองขาย ×1</button></div></article>`}).join(""):'<div class="inventory-empty">ยังไม่มีไอเท็มในกระเป๋าสำหรับขาย</div>';
+ $("shopSellBody").innerHTML=sellable.length?sellable.map(([k,v])=>{const base=Math.max(1,Math.floor(v.p*.5));return `<article class="banner"><h3>${v.n}</h3><p>มีในกระเป๋า: <b>${state.bag[k]||0}</b> ชิ้น</p><div class="price">ราคารับซื้อ ${base.toLocaleString("en-US")} Coins/ชิ้น</div><div class="actions" style="margin:0"><button data-sell-item="${k}">ขาย ×1</button><button class="secondary" data-haggle-sell="${k}">🤝 ต่อรอง</button></div></article>`}).join(""):'<div class="inventory-empty">ยังไม่มีไอเท็มในกระเป๋าสำหรับขาย</div>';
+}
+const HG={cool:{}};let hg=null;
+function hgUI(){
+ if($("hgOverlay"))return;
+ const st=document.createElement("style");
+ st.textContent="#hgOverlay{position:absolute;left:0;top:0;width:100%;z-index:9999;background:rgba(5,10,20,.8)}#hgOverlay[hidden]{display:none}#hgCard{position:absolute;left:50%;transform:translateX(-50%);width:min(440px,94%);background:#1b2940;border:1px solid #3b5273;border-radius:20px;padding:16px;box-shadow:0 20px 50px #000a;color:#f5f7fb}#hgCard h3{margin:0 0 8px;color:#ffd166}#hgCard input{width:100%;padding:11px;margin:4px 0 8px;border-radius:10px;border:1px solid #526b8d;background:#101725;color:#fff;font-size:16px}#hgCard label{font-size:13px;color:#afbdd1}.hg-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.hg-quick button{padding:7px 11px;font-size:13px;border-radius:99px}#hgMsg{min-height:44px;margin:8px 0;padding:10px;border-radius:12px;background:#263b58;font-size:14px;line-height:1.55}#hgCounter{margin:6px 0;padding:10px;border:1px dashed #ffd166;border-radius:12px;text-align:center}#hgHearts{font-size:18px;letter-spacing:2px}#hgTotal{font-size:13px;color:#ffd166;min-height:18px}";
+ document.head.appendChild(st);
+ const o=document.createElement("div");o.id="hgOverlay";o.hidden=true;o.innerHTML='<div id="hgCard" role="dialog" aria-modal="true"></div>';
+ document.body.appendChild(o);
+ o.addEventListener("click",hgClick);
+ o.addEventListener("input",hgTotal);
+ o.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="hgPrice")hgSend()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!o.hidden)hgClose()});
+}
+const hgNum=n=>Number(n).toLocaleString("en-US");
+function hgClose(){const o=$("hgOverlay");if(o)o.hidden=true;hg=null}
+function hgSay(t){const m=$("hgMsg");if(m)m.textContent=t}
+function hgQty(){const q=$("hgQty"),max=hg.mode==="buy"?99:(state.bag[hg.k]||0);let n=Math.floor(Number(q.value))||1;n=Math.max(1,Math.min(max||1,n));q.value=n;return n}
+function hgTotal(){
+ if(!hg||!$("hgTotal"))return;
+ const p=Math.floor(Number($("hgPrice").value)),n=Math.max(1,Math.floor(Number($("hgQty").value))||1);
+ $("hgTotal").textContent=p>=1?"รวม "+hgNum(p*n)+" Coins"+(hg.mode==="buy"?" · คุณมี "+hgNum(readSharedCoins())+" Coins":""):"";
+}
+function hgRefresh(){
+ if(!hg)return;
+ $("hgHearts").textContent="ความอดทนของร้าน "+"❤️".repeat(Math.max(0,hg.patience))+"🖤".repeat(Math.max(0,3-hg.patience));
+ const c=$("hgCounter");
+ if(hg.counter&&!hg.done){
+  c.hidden=false;
+  c.innerHTML="<div>ร้านเสนอ <b>"+hgNum(hg.counter)+" Coins/ชิ้น</b></div><button id=\"hgAccept\" type=\"button\" style=\"margin-top:8px\">✅ ตกลงราคานี้</button>";
+ }else c.hidden=true;
+ if(hg.done){$("hgSend").hidden=true}
+ hgTotal();
+}
+function hgOpen(mode,k,y){
+ hgUI();
+ const item=SHOP_ITEMS[k];if(!item)return;
+ const cd=HG.cool[mode+":"+k]||0;
+ if(cd>Date.now()){$("shopMsg").textContent="😤 เจ้าของร้านยังหงุดหงิดอยู่ ลองต่อรองใหม่อีก "+Math.ceil((cd-Date.now())/1000)+" วินาที";return}
+ const P=item.p,base=Math.max(1,Math.floor(P*.5)),buy=mode==="buy";
+ if(!buy&&(state.bag[k]||0)<1)return;
+ hg={mode,k,item,P,base,patience:3,counter:null,done:false,
+  reserve:buy?Math.max(1,Math.round(P*(.62+Math.random()*.18))):Math.max(base,Math.round(P*(.56+Math.random()*.19)))};
+ const max=buy?99:(state.bag[k]||0),ref=buy?P:base;
+ const quick=[10,20,30,40].map(x=>buy?["−"+x+"%",Math.max(1,Math.round(P*(1-x/100)))]:["+"+x+"%",Math.max(base+1,Math.round(base*(1+x/100)))]);
+ $("hgCard").innerHTML="<h3>🤝 ต่อรองราคา</h3><div><b>"+item.n+"</b><br><small style=\"color:#afbdd1\">"+(buy?"ราคาป้าย ":"ราคารับซื้อมาตรฐาน ")+hgNum(ref)+" Coins/ชิ้น"+(buy?"":" · มีในกระเป๋า "+max+" ชิ้น")+"</small></div>"
+  +"<label for=\"hgQty\">จำนวน</label><input id=\"hgQty\" type=\"number\" min=\"1\" max=\""+max+"\" value=\"1\" inputmode=\"numeric\">"
+  +"<label for=\"hgPrice\">"+(buy?"ราคาที่คุณเสนอ":"ราคาที่คุณขอ")+" (Coins/ชิ้น)</label><input id=\"hgPrice\" type=\"number\" min=\"1\" placeholder=\"พิมพ์ราคาที่ต้องการ\" inputmode=\"numeric\">"
+  +"<div class=\"hg-quick\">"+quick.map(q=>"<button type=\"button\" class=\"secondary\" data-hq=\""+q[1]+"\">"+q[0]+"</button>").join("")+"</div>"
+  +"<div id=\"hgTotal\"></div><div id=\"hgHearts\"></div><div id=\"hgMsg\"></div><div id=\"hgCounter\" hidden></div>"
+  +"<div class=\"actions\" style=\"margin:10px 0 0\"><button id=\"hgSend\" type=\"button\">🤝 เสนอราคา</button><button id=\"hgCloseBtn\" class=\"secondary\" type=\"button\">ปิด</button></div>";
+ const o=$("hgOverlay");o.hidden=false;
+ const H=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,720);o.style.height=H+"px";
+ const c=$("hgCard"),h=c.offsetHeight||460;c.style.top=Math.max(8,Math.min((y||200)-60,H-h-8))+"px";
+ hgSay(buy?"ยินดีต้อนรับ! ราคาป้ายคือ "+hgNum(P)+" Coins ลองเสนอราคาที่คุณต้องการดูสิ":"ร้านรับซื้อราคามาตรฐาน "+hgNum(base)+" Coins คุณอยากได้เท่าไหร่ล่ะ?");
+ hgRefresh();
+ const pi=$("hgPrice");if(pi&&pi.focus)pi.focus();
+}
+function hgClick(e){
+ if(e.target.id==="hgOverlay"||e.target.id==="hgCloseBtn")return hgClose();
+ if(!hg)return;
+ const q=e.target.closest("[data-hq]");if(q){$("hgPrice").value=q.dataset.hq;hgTotal();return}
+ if(e.target.id==="hgSend")return hgSend();
+ if(e.target.id==="hgAccept")return hgDeal(hg.counter,hgQty());
+}
+function hgWalk(){
+ hg.done=true;HG.cool[hg.mode+":"+hg.k]=Date.now()+60000;hg.counter=null;hg.patience=0;
+ hgSay("😤 พอแล้ว! เจ้าของร้านหมดความอดทน ไม่ต่อรองกับคุณแล้ว (ลองใหม่ได้ใน 60 วินาที) ซื้อ/ขายตามราคาปกติได้ตามเดิม");
+ hgRefresh();
+}
+function hgSend(){
+ if(!hg||hg.done)return;
+ const n=hgQty(),offer=Math.floor(Number($("hgPrice").value));
+ if(!(offer>=1)){hgSay("ใส่ราคาที่ต้องการก่อนนะ");return}
+ const P=hg.P,base=hg.base;
+ if(hg.mode==="buy"){
+  if(offer>=P)return hgDeal(P,n,"ราคานี้เท่ากับป้ายอยู่แล้ว ร้านขายให้ตามป้ายเลย");
+  if(offer>=hg.reserve)return hgDeal(offer,n);
+  const low=offer<P*.4;hg.patience-=low?2:1;
+  if(hg.patience<=0)return hgWalk();
+  const mid=Math.round(offer+(P-offer)*.55),counter=Math.min(P,Math.max(Math.round(hg.reserve*1.04),mid));
+  hg.counter=counter;
+  hgSay(low?"😠 ต่ำไปแล้ว! แบบนี้ร้านขาดทุนนะ ... ให้ได้ "+hgNum(counter)+" Coins/ชิ้น":"🤔 ยังต่ำไปหน่อย ... ร้านให้ได้ "+hgNum(counter)+" Coins/ชิ้น");
+ }else{
+  if(offer<=base)return hgDeal(base,n,"ราคานี้ไม่เกินราคามาตรฐาน ร้านรับซื้อให้ตามมาตรฐานเลย");
+  if(offer<=hg.reserve)return hgDeal(offer,n);
+  const greedy=offer>P*.95;hg.patience-=greedy?2:1;
+  if(hg.patience<=0)return hgWalk();
+  const mid=Math.round(offer-(offer-base)*.55),counter=Math.max(base,Math.min(Math.round(hg.reserve*.96),mid));
+  hg.counter=counter;
+  hgSay(greedy?"😠 แพงเกินไปแล้ว! ร้านจ่ายแบบนั้นไม่ได้ ... ให้ได้ "+hgNum(counter)+" Coins/ชิ้น":"🤔 ขอสูงไปหน่อย ... ร้านรับซื้อให้ได้ "+hgNum(counter)+" Coins/ชิ้น");
+ }
+ hgRefresh();
+}
+function hgDeal(price,n,note){
+ if(!hg)return;
+ const {mode,k,item,P,base}=hg,total=price*n;
+ if(mode==="buy"){
+  const co=readSharedCoins();
+  if(co<total){hgSay("💸 Coins ไม่พอ ต้องใช้ "+hgNum(total)+" Coins (คุณมี "+hgNum(co)+") ลองลดจำนวนดูนะ");return}
+  writeSharedCoins(co-total);qBump("buy");
+  let extra="";
+  if(item.box){const got={};for(let i=0;i<n;i++){const r=Math.random(),it=r<.45?"s":r<.75?"m":r<.87?"l":"candy";state.bag[it]=(state.bag[it]||0)+1;got[it]=(got[it]||0)+1}extra=" · ได้ "+Object.entries(got).map(([i,c])=>ITEMS[i].n+" ×"+c).join(", ")}
+  else state.bag[k]=(state.bag[k]||0)+n;
+  save();renderShop();
+  const off=Math.round((1-price/P)*100);
+  $("shopMsg").textContent="🤝 ต่อรองสำเร็จ! ซื้อ "+item.n+" ×"+n+" ชิ้นละ "+hgNum(price)+" Coins"+(off>0?" (ลด "+off+"%)":"")+" รวม "+hgNum(total)+" Coins"+extra;
+ }else{
+  const have=state.bag[k]||0;
+  if(have<n){hgSay("ในกระเป๋ามีแค่ "+have+" ชิ้น");return}
+  state.bag[k]=have-n;writeSharedCoins(readSharedCoins()+total);save();renderShop();
+  const up=Math.round((price/base-1)*100);
+  $("shopMsg").textContent="🤝 ต่อรองสำเร็จ! ขาย "+item.n+" ×"+n+" ชิ้นละ "+hgNum(price)+" Coins"+(up>0?" (สูงกว่ามาตรฐาน "+up+"%)":"")+" รวม "+hgNum(total)+" Coins";
+ }
+ hgClose();
 }
 $("shopBody").addEventListener("click",e=>{
- const h=e.target.closest("[data-haggle-buy]");
- if(h){const k=h.dataset.haggleBuy,item=SHOP_ITEMS[k];if(!item)return;const success=Math.random()<0.5,normal=item.p,cost=success?Math.max(1,Math.floor(normal*.8)):normal,co=readSharedCoins();
-  if(co<cost){$("shopMsg").textContent=`Coins ไม่พอ ต้องมีอย่างน้อย ${cost} Coins`;return}
-  writeSharedCoins(co-cost);qBump("buy");let msg=success?`🤝 ต่อรองสำเร็จ! ซื้อ ${item.n} ได้ลด 20% เหลือ ${cost} Coins`:`😅 ต่อรองไม่สำเร็จ ร้านขายราคาเดิม ${normal} Coins`;
-  if(item.box){const got={};const count=1;for(let i=0;i<count;i++){const r=Math.random(),it=r<.45?"s":r<.75?"m":r<.87?"l":"candy";state.bag[it]=(state.bag[it]||0)+1;got[it]=(got[it]||0)+1}msg+=` · ได้ ${Object.entries(got).map(([i,c])=>ITEMS[i].n+" ×"+c).join(", ")}`}
-  else state.bag[k]=(state.bag[k]||0)+1;
-  save();renderShop();$("shopMsg").textContent=msg;return;
- }
+ const h=e.target.closest("[data-haggle-buy]");if(h){hgOpen("buy",h.dataset.haggleBuy,e.clientY);return}
  const b=e.target.closest("[data-buy]");if(!b)return;const [k,q]=b.dataset.buy.split(":"),n=+q,item=SHOP_ITEMS[k];if(!item)return;const cost=shopPrice(k,n),co=readSharedCoins();
  if(co<cost){$("shopMsg").textContent="Coins ไม่เพียงพอ · ไปเล่นเกมปริศนาเพื่อรับ Coins";return}
  writeSharedCoins(co-cost);qBump("buy");let msg=`ซื้อ ${item.n} ×${n} แล้ว`;
@@ -2937,11 +3052,12 @@ $("shopBody").addEventListener("click",e=>{
  save();renderShop();$("shopMsg").textContent=msg;
 });
 $("shopSellBody").addEventListener("click",e=>{
- const b=e.target.closest("[data-sell-item],[data-haggle-sell]");if(!b)return;
- const haggle=b.hasAttribute("data-haggle-sell"),k=haggle?b.dataset.haggleSell:b.dataset.sellItem,item=SHOP_ITEMS[k];if(!item||(state.bag[k]||0)<1)return;
- const base=Math.max(1,Math.floor(item.p*.5)),success=haggle&&Math.random()<0.5,earned=success?Math.floor(base*1.2):base;
+ const hb=e.target.closest("[data-haggle-sell]");if(hb){hgOpen("sell",hb.dataset.haggleSell,e.clientY);return}
+ const b=e.target.closest("[data-sell-item]");if(!b)return;
+ const k=b.dataset.sellItem,item=SHOP_ITEMS[k];if(!item||(state.bag[k]||0)<1)return;
+ const earned=Math.max(1,Math.floor(item.p*.5));
  state.bag[k]--;writeSharedCoins(readSharedCoins()+earned);save();renderShop();
- $("shopMsg").textContent=haggle?(success?`🤝 ต่อรองสำเร็จ! ร้านรับซื้อ ${item.n} ในราคาเพิ่ม 20% ได้ ${earned} Coins`:`😅 ต่อรองไม่สำเร็จ ร้านรับซื้อราคาปกติ ได้ ${earned} Coins`):`ขาย ${item.n} ได้ ${earned} Coins`;
+ $("shopMsg").textContent=`ขาย ${item.n} ได้ ${earned} Coins`;
 });
 let wardrobeRenderToken=0;
 function statMultiplier(c){return (1+((Math.max(1,Math.min(100,Number(c.lv)||1))-1)*.005))*(1+Math.max(0,Math.min(5,Number(c.star)||0))*.05)}
@@ -3005,10 +3121,7 @@ $("toggleCollection").addEventListener("click",()=>{
  $("toggleCollection").setAttribute("aria-expanded",String(opening));
 });
 $("reset").addEventListener("click",()=>{
- if(!confirm("ลบ Coins, สิทธิ์สุ่มฟรี และแฟ้มสะสมการ์ดของระบบนี้ทั้งหมดหรือไม่?"))return;
- state={...DEFAULT,collection:{},claimed:[],bag:{},train:{},unlocked:[1],boost:0};save();
- $("results").innerHTML='<div class="result-note">ข้อมูลถูกรีเซ็ตแล้ว</div>';
- $("status").textContent="เริ่มใหม่แล้ว";render();
+ $("results").innerHTML='<div class="result-note">ล้างผลการสุ่มแล้ว การ์ดยังอยู่ในคอลเลกชันครบ</div>';
 });
 render();
 })();
@@ -3153,10 +3266,10 @@ render();
 #pba-app .bx{max-width:760px;margin:auto;padding:10px;color:#f6f5ff}
 #pba-app .bx h2{color:#ffd76b;margin:4px 0;text-align:center}
 #pba-app .bxp{background:#1b1b34;border:1px solid #46467a;border-radius:14px;padding:12px;margin:10px 0}
-#bxPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;max-height:360px;overflow:auto}
+#bxPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:340px;overflow:auto}
 #bxPick .c{position:relative;background:#262648;border:2px solid #3d3d66;border-radius:12px;padding:6px;text-align:center;font-size:11px;cursor:pointer;color:#fff}
 #bxPick .c.on{border-color:#ffd76b;background:#3a3566}
-#bxPick .c img{width:70px;height:70px;object-fit:contain}
+#bxPick .c img{width:64px;height:64px;object-fit:contain}
 #bxPick .c i{position:absolute;top:4px;left:4px;background:#ffd76b;color:#211b31;border-radius:50%;width:20px;height:20px;font-style:normal;font-weight:900;line-height:20px;font-size:12px}
 #bxAr{position:relative;height:min(58vh,420px);min-height:330px;border-radius:16px;overflow:hidden;border:2px solid #46467a;background:linear-gradient(#1d2f66 0%,#4a6fb5 48%,#6aa04a 48.5%,#2f5a2c 100%)}
 .bxg{position:absolute;border-radius:50%;background:radial-gradient(#3b6b30,#285022);box-shadow:0 6px 0 #1b3a18}
@@ -3188,9 +3301,11 @@ render();
 <div class="bx">
  <h2>⚔️ POKÉMON BATTLE ARENA 3v3</h2>
  <div class="bxp" id="bxSet">
-  <b>🎴 เลือก 3 ตัวจากคอลเลคชั่น</b> <small style="color:#b8b8d0">· ลำดับที่แตะ = ลำดับที่ส่งลงสนาม · สู้ทีละตัวจนกว่าฝ่ายใดฝ่ายหนึ่งหมดตัว</small>
-  <div id="bxPick" style="margin:10px 0"></div>
-  <p id="bxSel" style="text-align:center;color:#b8b8d0;margin:6px"></p>
+  <b>🎴 เลือกทีมต่อสู้ (สูงสุด 3 ตัว)</b> <small style="color:#b8b8d0">· ลำดับที่แตะ = ลำดับลงสนาม · กด ⓘ ดูธาตุที่ชนะ/แพ้</small>
+  <div class="bx-tools"><input id="bxQ" type="search" placeholder="ค้นหาชื่อหรือเลขโปเกมอน"><select id="bxSort"><option value="tier">หายากก่อน</option><option value="lv">เลเวลสูงก่อน</option></select></div>
+  <div id="bxInfo"></div>
+  <div id="bxPick" style="margin:8px 0"></div>
+  <div id="bxSel"></div><div id="bxFoe"></div>
   <button id="bxGo" disabled>⚔️ เริ่มต่อสู้</button>
  </div>
  <div id="bxBt" style="display:none">
@@ -3198,7 +3313,7 @@ render();
    <img class="bxs" id="bxE" alt=""><img class="bxs" id="bxPl" alt="">
    <div class="bxbox" id="bxEb"></div><div class="bxbox" id="bxPb"></div>
    <canvas id="bxFx"></canvas><div id="bxFl"></div><div id="bxBn"></div></div>
-  <div id="bxLog"></div><div id="bxMenu"></div>
+  <div id="bxRoster"></div><div id="bxLog"></div><div id="bxMenu"></div>
   <div id="bxEnd" style="display:none;text-align:center" class="bxp"><h2 id="bxEt"></h2><button id="bxAgain">🎴 เลือกทีมใหม่</button></div>
  </div>
 </div>
@@ -3208,6 +3323,33 @@ render();
 #pba-app .bx-type{display:inline-block;border:1px solid #ffffff35;border-radius:5px;padding:0 4px;margin:1px;font-size:9px;font-weight:800;letter-spacing:.2px;color:#fff;background:#526078}
 #pba-app .bx-none{opacity:.55}
 #pba-app #bxPick .c{min-width:0}
+#pba-app #bxPick .c b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:capitalize}
+#pba-app #bxPick .c small{display:block;color:#c4d5e8;margin-top:1px}
+#pba-app .bx-ty{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:4px;min-height:15px}
+#pba-app .bx-ty .bx-type{margin:0}
+#pba-app .bx-type{background:#526078;border-color:#ffffff35}
+#pba-app .bx-i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:1px solid #ffffff40;background:#0006;color:#dbe7f5;font-size:12px;line-height:18px;padding:0;cursor:pointer}
+#pba-app .bx-tools{display:flex;gap:6px;margin:8px 0}
+#pba-app .bx-tools input,#pba-app .bx-tools select{background:#262648;border:1px solid #46467a;border-radius:9px;color:#fff;padding:8px 10px;font:inherit;font-size:13px;min-width:0}
+#pba-app .bx-tools input{flex:1}
+#pba-app #bxInfo{display:none;background:#14142b;border:1px solid #46467a;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:13px}
+#pba-app .bxih{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#pba-app .bxih .bx-type{margin:0}
+#pba-app .bx-x{margin-left:auto;background:none;border:0;color:#b8b8d0;font-size:16px;cursor:pointer}
+#pba-app #bxSel{text-align:center;margin:8px 0 2px;color:#b8b8d0;font-size:13px}
+#pba-app .bxtm{display:inline-block;background:#3a3566;border:1px solid #ffd76b;border-radius:999px;padding:2px 10px;margin:2px;color:#fff;text-transform:capitalize;font-size:12px}
+#pba-app .bxtm b{color:#ffd76b}
+#pba-app #bxFoe{text-align:center;font-size:13px;color:#c4d5e8;margin:2px 0 10px}
+#pba-app #bxFoe b{color:#ff9a9a}
+#pba-app .bxt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#pba-app .bxt b{text-transform:capitalize}
+#pba-app .bxlv{background:#ffd76b;color:#211b31;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900;white-space:nowrap}
+#pba-app .bxlv.foe{background:#ff5d5d;color:#fff}
+#pba-app #bxRoster{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0;font-size:12px;color:#c4d5e8}
+#pba-app .bxrc{border:1px solid #46467a;background:#1b1b34;border-radius:999px;padding:2px 9px;text-transform:capitalize}
+#pba-app .bxrc b{color:#ff9a9a}
+#pba-app .bxrc.now{border-color:#ff5d5d;background:#3a2030;color:#fff}
+#pba-app .bxrc.dead{opacity:.4;text-decoration:line-through}
 </style>
 <script>
 (()=>{
@@ -3238,22 +3380,22 @@ const matchup=defs=>{
  const strong=[...new Set(defs.flatMap(t=>(S[t]?.s||'').split(' ').filter(Boolean)))];
  return {weak,resist,immune,strong};
 };
-const typeNames=list=>list.length?list.map(t=>`<span class="bx-type bx-${t}">${t.toUpperCase()}</span>`).join(' '):'<span class="bx-none">—</span>';
-const typeSummary=defs=>{const m=matchup(defs);return `<div class="bx-match"><div><b>⚔️ โจมตีได้เปรียบ:</b> ${typeNames(m.strong)}</div><div><b>⚠️ แพ้ทาง:</b> ${typeNames(m.weak)}</div><div><b>🛡️ ต้านทาน:</b> ${typeNames(m.resist)}</div><div><b>免 ภูมิคุ้มกัน:</b> ${typeNames(m.immune)}</div></div>`;};
+const typeNames=list=>list.length?list.map(t=>`<span class="bx-type" style="background:${TC[t]}33;border-color:${TC[t]}">${t.toUpperCase()}</span>`).join(' '):'<span class="bx-none">—</span>';
+const typeSummary=defs=>{const m=matchup(defs);return `<div class="bx-match"><div><b>⚔️ โจมตีได้เปรียบ:</b> ${typeNames(m.strong)}</div><div><b>⚠️ แพ้ทาง:</b> ${typeNames(m.weak)}</div><div><b>🛡️ ต้านทาน:</b> ${typeNames(m.resist)}</div><div><b>🚫 ภูมิคุ้มกัน:</b> ${typeNames(m.immune)}</div></div>`;};
 const effLabel=n=>n===0?'ไม่มีผล':n>=4?'รุนแรงมาก ×'+n:n>1?'ได้เปรียบ ×'+n:n<1?'ไม่ค่อยได้ผล ×'+n:'ปกติ';
 const art=id=>`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${id}.png`;
 const flat=id=>`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/${id}.png`;
 const setImg=(el,id)=>{el.onerror=()=>{el.onerror=null;el.src=flat(id)};el.src=art(id)};
 const EN=[3,6,9,12,15,18,26,28,31,34,36,38,45,59,62,65,68,71,76,80,94,103,112,130,131,134,135,136,143,149,157,160,181,196,197,212,229,248,282,306,376,392,395,445,448,466,467,468,609,635,658,724,745];
-const api=async id=>{const r=await fetch('https://pokeapi.co/api/v2/pokemon/'+id);if(!r.ok)throw Error('x');const p=await r.json(),s=n=>p.stats.find(x=>x.stat.name===n).base_stat;return{id:p.id,name:p.name.replace(/-/g,' '),types:p.types.map(t=>t.type.name),b:{hp:s('hp'),atk:s('attack'),def:s('defense'),spa:s('special-attack'),spd:s('special-defense'),spe:s('speed')}}};
+const apiC={};const api=async id=>{if(apiC[id])return apiC[id];const r=await fetch('https://pokeapi.co/api/v2/pokemon/'+id);if(!r.ok)throw Error('x');const p=await r.json(),s=n=>p.stats.find(x=>x.stat.name===n).base_stat;return apiC[id]={id:p.id,name:p.name.replace(/-/g,' '),types:p.types.map(t=>t.type.name),b:{hp:s('hp'),atk:s('attack'),def:s('defense'),spa:s('special-attack'),spd:s('special-defense'),spe:s('speed')}}};
 const bst=p=>Object.values(p.b).reduce((a,c)=>a+c,0);
 const HELD={leftovers:{hp:1.12},choiceband:{atk:1.20},choicespecs:{spa:1.20},assaultvest:{spd:1.20},eviolite:{def:1.12,spd:1.12},lifeorb:{damage:1.15},muscleband:{atk:1.10},wiseglasses:{spa:1.10},focusash:{hp:1.08},rockyhelmet:{def:1.15},shellbell:{hp:1.08},expertbelt:{superEffective:1.10},charcoal:{type:'fire',typeDamage:1.20},mysticwater:{type:'water',typeDamage:1.20},magnet:{type:'electric',typeDamage:1.20},miracleseed:{type:'grass',typeDamage:1.20},nevermeltice:{type:'ice',typeDamage:1.20},softsand:{type:'ground',typeDamage:1.20},blackglasses:{type:'dark',typeDamage:1.20},twistedspoon:{type:'psychic',typeDamage:1.20},dragonfang:{type:'dragon',typeDamage:1.20},metalcoat:{type:'steel',typeDamage:1.20},poisonbarb:{type:'poison',typeDamage:1.20},sharpbeak:{type:'flying',typeDamage:1.20},hardstone:{type:'rock',typeDamage:1.20},silverpowder:{type:'bug',typeDamage:1.20},spelltag:{type:'ghost',typeDamage:1.20},blackbelt:{type:'fighting',typeDamage:1.20},pixieplate:{type:'fairy',typeDamage:1.20},sharpclaw:{atk:1.08},scopelens:{atk:1.06,spa:1.06}};
-function build(p,f,itemId,learnedMoves=[]){const[t1,t2]=p.types,m1=MV[t1]||MV.normal,t=t2||'normal',it=HELD[itemId]||{},hp=Math.round((p.b.hp*2+110)*f*(it.hp||1));
+function build(p,f,itemId,learnedMoves=[],lv=1){const[t1,t2]=p.types,m1=MV[t1]||MV.normal,t=t2||'normal',it=HELD[itemId]||{},hp=Math.round((p.b.hp*2+110)*f*(it.hp||1));
  const mv=(a,t,pp)=>({n:a[0],p:a[1],t,pp,max:pp});
  const s=(x,k)=>Math.round((x+5)*f*(it[k]||1)),m=mv;
  const mvs=[m(m1[0],t1,15),m(m1[1],t1,8),m(t2?['Special '+t2,85]:['Body Slam',85],t,8),m(['ULTIMATE '+m1[1][0],135],t1,2)];
  (Array.isArray(learnedMoves)?learnedMoves:[]).forEach((v,i)=>{if(i<4&&v&&v.n&&v.t)mvs[i]={n:v.n,p:Math.max(30,Math.min(110,Number(v.p)||70)),t:v.t,pp:Math.max(1,Number(v.pp)||8),max:Math.max(1,Number(v.max)||Number(v.pp)||8)}});
- return{id:p.id,n:p.name,types:p.types,hp,max:hp,atk:s(p.b.atk,'atk'),def:s(p.b.def,'def'),spa:s(p.b.spa,'spa'),spd:s(p.b.spd,'spd'),spe:s(p.b.spe,'spe'),growth:f,stg:0,heldItem:itemId||'',itemDamage:it.damage||1,itemType:it.type||'',itemTypeDamage:it.typeDamage||1,itemSuperEffective:it.superEffective||1,mvs}}
+ return{id:p.id,n:p.name,types:p.types,lv,hp,max:hp,atk:s(p.b.atk,'atk'),def:s(p.b.def,'def'),spa:s(p.b.spa,'spa'),spd:s(p.b.spd,'spd'),spe:s(p.b.spe,'spe'),growth:f,stg:0,heldItem:itemId||'',itemDamage:it.damage||1,itemType:it.type||'',itemTypeDamage:it.typeDamage||1,itemSuperEffective:it.superEffective||1,mvs}}
 function calc(a,d,mv){const ph=a.atk>=a.spa,A=(ph?a.atk:a.spa)*(1+a.stg*.4),D=ph?d.def:d.spd,e=eff(mv.t,d.types),cr=Math.random()<.1,heldFactor=(a.itemDamage||1)*((a.itemType===mv.t)?(a.itemTypeDamage||1):1)*(e>1?(a.itemSuperEffective||1):1);
  return{e,cr,d:e===0?0:Math.max(1,Math.floor((22*mv.p*A/D/50+2)*e*(a.types.includes(mv.t)?1.3:1)*(cr?1.6:1)*heldFactor*R(.85,1)))}}
 /* ---- fx ---- */
@@ -3280,8 +3422,11 @@ const cls=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c
 /* ---- state ---- */
 let P,E,pi,ei,bag,busy,sel=[],own=[],typeCache={};
 const hpc=r=>r>.5?'#4ade80':r>.2?'#facc15':'#ef4444';
-function ui(){const p=P[pi],e=E[ei];const box=(m,me)=>`<b>${esc(m.n)}</b> ${m.stg>0?'⬆️'.repeat(m.stg):''}<div class="bxhp"><i style="width:${Math.max(0,m.hp/m.max*100)}%;background:${hpc(m.hp/m.max)}"></i></div>${me?`<span>${Math.max(0,m.hp)}/${m.max}</span>`:''}<div class="bxd">${(me?P:E).map(x=>x.hp>0?'●':'○').join(' ')}</div>`;
- $('bxEb').innerHTML=box(e,0);$('bxPb').innerHTML=box(p,1);setImg($('bxE'),e.id);setImg($('bxPl'),p.id)}
+function ui(){const p=P[pi],e=E[ei];const chip=t=>`<span class="bx-type" style="background:${TC[t]}33;border-color:${TC[t]}">${t.toUpperCase()}</span>`;
+ const box=(m,me)=>`<div class="bxt"><span class="bxlv${me?'':' foe'}">${me?'':'ศัตรู '}Lv.${m.lv}</span><b>${esc(m.n)}</b>${m.stg>0?'⬆️'.repeat(m.stg):''}</div><div class="bx-ty" style="justify-content:flex-start">${m.types.map(chip).join('')}</div><div class="bxhp"><i style="width:${Math.max(0,m.hp/m.max*100)}%;background:${hpc(m.hp/m.max)}"></i></div>${me?`<span>${Math.max(0,m.hp)}/${m.max}</span>`:''}<div class="bxd">${(me?P:E).map(x=>x.hp>0?'●':'○').join(' ')}</div>`;
+ $('bxEb').innerHTML=box(e,0);$('bxPb').innerHTML=box(p,1);
+ $('bxRoster').innerHTML='<span>🔴 ทีมศัตรู</span>'+E.map((m,i)=>`<span class="bxrc ${m.hp<=0?'dead':i===ei?'now':''}">${esc(m.n)} <b>Lv.${m.lv}</b></span>`).join('');
+ setImg($('bxE'),e.id);setImg($('bxPl'),p.id)}
 async function use(a,d,mv,ip){const as=$(ip?'bxPl':'bxE'),ds=$(ip?'bxE':'bxPl'),big=mv.p>=110;mv.pp--;
  say(`${ip?'':'ศัตรู '}<b>${esc(a.n)}</b> ใช้ <b>${esc(mv.n)}</b>!`);if(mv.p>=90)banner(mv.n.toUpperCase(),TC[mv.t]);
  cls(as,ip?'bxlp':'bxle');await sleep(big?500:280);
@@ -3291,18 +3436,22 @@ async function use(a,d,mv,ip){const as=$(ip?'bxPl':'bxE'),ds=$(ip?'bxE':'bxPl'),
  const n=document.createElement('div');n.className='bxdm';n.textContent='-'+r.d;n.style.left=B.x-20+'px';n.style.top=B.y-50+'px';ar.appendChild(n);setTimeout(()=>n.remove(),1100);
  say(`${r.cr?'🎯 โจมตีจุดสำคัญ! ':''}${r.e>1?'🔥 ได้ผลดีมาก! ':r.e<1?'💧 ได้ผลน้อย... ':''}<b>${effLabel(r.e)}</b> · ทำดาเมจ <b>${r.d}</b>`);await sleep(1000)}
 async function faint(ip){const m=ip?P[pi]:E[ei],s=$(ip?'bxPl':'bxE');say(`<b>${esc(m.n)}</b> ล้มลงแล้ว!`);s.classList.add('bxf');await sleep(1000);s.classList.remove('bxf')}
-function aiMove(){const e=E[ei],p=P[pi],ok=e.mvs.filter(v=>v.pp>0);if(!ok.length)return{n:'Struggle',p:40,t:'normal',pp:1};return ok.map(v=>({v,s:v.p*eff(v.t,p.types)*R(.7,1.3)})).sort((a,b)=>b.s-a.s)[0].v}
+function aiMove(){const e=E[ei],p=P[pi],ok=e.mvs.filter(v=>v.pp>0);if(!ok.length)return{n:'Struggle',p:40,t:'normal',pp:1};
+ let c=ok.filter(v=>eff(v.t,p.types)>0);if(!c.length)c=ok;
+ /* ศัตรูสุ่มเลือกท่าแบบถ่วงน้ำหนัก (ท่าแรงมีโอกาสสูงกว่า) ไม่เลือกท่าที่แรงสุดทุกครั้ง และใช้ท่าไม้ตายน้อยลง */
+ const w=c.map(v=>Math.pow(v.p*eff(v.t,p.types)*(e.types.includes(v.t)?1.3:1),2)*(v.max<=2?.4:1));let r=Math.random()*w.reduce((a,b)=>a+b,0);
+ for(let i=0;i<c.length;i++){r-=w[i];if(r<=0)return c[i]}return c[c.length-1]}
 async function round(pm){busy=true;menu('');const p=P[pi],e=E[ei],em=aiMove(),acts=[];if(pm)acts.push([p,e,pm,1]);acts.push([e,p,em,0]);
  if(pm&&e.spe>p.spe)acts.reverse();
  for(const[a,d,mv,ip]of acts){if(a.hp<=0)break;await use(a,d,mv,ip);if(d.hp<=0){await faint(!ip);break}}
  await after()}
 async function after(){
- if(E[ei].hp<=0){if(ei<2){ei++;ui();say(`ศัตรูส่ง <b>${esc(E[ei].n)}</b> ออกมา!`);await sleep(1100)}else return end(1)}
+ if(E[ei].hp<=0){if(ei<E.length-1){ei++;ui();say(`ศัตรูส่ง <b>${esc(E[ei].n)}</b> ออกมา!`);await sleep(1100)}else return end(1)}
  if(P[pi].hp<=0){if(P.some(x=>x.hp>0)){busy=false;say('เลือกโปเกมอนตัวต่อไป');return menu('sw',1)}return end(0)}
  busy=false;menu('main')}
 function reward(w){try{const raw=JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}'),col=raw.collection||{},xp=w?80:10;sel.forEach(id=>{const c=col[id];if(!c)return;let lv=c.lv||1;const cap=100;if(lv>=cap)return;c.xp=(c.xp||0)+xp;while(lv<cap&&c.xp>=40+lv*lv*3){c.xp-=40+lv*lv*3;lv++}if(lv>=cap)c.xp=0;c.lv=lv});window.pokemonGameStorage.setItem(GK,JSON.stringify(raw));if(w){const k='pmc_complete_v4',e=JSON.parse(window.pokemonGameStorage.getItem(k)||'{}');e.coins=(Number(e.coins)||0)+30;window.pokemonGameStorage.setItem(k,JSON.stringify(e));window.dispatchEvent(new CustomEvent('pmcCoinsUpdated',{detail:{coins:e.coins}}))}}catch(e){}}
 function end(w){reward(w);stats[w?'wins':'losses']++;try{window.pokemonGameStorage.setItem(SAVE,JSON.stringify(stats))}catch(e){}
- menu('');$('bxEt').textContent=w?'🏆 ชนะ! ศัตรูหมดทั้ง 3 ตัว · +30 Coins · การ์ดในทีม +80 XP':'💀 พ่ายแพ้ · การ์ดในทีม +10 XP';$('bxEnd').style.display='block'}
+ menu('');$('bxEt').textContent=w?`🏆 ชนะ! ศัตรูหมดทั้ง ${E.length} ตัว · +30 Coins · การ์ดในทีม +80 XP`:'💀 พ่ายแพ้ · การ์ดในทีม +10 XP';$('bxEnd').style.display='block'}
 const IT={potion:['Potion','ฟื้น HP 70'],super:['Super Potion','ฟื้น HP 140'],xatk:['X Attack','พลังโจมตี +1'],revive:['Revive','ชุบตัวที่ล้ม HP 50%']};
 async function item(k,t){const p=P[pi];if((bag[k]||0)<=0)return;bag[k]--;try{const gd=JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}');gd.bag=gd.bag||{};gd.bag[k]=bag[k];window.pokemonGameStorage.setItem(GK,JSON.stringify(gd))}catch(_){}busy=true;menu('');
  if(k==='xatk'){p.stg=Math.min(3,p.stg+1);flash('#ff9100');say(`พลังโจมตีของ <b>${esc(p.n)}</b> เพิ่มขึ้น!`)}
@@ -3319,22 +3468,48 @@ function menu(m,forced){const el=$('bxMenu');el.innerHTML='';if(!m)return;const 
  if(m==='rv'){P.forEach((x,i)=>x.hp<=0&&b(`${esc(x.n)}<small>ชุบชีวิต</small>`,()=>item('revive',x)));b('← กลับ',()=>menu('bag'),0,'bk')}}
 /* ---- collection / setup ---- */
 function owned(){try{const c=JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}').collection||{};return Object.entries(c).map(([id,v])=>({id:+id,name:v.name,tier:TIERS.includes(v.rarity)?v.rarity:({Legendary:'Legend',Mythical:'Mystical'}[v.rarity]||'Common'),lv:v.lv||1,star:v.star||0,item:v.heldItem||'',skillCount:Array.isArray(v.learnedMoves)?v.learnedMoves.filter(Boolean).length:0})).sort((a,b)=>TIERS.indexOf(a.tier)-TIERS.indexOf(b.tier)||a.id-b.id)}catch(e){return[]}}
-function picker(){own=owned();const need=Math.min(3,own.length);sel=sel.filter(id=>own.some(o=>o.id===id));
+const begOn=()=>{try{return !!(window.pokemonBeginner&&window.pokemonBeginner.on&&window.pokemonBeginner.on())}catch(e){return false}};
+const lvPower=l=>1+(l-1)*.005;
+/* เลเวลศัตรู: อิงเลเวลเฉลี่ยของทีมเรา (ดาวนับเป็น +5 เลเวล/ดาว) ลดลงเล็กน้อยให้ฝั่งเราได้เปรียบ · ตัวแรกอ่อนสุด ตัวท้ายแรงสุด */
+const foeLv=team=>{const n=team.length;if(!n)return[];const avg=team.reduce((s,o)=>s+(o.lv||1)+(o.star||0)*5,0)/n,base=Math.round(avg*.95)-(begOn()?3:0),off={1:[0],2:[-1,1],3:[-1,0,1]}[n];return off.map(d=>Math.max(1,Math.min(100,base+d)))};
+const chips=ts=>ts.length?ts.map(t=>`<span class="bx-type" style="background:${TC[t]}33;border-color:${TC[t]}">${t.toUpperCase()}</span>`).join(''):'<span class="bx-none">…</span>';
+let infoId=null;
+function info(){const b=$('bxInfo'),o=own.find(x=>x.id===infoId);if(!o){b.style.display='none';return}
+ const pt=typeCache[o.id]||[],m=matchup(pt);b.style.display='block';
+ b.innerHTML=`<div class="bxih"><b style="text-transform:capitalize">${esc(o.name)}</b>${chips(pt)}<button class="bx-x" data-closeinfo="1" aria-label="ปิด">✕</button></div><div class="bx-match"><div><b>⚔️ โจมตีได้เปรียบ:</b> ${typeNames(m.strong)}</div><div><b>⚠️ แพ้ทาง:</b> ${typeNames(m.weak)}</div><div><b>🛡️ ต้านทาน:</b> ${typeNames(m.resist)}</div><div><b>🚫 ภูมิคุ้มกัน:</b> ${typeNames(m.immune)}</div></div>`}
+function picker(){own=owned();const size=Math.min(3,own.length),q=($('bxQ').value||'').trim().toLowerCase(),sort=$('bxSort').value;sel=sel.filter(id=>own.some(o=>o.id===id));
  if(own.some(o=>!typeCache[o.id])){const missing=own.filter(o=>!typeCache[o.id]);let next=0;const workers=Array.from({length:Math.min(6,missing.length)},async()=>{while(next<missing.length){const o=missing[next++];try{const p=await api(o.id);typeCache[o.id]=p.types}catch(_){typeCache[o.id]=[]}}});Promise.all(workers).then(()=>{if($('bxSet').style.display!=='none')picker()})}
- $('bxPick').innerHTML=own.length?own.map(o=>{const pt=typeCache[o.id]||[];const m=matchup(pt);return `<div class="c ${sel.includes(o.id)?'on':''}" data-id="${o.id}">${sel.includes(o.id)?`<i>${sel.indexOf(o.id)+1}</i>`:''}<img src="${art(o.id)}" onerror="this.onerror=null;this.src='${flat(o.id)}'" alt=""><br>${esc(o.name)}<br><small>Lv.${o.lv}${o.star?' ★'+o.star:''}${o.item?' · 🧰 '+o.item:''}${o.skillCount?' · 📜 '+o.skillCount+' สกิล':''}</small><div class="bx-match"><div><b>ธาตุ:</b> ${pt.map(t=>`<span class="bx-type">${t.toUpperCase()}</span>`).join(' ')||'กำลังโหลด'}</div><div><b>⚔️ ชนะ:</b> ${typeNames(m.strong)}</div><div><b>⚠️ แพ้:</b> ${typeNames(m.weak)}</div><div><b>🛡️ ต้านทาน:</b> ${typeNames(m.resist)}</div><div><b>免 ภูมิคุ้มกัน:</b> ${typeNames(m.immune)}</div></div></div>`}).join(''):'<p style="text-align:center;color:#b8b8d0;grid-column:1/-1">ยังไม่มีโปเกมอนในคอลเลคชั่น ไปสุ่มกาชาก่อน<br><a href="#gacha-section" style="color:#ffd76b">🎴 ไปสุ่มกาชา</a></p>';
- $('bxSel').textContent=own.length?`เลือกแล้ว ${sel.length}/${need}`:'';$('bxGo').disabled=!(own.length&&sel.length===need)}
-$('bxPick').onclick=e=>{const c=e.target.closest('[data-id]');if(!c)return;const id=+c.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):sel.length<Math.min(3,own.length)?[...sel,id]:sel;picker()};
+ let list=own.filter(o=>!q||String(o.id)===q||String(o.name||'').toLowerCase().includes(q));
+ if(sort==='lv')list=[...list].sort((a,b)=>b.lv-a.lv||(b.star||0)-(a.star||0)||a.id-b.id);
+ const pk=$('bxPick'),top=pk.scrollTop;
+ pk.innerHTML=list.length?list.map(o=>{const on=sel.includes(o.id);return `<div class="c ${on?'on':''}" data-id="${o.id}">${on?`<i>${sel.indexOf(o.id)+1}</i>`:''}<button class="bx-i" data-info="${o.id}" aria-label="ดูธาตุที่ชนะ/แพ้">ⓘ</button><img src="${art(o.id)}" onerror="this.onerror=null;this.src='${flat(o.id)}'" alt=""><b>${esc(o.name)}</b><small>Lv.${o.lv}${o.star?' ★'+o.star:''}${o.item?' · 🧰':''}${o.skillCount?' · 📜'+o.skillCount:''}</small><div class="bx-ty">${chips(typeCache[o.id]||[])}</div></div>`}).join(''):own.length?'<p style="text-align:center;color:#b8b8d0;grid-column:1/-1">ไม่พบโปเกมอนที่ค้นหา</p>':'<p style="text-align:center;color:#b8b8d0;grid-column:1/-1">ยังไม่มีโปเกมอนในคอลเลคชั่น ไปสุ่มกาชาก่อน<br><a href="#gacha-section" style="color:#ffd76b">🎴 ไปสุ่มกาชา</a></p>';
+ pk.scrollTop=top;
+ const team=sel.map(id=>own.find(o=>o.id===id)).filter(Boolean);
+ $('bxSel').innerHTML=own.length?team.map((o,i)=>`<span class="bxtm">${i+1}. ${esc(o.name)} <b>Lv.${o.lv}</b></span>`).join('')+`<div>เลือกแล้ว ${sel.length}/${size}</div>`:'';
+ $('bxFoe').innerHTML=size?(team.length===size?`⚖️ ศัตรูปรับตามทีมคุณ: <b>${foeLv(team).map(l=>'Lv.'+l).join(' · ')}</b>${begOn()?' · 🎓 โหมดมือใหม่':''}`:'ศัตรูจะปรับเลเวลและความแรงตามทีมที่คุณเลือก'):'';
+ $('bxGo').disabled=!(own.length&&sel.length===size);info()}
+$('bxPick').onclick=e=>{const i=e.target.closest('[data-info]');if(i){const id=+i.dataset.info;infoId=infoId===id?null:id;info();return}const c=e.target.closest('[data-id]');if(!c)return;const id=+c.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):sel.length<Math.min(3,own.length)?[...sel,id]:sel;picker()};
+$('bxInfo').onclick=e=>{if(e.target.closest('[data-closeinfo]')){infoId=null;info()}};
+$('bxQ').oninput=picker;$('bxSort').onchange=picker;
 async function start(){const g=$('bxGo'),old=g.textContent;g.disabled=true;g.textContent='กำลังเตรียมสนาม...';
- try{const mine=await Promise.all(sel.map(api));const es=[...EN].sort(()=>Math.random()-.5).slice(0,3);const foes=await Promise.all(es.map(api));
-  const f=Math.min(1.15,Math.max(.75,(mine.reduce((a,p)=>a+bst(p),0)/mine.length)/(foes.reduce((a,p)=>a+bst(p),0)/foes.length)));
-  const profile=Object.fromEntries(own.map(o=>[o.id,{power:(1+(o.lv-1)*.005)*(1+(o.star||0)*.05),item:o.item,learnedMoves:(JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}').collection||{})[o.id]?.learnedMoves||[]}]));P=mine.map(p=>{const pr=profile[p.id]||{};return build(p,pr.power||1,pr.item||'',pr.learnedMoves||[])});E=foes.map(p=>build(p,f));pi=0;ei=0;
+ try{const mine=await Promise.all(sel.map(api)),n=mine.length;
+  const team=sel.map(id=>own.find(o=>o.id===id)||{lv:1,star:0}),lvs=foeLv(team),beg=begOn();
+  /* ศัตรูมีจำนวนเท่าทีมเรา · สุ่ม 9 ตัวแล้วเลือกตัวที่ค่าพลังรวม (BST) ใกล้ทีมเราที่สุด */
+  const T=mine.reduce((s,p)=>s+bst(p),0)/n;
+  const cands=(await Promise.all([...EN].sort(()=>Math.random()-.5).slice(0,9).map(id=>api(id).catch(()=>null)))).filter(Boolean);
+  if(cands.length<n)throw Error('foe');
+  const foes=cands.sort((a,b)=>Math.abs(bst(a)-T)-Math.abs(bst(b)-T)).slice(0,n).sort(()=>Math.random()-.5);
+  const profile=Object.fromEntries(own.map(o=>[o.id,{power:(1+(o.lv-1)*.005)*(1+(o.star||0)*.05),item:o.item,learnedMoves:(JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}').collection||{})[o.id]?.learnedMoves||[]}]));
+  P=mine.map((p,i)=>{const pr=profile[p.id]||{};return build(p,pr.power||1,pr.item||'',pr.learnedMoves||[],team[i].lv||1)});
+  /* ค่าสถานะศัตรู = กำลังตามเลเวล × ปรับตามค่าพลังรวมของสายพันธุ์ให้เทียบเท่าทีมเรา */
+  E=foes.map((p,i)=>build(p,lvPower(lvs[i])*Math.min(1.05,Math.max(.6,T/bst(p)))*(beg?.92:1),'',[],lvs[i]));pi=0;ei=0;
   const gameData=JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}');gameData.bag=gameData.bag||{};if(!gameData.battleStarterGranted){gameData.bag.potion=(gameData.bag.potion||0)+3;gameData.bag.super=(gameData.bag.super||0)+2;gameData.bag.xatk=(gameData.bag.xatk||0)+2;gameData.bag.revive=(gameData.bag.revive||0)+1;gameData.battleStarterGranted=true;window.pokemonGameStorage.setItem(GK,JSON.stringify(gameData))}bag={potion:gameData.bag.potion||0,super:gameData.bag.super||0,xatk:gameData.bag.xatk||0,revive:gameData.bag.revive||0};busy=false;
   $('bxSet').style.display='none';$('bxBt').style.display='block';$('bxEnd').style.display='none';fit();ui();
-  say(`ศัตรูส่ง <b>${esc(E[0].n)}</b> ออกมา! ไป <b>${esc(P[0].n)}</b>!`);menu('main')}
+  menu('');say(`🔴 ทีมศัตรู: ${E.map(m=>'<b>'+esc(m.n)+'</b> Lv.'+m.lv).join(' · ')}<br>ศัตรูส่ง <b>${esc(E[0].n)}</b> ออกมา! ไป <b>${esc(P[0].n)}</b> Lv.${P[0].lv}!`);await sleep(1600);menu('main')}
  catch(e){alert('โหลดข้อมูลโปเกมอนไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')}
  g.textContent=old;picker()}
 $('bxGo').onclick=start;
-$('bxAgain').onclick=()=>{sel=[];$('bxBt').style.display='none';$('bxSet').style.display='block';picker()};
+$('bxAgain').onclick=()=>{sel=[];infoId=null;$('bxBt').style.display='none';$('bxSet').style.display='block';picker()};
 window.addEventListener('focus',()=>{if($('bxSet').style.display!=='none')picker()});
 picker();
 })();
@@ -3449,6 +3624,70 @@ picker();
     return rec;
   }
 
+  /* ---------- encrypted vault: saves are AES-GCM encrypted while signed out ---------- */
+  const vaultName = u => "pokemon_vault_v1__" + encodeURIComponent(u);
+  const vkName = u => "pokemon_vk_v1__" + encodeURIComponent(u);
+  const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+  const userKeys = u => { const p = PREFIX + encodeURIComponent(u) + "__"; return Object.keys(localStorage).filter(k => k.startsWith(p)); };
+  const aes = h => crypto.subtle.importKey("raw", unhex(h), "AES-GCM", false, ["encrypt", "decrypt"]);
+  async function open_(box, vk) {
+    const v = JSON.parse(box);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unhex(v.iv) }, await aes(vk), unhex(v.data))));
+  }
+  async function makeKey(u, pw) {
+    if (!canPbkdf2) return null;
+    const all = readAccounts(), rec = all[u];
+    if (!rec.vsalt) { rec.vsalt = newSalt(); writeAccounts(all); }
+    return pbkdf2(pw, rec.vsalt);
+  }
+  async function unlockVault(u, pw) {
+    const box = localStorage.getItem(vaultName(u)), vk = await makeKey(u, pw);
+    if (box) {
+      if (!vk) throw new Error("เซฟถูกเข้ารหัสไว้ กรุณาเปิดผ่าน https หรือ localhost (ข้อมูลยังอยู่ครบ)");
+      const data = await open_(box, vk);
+      Object.entries(data).forEach(([k, v]) => localStorage.setItem(k, v));
+      localStorage.removeItem(vaultName(u)); // only after every key is written back
+    }
+    if (vk) localStorage.setItem(vkName(u), vk);
+  }
+  async function lockVault(u) {
+    try {
+      const vk = localStorage.getItem(vkName(u)), keys = userKeys(u);
+      if (!vk || !keys.length || localStorage.getItem(vaultName(u))) return true;
+      const data = {}; keys.forEach(k => { data[k] = localStorage.getItem(k); });
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aes(vk), utf8(JSON.stringify(data)));
+      const box = JSON.stringify({ v: 1, iv: hex(iv), data: hex(new Uint8Array(ct)) });
+      localStorage.setItem(vaultName(u), box);
+      await open_(localStorage.getItem(vaultName(u)), vk); // verify before deleting plaintext
+      if (u === LOADED) window.pokemonGameStorage.setItem = () => {};
+      keys.forEach(k => localStorage.removeItem(k));
+      localStorage.removeItem(vkName(u));
+      return true;
+    } catch (e) {
+      localStorage.removeItem(vaultName(u)); // plaintext is still complete
+      return confirm("⚠️ เข้ารหัสเซฟไม่สำเร็จ (พื้นที่อาจเต็ม) เซฟยังอยู่ครบแต่ไม่ได้เข้ารหัส\nต้องการออกต่อหรือไม่");
+    }
+  }
+
+  async function sealBackup(json) {
+    const vk = localStorage.getItem(vkName(LOADED)), vsalt = (readAccounts()[LOADED] || {}).vsalt;
+    if (!vk || !vsalt || !canPbkdf2) return json;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aes(vk), utf8(json));
+    return JSON.stringify({ app: "pokemon-master-backup-enc", vsalt, iv: hex(iv), data: hex(new Uint8Array(ct)) });
+  }
+  async function openBackup(obj) {
+    if (!obj || obj.app !== "pokemon-master-backup-enc") return obj;
+    if (!canPbkdf2) throw new Error("ไฟล์สำรองเข้ารหัสอยู่ กรุณาเปิดผ่าน https หรือ localhost");
+    const box = JSON.stringify(obj), vk = localStorage.getItem(vkName(LOADED));
+    if (vk) { try { return await open_(box, vk); } catch (_) {} }
+    const pw = prompt("ใส่รหัสผ่านที่ใช้ตอนสร้างไฟล์สำรองนี้");
+    if (!pw) throw new Error("ยกเลิกการกู้คืน");
+    try { return await open_(box, await pbkdf2(pw, obj.vsalt)); }
+    catch (_) { throw new Error("รหัสผ่านไม่ถูกต้อง หรือไฟล์เสียหาย"); }
+  }
+
   /* ---------- UI helpers ---------- */
   const overlay = $("trainer-login-overlay"), loginMsg = $("trainer-login-message");
   let mode = "login";
@@ -3466,7 +3705,7 @@ picker();
     $("trainer-submit").textContent = m === "signup" ? "สมัครสมาชิก" : "เข้าสู่ระบบ";
     $("trainer-password").autocomplete = m === "signup" ? "new-password" : "current-password";
     $("trainer-intro").textContent = m === "signup"
-      ? "สร้างบัญชี Trainer ใหม่ แต่ละบัญชีมี Pokémon, Coins, XP และ Collection แยกกันทั้งหมด"
+      ? "สร้างบัญชี Trainer ใหม่ แต่ละบัญชีมี Pokémon, Coins, XP และ Collection แยกกันทั้งหมด ⚠️ จดรหัสผ่านไว้ให้ดี ถ้าลืมจะเปิดเซฟที่เข้ารหัสไม่ได้"
       : "เข้าสู่ระบบเพื่อเล่นต่อจากข้อมูลของบัญชีคุณ";
     say(loginMsg, "");
   }
@@ -3507,13 +3746,13 @@ picker();
     say(loginMsg, "กำลังสร้างบัญชี…", true); await tick();
     const salt = newSalt(), now = new Date().toISOString(), alg = newAlg();
     all[key] = { username: key, display: raw, salt, alg, passwordHash: await hashAny(pw, salt, alg), createdAt: now, lastLoginAt: now };
-    writeAccounts(all); setSession(key); location.reload();
+    writeAccounts(all); await unlockVault(key, pw); setSession(key); location.reload();
   }
   async function doLogin() {
     const key = $("trainer-username").value.trim().toLowerCase(), pw = $("trainer-password").value;
     if (!key || !pw) throw new Error("กรุณากรอกชื่อ Trainer และรหัสผ่าน");
     say(loginMsg, "กำลังตรวจสอบบัญชี…", true);
-    await verify(key, pw); setSession(key); location.reload();
+    await verify(key, pw); await unlockVault(key, pw); setSession(key); location.reload();
   }
   $("trainer-form").addEventListener("submit", async ev => {
     ev.preventDefault(); const btn = $("trainer-submit"); btn.disabled = true;
@@ -3521,12 +3760,53 @@ picker();
     catch (e) { say(loginMsg, e.message || "เกิดข้อผิดพลาด"); }
     finally { btn.disabled = false; }
   });
+  /* bring an account and its save back from an encrypted backup file */
+  const file = document.createElement("input"); file.type = "file"; file.accept = "application/json,.json"; file.hidden = true;
+  const bring = document.createElement("button"); bring.type = "button"; bring.className = "chip"; bring.textContent = "⬆️ กู้บัญชีจากไฟล์สำรอง";
+  loginMsg.after(bring, file);
+  bring.addEventListener("click", () => {
+    if (!$("trainer-password").value) return say(loginMsg, "พิมพ์รหัสผ่านของไฟล์สำรองในช่องรหัสผ่านก่อน แล้วกดปุ่มกู้อีกครั้ง");
+    file.click();
+  });
+  file.addEventListener("change", async () => {
+    const chosen = file.files[0]; file.value = ""; if (!chosen) return;
+    try {
+      if (!canPbkdf2) throw new Error("กรุณาเปิดผ่าน https หรือ localhost");
+      const pw = $("trainer-password").value, box = JSON.parse(await chosen.text());
+      if (box.app !== "pokemon-master-backup-enc") throw new Error("ใช้ได้เฉพาะไฟล์สำรองแบบเข้ารหัส");
+      let obj; try { obj = await open_(JSON.stringify(box), await pbkdf2(pw, box.vsalt)); } catch (_) { throw new Error("รหัสผ่านไม่ถูกต้อง หรือไฟล์เสียหาย"); }
+      if (!obj.account) throw new Error("ไฟล์สำรองรุ่นเก่าไม่มีข้อมูลบัญชี ให้สมัครบัญชีก่อน แล้วกู้จากเมนูสำรองข้อมูล");
+      const key = String(obj.username), all = readAccounts(); checkName(key);
+      if (all[key]) throw new Error("มีบัญชีชื่อนี้ในเครื่องแล้ว จึงไม่เขียนทับ");
+      const p = PREFIX + encodeURIComponent(key) + "__";
+      Object.entries(obj.data).forEach(([k, v]) => { if (/^[A-Za-z0-9_]+$/.test(k) && typeof v === "string") localStorage.setItem(p + k, v); });
+      all[key] = obj.account; writeAccounts(all);
+      await unlockVault(key, pw); setSession(key); location.reload();
+    } catch (e) { say(loginMsg, e.message || "กู้บัญชีไม่สำเร็จ"); }
+  });
+
+  /* forgot password: only for accounts whose save is NOT encrypted, so nothing can be lost */
+  ["trainer-password", "trainer-password2"].forEach(id => { $(id).setAttribute("autocapitalize", "none"); $(id).setAttribute("autocorrect", "off"); $(id).spellcheck = false; });
+  const forgot = document.createElement("button"); forgot.type = "button"; forgot.className = "chip"; forgot.textContent = "🔧 ลืมรหัส / ตั้งรหัสใหม่";
+  loginMsg.after(forgot);
+  forgot.addEventListener("click", async () => {
+    try {
+      const key = $("trainer-username").value.trim().toLowerCase(), pw = $("trainer-password").value, all = readAccounts(), rec = all[key];
+      if (!rec) throw new Error("เลือกบัญชีที่ต้องการก่อน");
+      if (localStorage.getItem(vaultName(key))) throw new Error("บัญชีนี้เซฟถูกเข้ารหัสไว้ ต้องใช้รหัสเดิมเท่านั้น (ข้อมูลยังอยู่ครบ)");
+      checkPw(pw);
+      if (!confirm("ตั้งรหัสของบัญชี " + nameOf(rec) + " ใหม่เป็นรหัสที่พิมพ์ในช่องรหัสผ่านใช่ไหม")) return;
+      rec.salt = newSalt(); rec.alg = newAlg(); rec.passwordHash = await hashAny(pw, rec.salt, rec.alg); rec.fails = 0; delete rec.lockUntil;
+      writeAccounts(all); await unlockVault(key, pw); setSession(key); location.reload();
+    } catch (e) { say(loginMsg, e.message); }
+  });
+
   $("tab-login").addEventListener("click", () => setMode("login"));
   $("tab-signup").addEventListener("click", () => setMode("signup"));
   $("trainer-show-pw").addEventListener("change", e => {
     $("trainer-password").type = $("trainer-password2").type = e.target.checked ? "text" : "password";
   });
-  $("trainer-logout").addEventListener("click", () => { localStorage.removeItem(SESSION_KEY); location.reload(); });
+  $("trainer-logout").addEventListener("click", async () => { if (!(await lockVault(LOADED))) return; localStorage.removeItem(SESSION_KEY); location.reload(); });
 
   /* ---------- modal panes ---------- */
   const modal = $("trainer-modal"), panes = ["switch", "password", "backup"];
@@ -3569,12 +3849,12 @@ picker();
   async function doSwitch() {
     if (!switchTarget) return;
     const btn = $("tm-switch-go"); btn.disabled = true;
-    try { say($("tm-switch-msg"), "กำลังตรวจสอบ…", true); await verify(switchTarget, $("tm-switch-pw").value); setSession(switchTarget); location.reload(); }
+    try { say($("tm-switch-msg"), "กำลังตรวจสอบ…", true); const pw = $("tm-switch-pw").value; await verify(switchTarget, pw); await unlockVault(switchTarget, pw); if (!(await lockVault(LOADED))) { await lockVault(switchTarget); btn.disabled = false; say($("tm-switch-msg"), "ยกเลิกการสลับบัญชีแล้ว"); return; } setSession(switchTarget); location.reload(); }
     catch (e) { say($("tm-switch-msg"), e.message); btn.disabled = false; }
   }
   $("tm-switch-go").addEventListener("click", doSwitch);
   $("tm-switch-pw").addEventListener("keydown", e => { if (e.key === "Enter") doSwitch(); });
-  $("tm-switch-new").addEventListener("click", () => { try { sessionStorage.setItem(SIGNUP_FLAG, "1"); } catch (_) {} localStorage.removeItem(SESSION_KEY); location.reload(); });
+  $("tm-switch-new").addEventListener("click", async () => { if (!(await lockVault(LOADED))) return; try { sessionStorage.setItem(SIGNUP_FLAG, "1"); } catch (_) {} localStorage.removeItem(SESSION_KEY); location.reload(); });
 
   /* change password */
   $("tm-pw-go").addEventListener("click", async () => {
@@ -3590,6 +3870,7 @@ picker();
       const all = readAccounts(), rec = all[LOADED];
       rec.salt = newSalt(); rec.alg = newAlg(); rec.passwordHash = await hashAny(np, rec.salt, rec.alg); rec.passwordChangedAt = new Date().toISOString();
       writeAccounts(all);
+      { const vk = await makeKey(LOADED, np); if (vk) localStorage.setItem(vkName(LOADED), vk); }
       ["tm-pw-cur", "tm-pw-new", "tm-pw-new2"].forEach(id => { $(id).value = ""; });
       say(msg, "✅ เปลี่ยนรหัสผ่านเรียบร้อยแล้ว", true);
     } catch (e) { say(msg, e.message); }
@@ -3614,12 +3895,14 @@ picker();
     } catch (_) {}
     $("tm-usage").textContent = "ข้อมูลเกมของบัญชีนี้: " + keys.length + " ชุด • " + fmt(myBytes()) + extra;
   }
-  $("tm-export").addEventListener("click", () => {
+  $("tm-export").addEventListener("click", async () => {
     try {
       const { p, keys } = myKeys(), data = {};
       keys.forEach(k => { data[k.slice(p.length)] = localStorage.getItem(k); });
       const payload = { app: "pokemon-master-backup", version: 2, username: LOADED, exportedAt: new Date().toISOString(), data };
-      const json = JSON.stringify(payload);
+      // account record goes in only when the file will be encrypted
+      { const rec = readAccounts()[LOADED]; if (rec && rec.vsalt && canPbkdf2 && localStorage.getItem(vkName(LOADED))) payload.account = rec; }
+      const json = await sealBackup(JSON.stringify(payload));
       const fname = "pokemon-" + LOADED + "-" + new Date().toISOString().slice(0, 10) + ".json";
       // Android WebView / in-app browsers (e.g. Acode) crash on blob: downloads -> use copy/paste panel there
       const noBlobDownload = /; wv\)|Acode|\bVersion\/[\d.]+ Chrome\/[\d.]+ Mobile/i.test(navigator.userAgent) || window.cordova || window.Capacitor;
@@ -3632,7 +3915,7 @@ picker();
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       }
       try { localStorage.setItem("pokemon_last_backup__" + encodeURIComponent(LOADED), String(Date.now())); } catch (_) {}
-      say($("tm-backup-msg"), "✅ สร้างไฟล์สำรองข้อมูลแล้ว (ไม่รวมรหัสผ่าน)", true);
+      say($("tm-backup-msg"), json.includes("pokemon-master-backup-enc") ? "✅ สร้างไฟล์สำรองแบบเข้ารหัสแล้ว (ใช้รหัสผ่านปัจจุบันในการกู้คืน)" : "⚠️ สร้างไฟล์สำรองแล้ว แต่ยังไม่เข้ารหัส (ออกจากระบบแล้วล็อคอินใหม่ก่อน)", true);
     } catch (e) { say($("tm-backup-msg"), "สำรองข้อมูลไม่สำเร็จ: " + (e.message || e)); }
   });
   setTimeout(() => { // remind to back up if none in 14 days (once per session)
@@ -3646,7 +3929,7 @@ picker();
   async function restoreFromText(text) {
     const msg = $("tm-backup-msg");
     try {
-      const obj = JSON.parse(text);
+      const obj = await openBackup(JSON.parse(text));
       if (!obj || obj.app !== "pokemon-master-backup" || !obj.data || typeof obj.data !== "object") throw new Error("ไฟล์นี้ไม่ใช่ไฟล์สำรองของเกมนี้");
       const items = Object.entries(obj.data).filter(([k, v]) => /^[A-Za-z0-9_]+$/.test(k) && typeof v === "string");
       if (!items.length) throw new Error("ไม่พบข้อมูลเกมในไฟล์");
@@ -4079,16 +4362,36 @@ renderStats();renderStory();renderMap();renderTeam();renderQuests();
 <button id="ol-btn" type="button">🌐 ออนไลน์</button>
 <div id="ol-p" hidden></div>
 <script>
+window.pkAuth=(()=>{
+const L=localStorage,K='pk_fb_auth';let st=null;try{st=JSON.parse(L.getItem(K)||'null')}catch(e){}
+const save=()=>{try{L.setItem(K,JSON.stringify(st))}catch(e){}};
+const cl=v=>(v||'').replace(/[^A-Za-z0-9_-]/g,'');const key=()=>{let k=cl(L.getItem('pk_online_key'))||'AIzaSyCIAO9wHjP-2h9061ElPsAtqvaMnK_ase0';if(!k){k=cl(prompt('ใส่ Firebase Web API Key (Project settings > General)'));if(k)L.setItem('pk_online_key',k)}return k};
+async function tok(){const k=key();if(!k)return'';
+ if(st&&st.exp>Date.now()+60000)return st.id;
+ if(st&&st.rt){const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+k,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(st.rt)});
+  if(r.ok){const d=await r.json();st={id:d.id_token,rt:d.refresh_token,uid:d.user_id,exp:Date.now()+d.expires_in*1000};save();return st.id}}
+ const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
+ if(!r.ok){if(r.status===400)L.removeItem('pk_online_key');throw new Error('auth '+r.status+' (คีย์ไม่ถูกต้อง ลองใหม่อีกครั้ง)')}const d=await r.json();st={id:d.idToken,rt:d.refreshToken,uid:d.localId,exp:Date.now()+d.expiresIn*1000};save();return st.id}
+const claimed={};
+async function url(base,path,me){const t=await tok();
+ if(t&&me&&me!=='guest'&&!claimed[me]){const o=base+'/owners/'+encodeURIComponent(me)+'.json?auth='+t,g=await(await fetch(o)).json();
+  if(g===null){const w=await fetch(o,{method:'PUT',body:JSON.stringify(st.uid)});if(!w.ok)throw new Error('claim '+w.status)}
+  else if(g!==st.uid)throw new Error('ชื่อนี้ถูกผูกกับอุปกรณ์อื่นแล้ว');claimed[me]=1}
+ const i=path.indexOf('?'),p=i<0?path:path.slice(0,i),q=i<0?'':path.slice(i+1);
+ return base+'/'+p+'.json?'+(q?q+'&':'')+(t?'auth='+t:'')}
+return{url}})();
+</script>
+<script>
 (()=>{
 const S=window.pokemonGameStorage,ME=window.__pokemonLoadedUser||'guest',GK='pokemon_gacha_cards_v3',EK='pmc_complete_v4';
-const KEYS=[EK,'pmc_daily_v4','ptc_collection_v1','ptc_free_pack_date','pba_arena_save_v1',GK,'pokemon_expeditions_v1'];
+const KEYS=[EK,'pmc_daily_v4','ptc_collection_v1','ptc_free_pack_date','pba_arena_save_v1',GK,'pokemon_expeditions_v1','pokemon_adventure_kanto_v1','pmg_beginner_v1','pgx_daily_v1'];
 const RS={Common:1,Rare:2,Epic:3,Legend:4,Mystical:5};
 const $=i=>document.getElementById(i),P=$('ol-p');
 const rd=k=>{try{return JSON.parse(S.getItem(k)||'{}')||{}}catch(e){return{}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let URL_=(localStorage.getItem('pk_online_db')||'').replace(/\/+$/,''),tab='save',timer=null,busy=false,msg='';
+let URL_=(localStorage.getItem('pk_online_db')||'https://pokemon-game-d2464-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/+$/,''),tab='save',timer=null,busy=false,msg='';
 async function api(path,method='GET',body){
-  const r=await fetch(URL_+'/'+path+'.json',{method,headers:{'Content-Type':'application/json'},body:body==null?undefined:JSON.stringify(body)});
+  const r=await fetch(await pkAuth.url(URL_,path,ME),{method,headers:{'Content-Type':'application/json'},body:body==null?undefined:JSON.stringify(body)});
   if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
 }
 function stats(){const e=rd(EK),g=rd(GK).collection||{},v=Object.values(g);
@@ -4104,7 +4407,8 @@ function showServerSettings(){
   P.innerHTML=`<h3>🌐 ตั้งค่าเซิร์ฟเวอร์ออนไลน์</h3>
     <p class="ol-m">ใส่ Firebase Realtime Database URL เช่น https://ชื่อโปรเจกต์-default-rtdb.firebaseio.com หรือ https://ชื่อโปรเจกต์-default-rtdb.firebasedatabase.app</p>
     <input id="ol-url" type="url" inputmode="url" autocomplete="url" placeholder="https://xxxx-default-rtdb.firebaseio.com" value="${esc(URL_)}">
-    <p class="ol-m" id="ol-url-msg">วางลิงก์ฐานข้อมูล Firebase แล้วกดบันทึก</p>
+    <input id="ol-key" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Firebase Web API Key (ขึ้นต้นด้วย AIza)" value="${esc(localStorage.getItem('pk_online_key')||'AIzaSyCIAO9wHjP-2h9061ElPsAtqvaMnK_ase0')}" style="width:100%;box-sizing:border-box;margin-top:6px">
+    <p class="ol-m" id="ol-url-msg">วางลิงก์ฐานข้อมูลและ API Key แล้วกดบันทึก</p>
     <button class="ol-b" id="ol-ok">บันทึกลิงก์</button>
     <button class="ol-b g" id="ol-x">กลับ</button>`;
   $('ol-ok').onclick=()=>{
@@ -4115,10 +4419,10 @@ function showServerSettings(){
       $('ol-url-msg').textContent='❌ กรุณาใช้ Firebase URL ที่ขึ้นต้นด้วย https:// และไม่มี query/hash';return;
     }
     const clean=raw.replace(/\/+$/,'');
-    URL_=clean;
+    const kk=$('ol-key').value.replace(/[^A-Za-z0-9_-]/g,'');if(!kk){$('ol-url-msg').textContent='❌ กรุณาใส่ Web API Key (ขึ้นต้นด้วย AIza)';return}localStorage.setItem('pk_online_key',kk);localStorage.removeItem('pk_fb_auth');URL_=clean;
     localStorage.setItem('pk_online_db',clean);
     $('ol-url-msg').textContent='กำลังตรวจสอบการเชื่อมต่อ...';
-    api('').then(()=>{say('✅ บันทึกลิงก์เซิร์ฟเวอร์แล้ว');render()})
+    api('players').then(()=>{say('✅ บันทึกลิงก์เซิร์ฟเวอร์แล้ว');render()})
       .catch(e=>{$('ol-url-msg').textContent='บันทึกลิงก์แล้ว แต่เชื่อมต่อไม่ได้: '+e.message+' · ตรวจสอบ URL และ Firebase Rules';say('ตรวจสอบเซิร์ฟเวอร์ไม่สำเร็จ')});
   };
   $('ol-x').onclick=()=>{if(URL_)render();else P.hidden=true};
@@ -4138,7 +4442,7 @@ const views={
 async save(){const c=$('ol-c');let t='ยังไม่มีเซฟบนคลาวด์';try{const d=await api('saves/'+key);if(d&&d.t)t='เซฟล่าสุดบนคลาวด์: '+new Date(d.t).toLocaleString('th-TH')}catch(e){t='เชื่อมต่อไม่ได้: '+e.message}
   c.innerHTML=`<p>${esc(t)}</p><button class="ol-b" id="up">⬆️ อัปโหลดเซฟ</button><button class="ol-b g" id="dn">⬇️ ดาวน์โหลดเซฟ</button><p class="ol-m">ดาวน์โหลดจะเขียนทับเซฟในเครื่องนี้ และรีโหลดเกม · ระบบอัปโหลดอัตโนมัติทุก 2 นาที</p>`;
   $('up').onclick=upload;let ask=0;$('dn').onclick=async()=>{if(!ask){ask=1;$('dn').textContent='แตะอีกครั้งเพื่อยืนยัน';return}
-    try{const d=await api('saves/'+key);if(!d||!d.keys)return say('ไม่มีเซฟบนคลาวด์');Object.entries(d.keys).forEach(([k,v])=>S.setItem(k,v));say('กำลังโหลดเซฟ...');setTimeout(()=>location.reload(),600)}catch(e){say('ผิดพลาด: '+e.message)}}},
+    try{const d=await api('saves/'+key);if(!d||!d.keys)return say('ไม่มีเซฟบนคลาวด์');Object.entries(d.keys).forEach(([k,v])=>S.setItem(k,v));localStorage.setItem('pk_cloud_t__'+ME,String(d.t));S.setItem=()=>{};say('กำลังโหลดเซฟ...');setTimeout(()=>location.reload(),600)}catch(e){say('ผิดพลาด: '+e.message)}}},
 async rank(){const c=$('ol-c');await heartbeat();try{const d=await api('players')||{};const a=Object.entries(d).sort((x,y)=>y[1].xp-x[1].xp).slice(0,30);
   c.innerHTML=a.map(([n,p],i)=>`<div class="ol-r"><span>${i+1}. ${esc(n)} ${Date.now()-p.seen<60000?'🟢':''}</span><span class="ol-m">XP ${p.xp} · การ์ด ${p.cards} · พลัง ${p.power}</span></div>`).join('')||'ยังไม่มีผู้เล่น'}catch(e){c.textContent='เชื่อมต่อไม่ได้'}},
 async chat(){const c=$('ol-c');if(!c)return;try{const d=await api('chat?orderBy="$key"&limitToLast=30')||{},pl=await api('players')||{};
@@ -4162,10 +4466,13 @@ async trade(){const c=$('ol-c'),dp=dupes();let d={};try{d=await api('trades')||{
 async fight(){const c=$('ol-c');let pl={},bt={};try{pl=await api('players')||{};bt=await api('battles?orderBy="$key"&limitToLast=8')||{}}catch(e){}
   const me=stats();c.innerHTML=`<p>พลังของคุณ: <b>${me.power}</b> (การ์ดเก่ง 3 ใบแรก)</p>`+Object.entries(pl).filter(([n])=>n!==ME).map(([n,p])=>`<div class="ol-r"><span>${esc(n)} <span class="ol-m">พลัง ${p.power}</span></span><button class="ol-b" data-f="${esc(n)}">ท้าสู้</button></div>`).join('')+'<hr><b>ผลล่าสุด</b>'+Object.values(bt).map(b=>`<div class="ol-m">${esc(b.w)} ชนะ ${esc(b.l)}</div>`).join('');
   c.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{if(busy||ME==='guest')return;busy=true;setTimeout(()=>busy=false,15000);const o=pl[b.dataset.f],r=x=>x*(.8+Math.random()*.4),win=r(me.power)>=r(o.power);
-    try{await api('battles','POST',{w:win?ME:b.dataset.f,l:win?b.dataset.f:ME,ts:Date.now()});if(win)window.pokemonWallet&&window.pokemonWallet.add(100);say(win?'🎉 ชนะ! ได้ +100 Coins':'😢 แพ้ ลองใหม่นะ')}catch(e){say('ผิดพลาด')}})}
+    try{await api('battles','POST',{w:win?ME:b.dataset.f,l:win?b.dataset.f:ME,ts:Date.now()});const dk='pk_pvp_'+ME+'_'+new Date().toDateString(),n=+localStorage.getItem(dk)||0,rw=win&&n<5;if(rw){localStorage.setItem(dk,n+1);window.pokemonWallet&&window.pokemonWallet.add(100)}say(win?(rw?'🎉 ชนะ! ได้ +100 Coins (วันนี้ '+(n+1)+'/5)':'🎉 ชนะ! (รางวัลวันนี้ครบ 5 ครั้งแล้ว)'):'😢 แพ้ ลองใหม่นะ')}catch(e){say('ผิดพลาด')}})}
 };
-async function upload(){if(!URL_||ME==='guest')return;const keys={};KEYS.forEach(k=>{const v=S.getItem(k);if(v!==null)keys[k]=v});
-  try{await api('saves/'+key,'PUT',{keys,t:Date.now()});say('✅ อัปโหลดเซฟแล้ว')}catch(e){say('อัปโหลดไม่สำเร็จ: '+e.message)}}
+const SYNC='pk_cloud_t__'+ME;
+async function upload(ev){if(!URL_||ME==='guest')return;const keys={};KEYS.forEach(k=>{const v=S.getItem(k);if(v!==null)keys[k]=v});
+  if(!Object.keys(keys).length)return;
+  try{const ct=await api('saves/'+key+'/t');if(ct&&String(ct)!==localStorage.getItem(SYNC)){if(!(ev&&ev.type==='click'&&confirm('บนคลาวด์มีเซฟที่เครื่องนี้ยังไม่ได้ซิงก์ ต้องการเขียนทับด้วยเซฟในเครื่องนี้หรือไม่')))return say('⏸️ หยุดอัปโหลดอัตโนมัติ: กดดาวน์โหลดเซฟ หรือกดอัปโหลดเพื่อยืนยันเขียนทับ')}
+  const t=Date.now();await api('saves/'+key,'PUT',{keys,t});localStorage.setItem(SYNC,String(t));say('✅ อัปโหลดเซฟแล้ว')}catch(e){say('อัปโหลดไม่สำเร็จ: '+e.message)}}
 $('ol-btn').onclick=()=>{P.hidden=!P.hidden;if(!P.hidden)render();else clearInterval(timer)};
 heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
 })();
@@ -4238,7 +4545,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
   const norm = v => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   window.pokemonAdmin = { hash: v => sha256(norm(v)) };
 
-  const unlocked = () => { try { return sessionStorage.getItem(SESSION_FLAG) === "1"; } catch (_) { return false; } };
+  let memUnlocked = false; const unlocked = () => memUnlocked;
   const say = (t, ok) => { const m = $("adm-msg"); if (m) { m.textContent = t || ""; m.className = ok ? "ok" : "err"; } };
   const open = () => { scrim.hidden = false; unlocked() ? panel() : login(); };
   const close = () => { scrim.hidden = true; };
@@ -4252,10 +4559,10 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
     else { const d = readJSON(EK); d.coins = v; writeJSON(EK, d); }
     return v;
   };
-  function dbUrl() { try { return (localStorage.getItem("pk_online_db") || "").replace(/\/+$/, ""); } catch (_) { return ""; } }
+  function dbUrl() { try { return (localStorage.getItem("pk_online_db") || "https://pokemon-game-d2464-default-rtdb.asia-southeast1.firebasedatabase.app").replace(/\/+$/, ""); } catch (_) { return ""; } }
   async function fb(path, method, body, query) {
     const u = dbUrl(); if (!u) throw new Error("no-url");
-    const r = await fetch(u + "/" + path + ".json" + (query || ""), { method, headers: { "Content-Type": "application/json" }, body: body == null ? undefined : JSON.stringify(body) });
+    const r = await fetch(await pkAuth.url(u, path + (query || ""), me), { method, headers: { "Content-Type": "application/json" }, body: body == null ? undefined : JSON.stringify(body) });
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
   }
@@ -4270,13 +4577,14 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
       case "pokemon": {
         const id = int(a.id, 1, 1025, 0); if (!id) return null;
         const name = /^[a-z0-9' .-]{1,40}$/i.test(String(a.name || "")) ? String(a.name) : "pokemon-" + id;
-        return { type: "pokemon", id, name, rar: RARS.includes(a.rar) ? a.rar : "Common", lv: int(a.lv, 1, 100, 1), star: int(a.star, 0, 5, 0), copies: int(a.copies, 1, 99, 1) };
+        return { type: "pokemon", id, name, rar: RARS.includes(a.rar) ? a.rar : "Common", lv: int(a.lv, 1, 100, 1), star: int(a.star, 0, 5, 0), copies: int(a.copies, 1, 99, 1), shiny: !!a.shiny };
       }
       case "item": return has(ITEMS, a.key) ? { type: "item", key: a.key, qty: int(a.qty, 1, 9999, 1) } : null;
       case "allitems": return { type: "allitems", qty: int(a.qty, 1, 999, 10) };
       case "allpokemon": return { type: "allpokemon", rar: RARS.includes(a.rar) ? a.rar : "Common", lv: int(a.lv, 1, 100, 1) };
       case "boost": return { type: "boost", hours: int(a.hours, 1, 720, 1) };
-      case "maxlv": case "maxstar": case "freepull": return { type: a.type };
+      case "maxlv": case "maxstar": case "freepull": case "allshiny": case "advshiny": return { type: a.type };
+      case "randshiny": return { type: "randshiny", qty: int(a.qty, 1, 50, 1) };
       default: return null;
     }
   }
@@ -4284,7 +4592,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
     switch (a.type) {
       case "coins": return a.mode === "set" ? "Coins = " + a.amt : "+" + a.amt + " Coins";
       case "tlevel": return "เลเวลเทรนเนอร์ = " + a.lv;
-      case "pokemon": return a.name + " Lv." + a.lv + (a.star ? " ⭐" + a.star : "") + (a.copies > 1 ? " ×" + a.copies : "");
+      case "pokemon": return a.name + " Lv." + a.lv + (a.star ? " ⭐" + a.star : "") + (a.copies > 1 ? " ×" + a.copies : "") + (a.shiny ? " ✨Shiny" : "");
       case "item": return (ITEMS[a.key] || a.key) + " ×" + a.qty;
       case "allitems": return "ไอเท็มทุกชิ้น ×" + a.qty;
       case "allpokemon": return "Pokémon ครบ 1,025 ตัว";
@@ -4292,6 +4600,9 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
       case "maxstar": return "Pokémon ทุกตัว ⭐5";
       case "boost": return "Training Boost " + a.hours + " ชม.";
       case "freepull": return "สุ่มฟรีรอบใหม่";
+      case "allshiny": return "การ์ดที่มีทุกใบเป็น ✨Shiny";
+      case "advshiny": return "ทีม Adventure เป็น ✨Shiny";
+      case "randshiny": return "สุ่ม ✨Shiny " + a.qty + " ตัว";
     }
     return "";
   }
@@ -4315,7 +4626,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
       }
       case "pokemon": {
         const old = g.collection[a.id] || {};
-        g.collection[a.id] = { ...old, name: old.name || a.name, count: (old.count || 0) + a.copies, shinyCount: old.shinyCount || 0, rarity: old.rarity || a.rar, lv: Math.max(old.lv || 1, a.lv), xp: old.xp || 0, star: Math.max(old.star || 0, a.star) };
+        g.collection[a.id] = { ...old, name: old.name || a.name, count: (old.count || 0) + (a.shiny ? 0 : a.copies), shinyCount: old.shinyCount || 0, rarity: old.rarity || a.rar, lv: Math.max(old.lv || 1, a.lv), xp: old.xp || 0, star: Math.max(old.star || 0, a.star) }; if (a.shiny) g.collection[a.id].shinyCount = (old.shinyCount || 0) + a.copies;
         break;
       }
       case "item": g.bag[a.key] = (g.bag[a.key] || 0) + a.qty; break;
@@ -4333,6 +4644,19 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
       case "maxstar": Object.values(g.collection).forEach(v => { v.star = 5; }); break;
       case "boost": g.boost = Math.max(Date.now(), Number(g.boost) || 0) + a.hours * 3600000; break;
       case "freepull": g.lastFreeDate = ""; break;
+      case "allshiny": Object.values(g.collection).forEach(v => { v.shinyCount = Math.max(1, v.shinyCount || 0); }); break;
+      case "randshiny": {
+        const names = await speciesNames();
+        for (let i = 0; i < a.qty; i++) {
+          const id = 1 + Math.floor(Math.random() * 1025), old = g.collection[id] || { name: names[id] || "pokemon-" + id, rarity: "Rare", lv: 1, xp: 0 };
+          g.collection[id] = { ...old, count: old.count || 0, shinyCount: (old.shinyCount || 0) + 1 };
+        }
+        break;
+      }
+      case "advshiny": {
+        const ad = readJSON(ADV); if (!ad || !Array.isArray(ad.party)) return false;
+        ad.party.forEach(p => { p.shiny = true; }); writeJSON(ADV, ad); return true;
+      }
       default: return false;
     }
     writeJSON(GK, g);
@@ -4374,7 +4698,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
       <button id="adm-go" type="button">ยืนยัน</button><div id="adm-msg"></div>`;
     $("adm-x").onclick = close;
     const go = () => {
-      if (sha256(norm($("adm-code").value)) === ADMIN_HASH) { try { sessionStorage.setItem(SESSION_FLAG, "1"); } catch (_) {} panel(); }
+      if (sha256(norm($("adm-code").value)) === ADMIN_HASH) { memUnlocked = true; panel(); }
       else say("รหัสไม่ถูกต้อง");
     };
     $("adm-go").onclick = go; $("adm-code").onkeydown = e => { if (e.key === "Enter") go(); };
@@ -4402,6 +4726,10 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
         <div class="row"><input id="adm-plv" type="number" min="1" max="100" placeholder="เลเวล 1–100"><input id="adm-pst" type="number" min="0" max="5" placeholder="ดาว 0–5"></div>
         <div class="row"><input id="adm-pcp" type="number" min="1" max="99" placeholder="จำนวนใบ"><select id="adm-rar">${rarOpts}</select></div>
         <button id="adm-give" type="button">ให้ Pokémon</button>
+        <button id="adm-shiny" type="button">✨ เสก Shiny ตัวนี้</button>
+        <button id="adm-rand" class="ghost" type="button">✨ สุ่ม Shiny 5 ตัว</button>
+        <button id="adm-allshiny" class="ghost" type="button">✨ การ์ดที่มีเป็น Shiny ทั้งหมด</button>
+        <button id="adm-advshiny" class="ghost" type="button">✨ ทีม Adventure เป็น Shiny</button>
         <button id="adm-maxlv" class="ghost" type="button">ทุกตัว Lv.100</button>
         <button id="adm-maxstar" class="ghost" type="button">ทุกตัว ⭐5</button>
         <button id="adm-allpk" class="ghost" type="button">ให้ครบ 1,025 ตัว</button></details>
@@ -4443,13 +4771,18 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
     $("adm-add").onclick = () => { if (!(num("adm-amt") >= 1)) return say("ใส่จำนวน Coins"); run({ type: "coins", mode: "add", amt: num("adm-amt") }); };
     $("adm-set").onclick = () => { if ($("adm-amt").value === "") return say("ใส่จำนวน Coins"); run({ type: "coins", mode: "set", amt: num("adm-amt") }); };
     $("adm-tlvb").onclick = () => { if (!(num("adm-tlv") >= 1)) return say("ใส่เลเวล"); run({ type: "tlevel", lv: num("adm-tlv") }); };
-    $("adm-give").onclick = async () => {
+    const give = async shiny => {
       const id = Math.floor(num("adm-pid"));
       if (!(id >= 1 && id <= 1025)) return say("ID ต้องอยู่ระหว่าง 1–1025");
       let name = "pokemon-" + id;
       try { const r = await fetch("https://pokeapi.co/api/v2/pokemon-species/" + id); if (r.ok) name = (await r.json()).name || name; } catch (_) {}
-      run({ type: "pokemon", id, name, rar: $("adm-rar").value, lv: num("adm-plv") || 1, star: num("adm-pst") || 0, copies: num("adm-pcp") || 1 });
+      run({ type: "pokemon", id, name, rar: $("adm-rar").value, lv: num("adm-plv") || 1, star: num("adm-pst") || 0, copies: num("adm-pcp") || 1, shiny });
     };
+    $("adm-give").onclick = () => give(false);
+    $("adm-shiny").onclick = () => give(true);
+    $("adm-rand").onclick = () => run({ type: "randshiny", qty: 5 });
+    $("adm-allshiny").onclick = () => run({ type: "allshiny" });
+    $("adm-advshiny").onclick = () => run({ type: "advshiny" });
     $("adm-maxlv").onclick = () => run({ type: "maxlv" });
     $("adm-maxstar").onclick = () => run({ type: "maxstar" });
     let armed = false;
@@ -4462,12 +4795,79 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
     $("adm-iall").onclick = () => run({ type: "allitems", qty: 10 });
     $("adm-boost").onclick = () => run({ type: "boost", hours: 24 });
     $("adm-free").onclick = () => run({ type: "freepull" });
-    $("adm-lock").onclick = () => { try { sessionStorage.removeItem(SESSION_FLAG); } catch (_) {} login(); };
+    $("adm-lock").onclick = () => { memUnlocked = false; login(); };
   }
 
   btn.onclick = open;
   scrim.addEventListener("click", e => { if (e.target === scrim) close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !scrim.hidden) close(); });
+})();
+</script>
+<style>
+.pg-off{display:none!important}
+.site-nav a[aria-current="page"]{background:#ffd76b!important;color:#211b31!important}
+</style>
+<script>
+/* one menu item = one page */
+(() => {
+  const PAGES = {
+    "pokedex": ["#pokedex", "body > main", "body > footer"],
+    "pmc-app": ["#pmc-app"], "gacha-section": ["#gacha-section"], "pba-app": ["#pba-app"],
+    "expedition-hub": ["#expedition-hub"], "adventure": ["#adventure"]
+  };
+  const els = id => PAGES[id].flatMap(q => [...document.querySelectorAll(q)]);
+  let current = "";
+  function show(id, top = true) {
+    if (!PAGES[id]) id = "pokedex";
+    const changed = id !== current; current = id;
+    Object.keys(PAGES).forEach(k => els(k).forEach(e => e.classList.toggle("pg-off", k !== id)));
+    document.querySelectorAll(".site-nav a").forEach(a => {
+      const on = a.getAttribute("href") === "#" + id;
+      if (on) { a.setAttribute("aria-current", "page"); a.parentNode.scrollLeft = a.offsetLeft - 40; }
+      else a.removeAttribute("aria-current");
+    });
+    try { if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id); } catch (_) {} // blocked in embedded previews
+    if (top) window.scrollTo(0, 0);
+    if (changed) setTimeout(() => window.dispatchEvent(new Event("resize")), 50);
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    const id = a && a.getAttribute("href").slice(1);
+    if (id && PAGES[id]) { e.preventDefault(); show(id); }
+  });
+  /* code that scrolls to something on another page (e.g. the beginner guide) opens that page first */
+  const scroll = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (opts) {
+    const id = Object.keys(PAGES).find(k => els(k).some(e => e.contains(this)));
+    if (id && id !== current) show(id, false);
+    return scroll.call(this, opts);
+  };
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+})();
+</script>
+<script>
+/* update notice: change the number in <meta name="app-version"> every time you upload a new file */
+(() => {
+  const mine = (document.querySelector('meta[name="app-version"]') || {}).content;
+  if (!mine || !/^https?:$/.test(location.protocol)) return;
+  let shown = false;
+  async function check() {
+    if (shown) return;
+    try {
+      const html = await (await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" })).text();
+      const m = html.match(/<meta name="app-version" content="([\w.-]+)"/);
+      if (!m || m[1] === mine) return;
+      shown = true;
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = "🔄 มีเวอร์ชันใหม่ แตะเพื่ออัปเดต";
+      b.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:100002;padding:14px;border:0;border-radius:14px;background:#ffd76b;color:#211b31;font-weight:800;font-size:15px";
+      b.onclick = () => location.replace(location.pathname + "?v=" + m[1] + location.hash);
+      document.body.appendChild(b);
+    } catch (_) {}
+  }
+  check(); setInterval(check, 300000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
 })();
 </script>
 </body>
