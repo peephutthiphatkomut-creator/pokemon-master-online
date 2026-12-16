@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15152a">
-<meta name="app-version" content="9">
+<meta name="app-version" content="10">
 <title>Pokémon Encyclopedia | Pokédex</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -4484,7 +4484,7 @@ async trade(){const c=$('ol-c'),dp=dupes();let d={};try{d=await api('trades')||{
     if(t.status==='cancelled'){await api('trades/'+id,'PATCH',{status:'closed'});return mutate(g=>addCard(g,t.give.id,t.give))}}
   const open=Object.entries(d).filter(([,t])=>t.status==='open');
   c.innerHTML=`<b>โพสต์ข้อเสนอ</b> <span class="ol-m">(แลกได้เฉพาะการ์ดซ้ำ)</span><select id="tg">${dp.map(([i,x])=>`<option value="${esc(i)}">#${esc(i)} ${esc(x.name)} (${esc(x.rarity)})</option>`).join('')||'<option value="">ไม่มีการ์ดซ้ำ</option>'}</select><input id="tw" type="number" min="1" max="1025" placeholder="เลข Pokédex ที่อยากได้"><button class="ol-b" id="tp">โพสต์</button><hr><b>ข้อเสนอที่เปิดอยู่</b>`+
-   open.map(([id,t])=>`<div class="ol-r"><span>${esc(t.from)}: ให้ #${esc(t.give.id)} ${esc(t.give.name)} ↔ ต้องการ #${esc(t.want)}</span>${t.from===ME?`<button class="ol-b g" data-c="${id}">ยกเลิก</button>`:`<button class="ol-b" data-a="${id}">รับแลก</button>`}</div>`).join('');
+   open.map(([id,t])=>`<div class="ol-r"><span>${esc(t.from)}: ให้ #${esc(t.give.id)} ${esc(t.give.name)} ↔ ต้องการ #${esc(t.want)}</span>${t.from===ME?`<button class="ol-b g" data-c="${esc(id)}">ยกเลิก</button>`:`<button class="ol-b" data-a="${esc(id)}">รับแลก</button>`}</div>`).join('');
   $('tp').onclick=async()=>{const gi=$('tg').value,w=+$('tw').value,card=(rd(GK).collection||{})[gi];if(!card||!w||ME==='guest')return say('เลือกการ์ดและเลขที่ต้องการ');
     try{await api('trades','POST',{from:ME,give:{id:gi,name:card.name,rarity:card.rarity},want:String(w),status:'open',ts:Date.now()});mutate(g=>{g.collection[gi].count--})}catch(e){say('โพสต์ไม่สำเร็จ')}};
   c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>api('trades/'+b.dataset.c,'PATCH',{status:'cancelled'}).then(()=>views.trade()));
