@@ -4,7 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#15152a">
-<meta name="app-version" content="10">
+<meta name="app-version" content="16">
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://raw.githubusercontent.com">
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<link rel="dns-prefetch" href="https://pokeapi.co">
+<link rel="preconnect" href="https://pokeapi.co">
 <title>Pokémon Encyclopedia | Pokédex</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +42,14 @@ h2{font-size:20px;color:var(--gold);margin:7px 0 12px}
 .special-badge{display:inline-block;padding:4px 7px;border-radius:7px;font-size:12px;font-weight:800;margin:5px 2px 0;background:#54416f;color:#fff0b8;border:1px solid #8870a8}
 .badge-legendary{background:#6a4b18;color:#ffe39a;border-color:#b88b39}.badge-mythical{background:#66385c;color:#ffd4f2;border-color:#ad6d9b}.badge-ultra{background:#244f65;color:#c7f1ff;border-color:#4a9ab9}.badge-paradox{background:#414b35;color:#e2ffc6;border-color:#829d61}
 #detail{display:none}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:12px}
+.form-card{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border:1px solid var(--line,#ffffff22);border-radius:13px;background:var(--panel,rgba(255,255,255,.04));text-align:center}
+.form-card img{width:100%;height:96px;object-fit:contain;image-rendering:auto}
+.form-card b{font-size:.86rem;overflow-wrap:anywhere}
+.form-card small{font-size:.72rem;opacity:.72;min-height:1.2em}
+.form-card button{width:100%;font-size:.78rem;padding:7px}
+@media(max-width:420px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-card img{height:88px}}
 .detail-head{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:center}
 .art{width:100%;max-width:230px;aspect-ratio:1;object-fit:contain;background:radial-gradient(circle,#3b345d,#202039);border-radius:15px}
 .detail-title{font-size:clamp(23px,5vw,32px);margin:0;color:var(--gold)}
@@ -626,6 +640,7 @@ footer{color:var(--muted);border-top:1px solid var(--line);margin-top:24px}
 @media(max-width:520px){#adv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.adv-zone{padding:9px}.adv-pokemon img{width:60px;height:60px}}
 </style>
 
+<!-- Skill launch-point and ultra-gacha balance update -->
 </head>
 <body>
 <div id="trainer-account-bar" hidden>
@@ -811,6 +826,9 @@ footer{color:var(--muted);border-top:1px solid var(--line);margin-top:24px}
 <script>
 const API='https://pokeapi.co/api/v2';
 const ART='https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/';
+const THUMB='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+const thumbSprite=id=>THUMB+id+'.png';
+const shinyThumbSprite=id=>THUMB+'shiny/'+id+'.png';
 const GEN_REGION=['Kanto','Johto','Hoenn','Sinnoh','Unova','Kalos','Alola','Galar','Paldea'];
 const GEN_MAX=[151,251,386,493,649,721,809,905,1025];
 function genOf(id){const i=GEN_MAX.findIndex(m=>id<=m);return i<0?0:i+1}
@@ -823,7 +841,8 @@ async function loadThai(){
   try{const r=await fetch(u);if(!r.ok)continue;const d=await r.json();if(d&&Object.keys(d).length>500){THN=d;try{localStorage.setItem('pk_th_names_v1',JSON.stringify(d))}catch(e){}return}}catch(e){}
  }
 }
-loadThai().then(()=>{if(typeof all!=='undefined'&&all.length&&THN.length!==0)applyFilters()});
+let thaiNamesStarted=false;
+function startThaiNames(){if(thaiNamesStarted)return;thaiNamesStarted=true;loadThai().then(()=>{if(typeof all!=='undefined'&&all.length&&THN.length!==0)applyFilters()});}
 function genTag(id){const g=genOf(id);return g?`<span class="gen-tag g${g}">${genLabel(g)}</span>`:''}
 const TYPE_TH={normal:'ปกติ',fire:'ไฟ',water:'น้ำ',electric:'ไฟฟ้า',grass:'พืช',ice:'น้ำแข็ง',fighting:'ต่อสู้',poison:'พิษ',ground:'ดิน',flying:'บิน',psychic:'พลังจิต',bug:'แมลง',rock:'หิน',ghost:'ผี',dragon:'มังกร',dark:'ความมืด',steel:'เหล็ก',fairy:'แฟรี่'};
 const STAT_TH={hp:'HP',attack:'โจมตี',defense:'ป้องกัน','special-attack':'โจมตีพิเศษ','special-defense':'ป้องกันพิเศษ',speed:'ความเร็ว'};
@@ -936,8 +955,8 @@ async function render(){
   if(!slice.length){$('cards').innerHTML='<div class="empty">ไม่พบโปเกมอนที่ค้นหา</div>'}
   slice.forEach(p=>{
    const card=document.createElement('article');card.className='poke-card';
-   const img=document.createElement('img');img.loading='lazy';img.src=sprite(p.id);img.alt=p.name;img.onerror=()=>{img.onerror=null;img.src='https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/'+p.id+'.png'};
-   const shinyBtn=document.createElement('button');shinyBtn.type='button';shinyBtn.className='secondary';shinyBtn.textContent='✨ ดู Shiny';shinyBtn.onclick=()=>{const on=shinyBtn.dataset.shiny!=='1';shinyBtn.dataset.shiny=on?'1':'0';shinyBtn.textContent=on?'🌈 ดูร่างปกติ':'✨ ดู Shiny';img.onerror=()=>{img.onerror=null;img.src=on?'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/'+p.id+'.png':sprite(p.id)};img.src=on?shinySprite(p.id):sprite(p.id)};
+   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.width=96;img.height=96;img.src=thumbSprite(p.id);img.alt=p.name;img.onerror=()=>{img.onerror=null;img.src=sprite(p.id)};
+   const shinyBtn=document.createElement('button');shinyBtn.type='button';shinyBtn.className='secondary';shinyBtn.textContent='✨ ดู Shiny';shinyBtn.onclick=()=>{const on=shinyBtn.dataset.shiny!=='1';shinyBtn.dataset.shiny=on?'1':'0';shinyBtn.textContent=on?'🌈 ดูร่างปกติ':'✨ ดู Shiny';img.onerror=()=>{img.onerror=null;img.src=on?shinySprite(p.id):sprite(p.id)};img.src=on?shinyThumbSprite(p.id):thumbSprite(p.id)};
    const no=document.createElement('div');no.className='num';no.textContent='#'+String(p.id).padStart(4,'0');
    const name=document.createElement('div');name.className='name';name.textContent=cap(p.name);
    const badges=document.createElement('div');badges.innerHTML=specialBadges(p.id);
@@ -1074,18 +1093,36 @@ async function renderTab(){
   });
  }
  if(activeTab==='forms'){
-  const vs=s.varieties||[];
-  target.innerHTML='<div class="section"><h3>ร่างต่าง ๆ</h3><div id="formList" class="list"></div></div>';
-  const box=$('formList');
-  vs.forEach(v=>{
-   const vid=idFromUrl(v.pokemon.url);
-   const el=document.createElement('div');el.className='item';
-   const btn=document.createElement('button');
-   btn.textContent=cap(v.pokemon.name)+(v.is_default?' · ร่างปกติ':'');
-   btn.onclick=()=>openForm(vid);
-   el.appendChild(btn);box.appendChild(el);
+  target.innerHTML='<div class="section"><h3>ร่างและรูปแบบทั้งหมด</h3><p class="subtle">รวมร่างปกติ ร่างภูมิภาค เช่น Alola / Galar / Hisui / Paldea รวมถึง Mega และ Gigantamax เมื่อมีข้อมูลใน PokéAPI</p><div id="formList" class="form-grid"></div><p id="formStatus" class="subtle">กำลังค้นหาร่าง...</p></div>';
+  const box=$('formList'),status=$('formStatus'), candidates=new Map();
+  const add=(name,url,def=false,formSprite='',kind='ร่างพิเศษ',speciesId=s.id)=>{const id=idFromUrl(url);if(!id)return;const key=String(id);if(!candidates.has(key))candidates.set(key,{id,name,def,formSprite,kind,speciesId});else if(def)candidates.get(key).def=true};
+  (s.varieties||[]).forEach(v=>add(v.pokemon.name,v.pokemon.url,v.is_default,'',/alola|galar|hisui|paldea/i.test(v.pokemon.name)?'ร่างภูมิภาค':'ร่างสายพันธุ์',s.id));
+  // Pokémon API forms cover Mega, regional and other battle forms when available.
+  const formMeta=await Promise.all((p.forms||[]).map(async f=>{try{return await get(f.url)}catch(e){return null}}));
+  formMeta.filter(Boolean).forEach(f=>{if(f.pokemon?.url)add(f.name||f.form_name||f.pokemon.name,f.pokemon.url,!!f.is_default,f.sprites?.front_default||'',/mega/i.test(f.name)?'Mega Evolution':/gmax|gigantamax/i.test(f.name)?'Gigantamax':/alola|galar|hisui|paldea/i.test(f.name)?'ร่างภูมิภาค':'ร่างพิเศษ',s.id)});
+  // Check the form list of each species variety as well (regional variants may be exposed here).
+  const baseRows=[...candidates.values()];
+  const related=await Promise.all(baseRows.map(async row=>{try{return row.id===p.id?p:await get(API+'/pokemon/'+row.id)}catch(e){return null}}));
+  const extraMeta=await Promise.all(related.filter(Boolean).flatMap(pk=>(pk.forms||[]).map(async f=>{try{return await get(f.url)}catch(e){return null}})));
+  extraMeta.filter(Boolean).forEach(f=>{if(f.pokemon?.url)add(f.name||f.form_name||f.pokemon.name,f.pokemon.url,!!f.is_default,f.sprites?.front_default||'',/mega/i.test(f.name)?'Mega Evolution':/gmax|gigantamax/i.test(f.name)?'Gigantamax':/alola|galar|hisui|paldea/i.test(f.name)?'ร่างภูมิภาค':'ร่างพิเศษ',s.id)});
+  // Add every evolution stage in the same family to this quick-access list too.
+  try{
+   const chain=await get(s.evolution_chain.url);
+   const addEvos=n=>{const sid=idFromUrl(n.species.url);if(sid)add(n.species.name,API+'/pokemon/'+sid,false,'','วิวัฒนาการ',sid);(n.evolves_to||[]).forEach(addEvos)};
+   addEvos(chain.chain);
+  }catch(e){}
+  const rows=[...candidates.values()].sort((a,b)=>(b.def?1:0)-(a.def?1:0)||a.name.localeCompare(b.name));
+  if(!rows.length){box.innerHTML='<div class="empty">ไม่พบข้อมูลร่างเพิ่มเติม</div>';status.textContent='';return}
+  box.innerHTML='';
+  rows.forEach(row=>{
+   const card=document.createElement('div');card.className='form-card';
+   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.width=96;img.height=96;img.alt=row.name;img.src=row.formSprite||thumbSprite(row.id);img.onerror=()=>{img.onerror=null;img.src=sprite(row.id)};
+   const title=document.createElement('b');title.textContent=cap(row.name.replaceAll('-',' '));
+   const tag=document.createElement('small');tag.textContent=row.def?'ร่างปกติ':row.kind;
+   const btn=document.createElement('button');btn.type='button';btn.textContent='ดูร่างนี้';btn.onclick=()=>openPokemon(row.id,row.speciesId||s.id);
+   card.append(img,title,tag,btn);box.appendChild(card);
   });
-  if(!vs.length)box.innerHTML='<div class="empty">ไม่มีข้อมูลร่างอื่น</div>';
+  status.textContent='พบ '+rows.length+' รายการ · โหลดเฉพาะเมื่อเปิดแท็บนี้';
  }
 }
 
@@ -1103,7 +1140,7 @@ function evoText(details){
 }
 function renderChain(n,cond){
  const id=idFromUrl(n.species.url);
- const node=`<div class="evo-node"><img src="${sprite(id)}" loading="lazy" alt="${esc(n.species.name)}"><div>${esc(cap(n.species.name))}</div>${thName(id)?`<div class="name-th">${esc(thName(id))}</div>`:''}<div class="subtle">#${String(id).padStart(4,'0')}</div>${cond?`<div class="subtle">${esc(cond)}</div>`:''}</div>`;
+ const node=`<div class="evo-node"><img src="${thumbSprite(id)}" loading="lazy" decoding="async" fetchpriority="low" width="96" height="96" alt="${esc(n.species.name)}"><div>${esc(cap(n.species.name))}</div>${thName(id)?`<div class="name-th">${esc(thName(id))}</div>`:''}<div class="subtle">#${String(id).padStart(4,'0')}</div>${cond?`<div class="subtle">${esc(cond)}</div>`:''}</div>`;
  if(!n.evolves_to.length)return node;
  const kids=n.evolves_to.map(k=>`<div class="evo-branch">${renderChain(k,evoText(k.evolution_details))}</div>`).join('');
  return node+kids;
@@ -1169,13 +1206,13 @@ async function openItem(row){
   $('itemDetailBody').innerHTML=`<div class="detail-head"><img class="item-detail-img" src="${esc(img)}" alt="${esc(d.name)}"><div><div class="subtle">Item #${d.id} · ${esc(cat)}</div><h2 class="detail-title">${esc(cap(d.name))}</h2><p class="subtle">ชื่อในเกม: ${esc(d.name)}</p></div></div><div class="section"><h3>รายละเอียด / วิธีใช้งาน</h3><p>${esc(translated)}</p>${translated!==raw?`<p class="subtle">คำอธิบายต้นฉบับ: ${esc(raw)}</p>`:''}</div><div class="section"><h3>ข้อมูลเพิ่มเติม</h3><p>ราคา: ${d.cost??'ไม่มีข้อมูล'} · Fling Power: ${d.fling_power??'ไม่มีข้อมูล'}</p><p>คุณสมบัติ: ${(d.attributes||[]).map(x=>esc(itemCategoryName(x.name))).join(', ')||'ไม่มีข้อมูล'}</p><p>โปเกมอนที่อาจถือไอเท็มนี้: ${esc(holders)}</p></div>`;
  }catch(e){$('itemDetailBody').innerHTML='<p class="empty">ไม่สามารถโหลดรายละเอียดไอเท็มนี้ได้</p>'}
 }
-$('showPokedex').onclick=()=>{ $('pokedexView').style.display='block';$('itemsView').style.display='none';$('showPokedex').classList.add('active');$('showItems').classList.remove('active'); };
+let pokedexStarted=false;
+$('showPokedex').onclick=()=>{ $('pokedexView').style.display='block';$('itemsView').style.display='none';$('showPokedex').classList.add('active');$('showItems').classList.remove('active'); if(!pokedexStarted){pokedexStarted=true;startThaiNames();init();} };
 $('showItems').onclick=()=>{ $('pokedexView').style.display='none';$('itemsView').style.display='block';$('showItems').classList.add('active');$('showPokedex').classList.remove('active');if(!itemsLoaded)loadAllItems();window.scrollTo({top:0,behavior:'smooth'}); };
 $('loadItems').onclick=loadAllItems;$('itemSearch').addEventListener('input',applyItemFilters);$('itemCategory').addEventListener('change',applyItemFilters);
 $('itemPrev').onclick=()=>{itemPage=Math.max(0,itemPage-1);renderItems();window.scrollTo({top:0,behavior:'smooth'})};$('itemNext').onclick=()=>{itemPage++;renderItems();window.scrollTo({top:0,behavior:'smooth'})};
 $('closeItemDetail').onclick=()=>{$('itemDetail').style.display='none'};
 
-init();
 </script>
 
 
@@ -1849,7 +1886,7 @@ async function newModes(p) {
     $("image-box").style.display = "none";
     $("loading").textContent = "ตัวไหน"+st.label+"?";
     ex.innerHTML = '<div class="pmc-duel">'+pair.map((x,i)=>
-      '<div><img src="'+getImageSources(x)[0]+'" alt=""><b id="pmc-dv'+i+'">?</b></div>').join("")+'</div>';
+      '<div><img loading="lazy" decoding="async" src="'+getImageSources(x)[0]+'" alt=""><b id="pmc-dv'+i+'">?</b></div>').join("")+'</div>';
     pair.forEach(x=>addChoice(prettyPokemon(x),x===game.pokemon));
   }
 
@@ -1933,18 +1970,18 @@ function startMemory() {
   cards.forEach((c,i)=>{
     c.onclick = async () => {
       if (lock || c.classList.contains("up")) return;
-      c.classList.add("up");
-      c.innerHTML = '<img src="'+artUrl(deck[i])+'" alt="">';
+      c.classList.add("up"); window.pkSfx && pkSfx.flip();
+      c.innerHTML = '<img loading="lazy" decoding="async" src="'+artUrl(deck[i])+'" alt="">';
       open.push(i);
       if (open.length<2) return;
       counter.textContent = ++moves;
       const [a,b] = open; open = [];
       if (deck[a]===deck[b]) {
-        cards[a].classList.add("ok"); cards[b].classList.add("ok");
-        if (++pairs===6) finishMemory(ids,moves);
+        cards[a].classList.add("ok"); cards[b].classList.add("ok"); window.pkSfx && pkSfx.match();
+        if (++pairs===6) { window.pkSfx && setTimeout(() => pkSfx.levelUp(), 500); finishMemory(ids,moves); }
         return;
       }
-      lock = true;
+      lock = true; window.pkSfx && setTimeout(() => pkSfx.mismatch(), 250);
       await new Promise(r=>setTimeout(r,800));
       [a,b].forEach(k=>{ cards[k].classList.remove("up"); cards[k].textContent = "❓"; });
       lock = false;
@@ -1969,6 +2006,9 @@ function finishMemory(ids,moves) {
 function answer(correct) {
   if (game.answered || !game.pokemon) return;
   game.answered = true;
+  window.pkSfx && pkSfx[correct ? "correct" : "wrong"]();
+  window.pkSfx && game.pokemon && setTimeout(() => pkSfx.cry(game.pokemon.id), 650);
+  window.pkSfx && correct && setTimeout(() => pkSfx.combo(game.streak), 350);
 
   const buttons = $("choices").querySelectorAll("button");
   buttons.forEach(button=>button.disabled=true);
@@ -2046,7 +2086,7 @@ async function renderCollection() {
       const sources = getImageSources(p);
 
       card.innerHTML =
-        '<img alt="'+prettyPokemon(p)+'">'+
+        '<img loading="lazy" decoding="async" alt="'+prettyPokemon(p)+'">'+
         '<strong>'+prettyPokemon(p)+'</strong>'+
         '<small>#'+String(p.id).padStart(4,"0")+'</small>';
 
@@ -2207,7 +2247,7 @@ function checkAchievements() {
       !save.achievements.includes(item.id)
     ) {
       save.achievements.push(item.id);
-      addCoins(item.reward);
+      addCoins(item.reward); window.pkSfx && pkSfx.achieve();
     }
   });
 
@@ -2437,9 +2477,9 @@ button[hidden]{display:none!important}
       <article class="banner">
         <h3>🌌 Ultra Premium</h3><div class="price">1,000 Coins</div>
         <div class="rates">
-          <div class="rate common"><b>10%</b>Common</div><div class="rate rare"><b>25%</b>Rare</div><div class="rate epic"><b>35%</b>Epic</div><div class="rate legend"><b>20%</b>Legend</div><div class="rate mystical"><b>10%</b>Mystical</div>
+          <div class="rate common"><b>19.5%</b>Common</div><div class="rate rare"><b>25%</b>Rare</div><div class="rate epic"><b>35%</b>Epic</div><div class="rate legend"><b>20%</b>Legend</div><div class="rate mystical"><b>0.5%</b>Mystical</div>
         </div>
-        <p>โอกาสระดับสูงมากที่สุด แต่ยังมีโอกาสได้ทุกระดับ</p>
+        <p>Mystical เหลือ 0.5% เพื่อให้เป็นระดับหายากจริง · ยังมีโอกาสได้ทุกระดับ</p>
         <button data-banner="ultra">สุ่ม 1 ครั้ง · 1,000 Coins · รับ 5–10 ใบ</button>
       </article>
     </div>
@@ -2556,6 +2596,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const sprite=id=>`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${id}.png`;
 const fallbackSprite=id=>`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/${id}.png`;
 const shinySprite=id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${id}.png`;
+const smallSprite=id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+const smallShinySprite=id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${id}.png`;
 const shinyFallback=id=>`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${id}.png`;
 const SHINY_RATE=0.01; // 1% ต่อการ์ด
 const save=()=>{
@@ -2567,7 +2609,7 @@ const rates={
  free:{name:"Daily Free",cost:0,weights:{Common:85,Rare:12,Epic:2.5,Legend:.45,Mystical:.05}},
  standard:{name:"Standard",cost:50,weights:{Common:65,Rare:25,Epic:8,Legend:1.8,Mystical:.2}},
  premium:{name:"Premium",cost:100,weights:{Common:40,Rare:35,Epic:18,Legend:5.5,Mystical:1.5}},
- ultra:{name:"Ultra Premium",cost:1000,weights:{Common:10,Rare:25,Epic:35,Legend:20,Mystical:10}}
+ ultra:{name:"Ultra Premium",cost:1000,weights:{Common:19.5,Rare:25, Epic:35,Legend:20,Mystical:0.5}}
 };
 const dimensionalIds=new Set([483,484,487,493,720,789,790,791,792,793,794,795,796,797,798,799,800,803,804,805,806]);
 let catalog=null, busy=false, activeBanner="free";
@@ -2703,14 +2745,14 @@ function render(){
   const items=groups[t].filter(match);
   if(!items.length&&collTab==="all")return "";
   const head=`<h3 class="tier-head ${t.toLowerCase()}">${t==="Mystical"?"✨ ":""}${t}<span>${groups[t].length}${totals[t]?" / "+totals[t]:""} ชนิด</span></h3>`;
-  const body=items.length?`<div class="collection">${items.map(([id,v])=>`<div class="owned ${t.toLowerCase()}" data-open="${String(id).replace('-shiny','')}" style="cursor:pointer"><img loading="lazy" src="${v.isShiny?shinySprite(String(id).replace('-shiny','')):sprite(String(id).replace('-shiny',''))}" onerror="this.onerror=null;this.src='${v.isShiny?shinyFallback(String(id).replace('-shiny','')):fallbackSprite(String(id).replace('-shiny',''))}'" alt="${esc(v.name)}"><b>${v.isShiny?'✨ ':''}${esc(v.name)}</b><small>${v.isShiny?'Shiny · ':''}Lv.${v.lv||1}${v.star?" ★"+v.star:""} · #${String(id).replace('-shiny','')} · x${v.count}</small></div>`).join("")}</div>`:`<div class="result-note">${q?"ไม่พบการ์ดที่ค้นหา":"ยังไม่มีการ์ดระดับ "+t+" · ลองสุ่มดูนะ"}</div>`;
+  const body=items.length?`<div class="collection">${items.map(([id,v])=>`<div class="owned ${t.toLowerCase()}" data-open="${String(id).replace('-shiny','')}" style="cursor:pointer"><img loading="lazy" src="${v.isShiny?smallShinySprite(String(id).replace('-shiny','')):smallSprite(String(id).replace('-shiny',''))}" onerror="this.onerror=null;this.src='${v.isShiny?shinyFallback(String(id).replace('-shiny','')):fallbackSprite(String(id).replace('-shiny',''))}'" alt="${esc(v.name)}"><b>${v.isShiny?'✨ ':''}${esc(v.name)}</b><small>${v.isShiny?'Shiny · ':''}Lv.${v.lv||1}${v.star?" ★"+v.star:""} · #${String(id).replace('-shiny','')} · x${v.count}</small></div>`).join("")}</div>`:`<div class="result-note">${q?"ไม่พบการ์ดที่ค้นหา":"ยังไม่มีการ์ดระดับ "+t+" · ลองสุ่มดูนะ"}</div>`;
   return head+body;
  }).join("");
  $("collection").innerHTML=out||`<div class="result-note">${list.length?"ไม่พบการ์ดที่ค้นหา":"ยังไม่มีการ์ดในแฟ้มสะสม"}</div>`;
 }
 function drawCardCard(card,i=0){
  return `<article class="card ${card.tier.toLowerCase()}" style="--i:${Math.min(i,24)}">
- <img loading="lazy" src="${card.isShiny?shinySprite(card.id):sprite(card.id)}" onerror="this.onerror=null;this.src='${card.isShiny?shinyFallback(card.id):fallbackSprite(card.id)}'" alt="${esc(card.name)}">
+ <img loading="lazy" src="${card.isShiny?smallShinySprite(card.id):smallSprite(card.id)}" onerror="this.onerror=null;this.src='${card.isShiny?shinyFallback(card.id):fallbackSprite(card.id)}'" alt="${esc(card.name)}">
  <h3>${card.isShiny?'✨ Shiny ':''}${esc(card.name.replaceAll("-"," "))}</h3><small>National Dex #${card.id}</small>
  <span class="badge ${card.tier.toLowerCase()}">${card.tier}</span><small>Lv.${(state.collection[card.id]||{}).lv||1}</small>
  ${card.isNew?'<span class="newtag">NEW!</span>':card.duplicate?`<div class="result-note">ซ้ำ · +${REFUND[card.tier]} Coins · +${DUPXP[card.tier]} XP (สูงสุด Lv.10 จากการสุ่ม)</div>`:''}
@@ -2767,7 +2809,7 @@ async function pull(banner,times=1){
    if(bonus)writeSharedCoins(readSharedCoins()+bonus);
    save();
    $("selectedBanner").textContent=config.name;
-   $("results").innerHTML=cards.map(drawCardCard).join("");
+   $("results").innerHTML=cards.map(drawCardCard).join("");try{window.parent.pkSfx.pull(cards)}catch(_){}
    const tierCounts=cards.reduce((acc,card)=>(acc[card.tier]=(acc[card.tier]||0)+1,acc),{});
    $("status").textContent=(tierCounts.Mystical?"✨ Mystical! ":"")+`สุ่มได้ ${amount} ใบ · `+Object.entries(tierCounts).map(([tier,count])=>`${tier} ${count}`).join(" · ")+(notes.length?" | "+notes.join(" | "):"");
    render();
@@ -2781,6 +2823,10 @@ async function pull(banner,times=1){
    render();
  }
 }
+/* sound bridge: the page around this frame owns the audio */
+(function(){var S=function(){try{return window.parent.pkSfx}catch(e){return null}};
+["click","touchend","pointerup","keydown"].forEach(function(ev){document.addEventListener(ev,function(){var s=S();if(s)s.unlock()},true)});
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button,[data-open],[data-pick],[data-manage-card],[data-banner]");var s=S();if(b&&!b.disabled&&s)s.tap();var o=e.target&&e.target.closest&&e.target.closest("[data-open]");if(o&&s&&s.cry)s.cry(parseInt(o.dataset.open,10));var q=function(sel,fn){var x=e.target&&e.target.closest&&e.target.closest(sel);if(x&&!x.disabled&&s&&s[fn])s[fn]()};q("[data-star]","star");q("[data-use]","powerUp");q("[data-equip]","equip");q("[data-teach]","learn");q("[data-buy],[data-haggle-buy]","spend");q("[data-sell-item],[data-haggle-sell],[data-act=collect]","coin");q("[data-tier]","nav")},true)})();
 document.querySelectorAll("[data-banner]").forEach(btn=>btn.addEventListener("click",()=>openBanner(btn.dataset.banner)));
 $("drawSelected").addEventListener("click",()=>pull(activeBanner));
 $("drawMulti").addEventListener("click",()=>pull(activeBanner,5));
@@ -2853,7 +2899,8 @@ Object.entries(EXTRA_SKILLS).forEach(([type,moves])=>moves.forEach((m,i)=>{const
 const SHOP_ITEMS={...ITEMS,...HELD_ITEMS,...SKILL_ITEMS};
 const PLACES=[{id:1,n:"🌿 ทุ่งหญ้าฝึก",rate:6,cost:0},{id:2,n:"⛰️ ถ้ำนักสู้",rate:18,cost:600},{id:3,n:"🏯 โดโจมาสเตอร์",rate:50,cost:4000}];
 let cardId=0,cardBack="game",pickP=0;
-const art=id=>`<img loading="lazy" src="${sprite(id)}" onerror="this.onerror=null;this.src='${fallbackSprite(id)}'" alt="">`;
+const art=id=>`<img loading="lazy" decoding="async" fetchpriority="low" width="96" height="96" src="${fallbackSprite(id)}" onerror="this.onerror=null;this.src='${sprite(id)}'" alt="">`;
+const artHD=id=>`<img loading="eager" decoding="async" fetchpriority="high" src="${sprite(id)}" onerror="this.onerror=null;this.src='${fallbackSprite(id)}'" alt="">`;
 function addXP(id,xp,lim){const c=state.collection[id];if(!c)return 0;let lv=c.lv||1,g=0;const cap=Math.min(lim||MAXLV,capOf(c));if(lv>=cap){if(lim)return 0;c.xp=0;return 0}c.xp=(c.xp||0)+xp;while(lv<cap&&c.xp>=need(lv)){c.xp-=need(lv);lv++;g++}if(lv>=cap)c.xp=0;c.lv=lv;return g}
 function pend(p){const s=state.train[p.id];if(!s||!state.collection[s.id])return 0;const now=Date.now(),m=Math.min(480,(now-s.t)/60000),b=Math.max(0,Math.min(now,state.boost)-s.t)/60000;return Math.floor(p.rate*(m+Math.min(b,m)))}
 function collect(p){const s=state.train[p.id];if(!s)return"";const c=state.collection[s.id],x=pend(p),g=addXP(s.id,x);s.t=Date.now();if(x>0)qBump("train");return c?`${c.name.replaceAll("-"," ")} ได้ +${x} XP${g?` · เลเวลขึ้น +${g}!`:""}`:""}
@@ -2887,7 +2934,7 @@ function drawCard(msg){
  const id=cardId,c=state.collection[id];if(!c){showScreen(cardBack);return}
  const lv=c.lv||1,cap=MAXLV,nd=need(lv),t=tierOf(c),st=c.star||0,pct=lv>=cap?100:Math.floor((c.xp||0)/nd*100),w=Object.entries(state.train).find(([,s])=>s.id==id),spare=c.count-1,cp=st+2,co=500*(st+1),held=c.heldItem||"",heldMeta=HELD_ITEMS[held];
  const options=Object.entries(HELD_ITEMS).filter(([k])=>(state.bag[k]||0)>0).map(([k,v])=>`<option value="${k}">${v.n} · มี ${state.bag[k]}</option>`).join("");
- $("cardBody").innerHTML=`<section class="panel" style="text-align:center">${art(id).replace("<img","<img style='width:150px'")}<h2 style="text-transform:capitalize">${esc(c.name.replaceAll("-"," "))}</h2><span class="badge ${t.toLowerCase()}">${t}</span> <span class="pill">#${id} · x${c.count}</span><div style="color:#ffd166;font-size:20px;margin:6px">${"★".repeat(st)}${"☆".repeat(5-st)}</div><h3>Lv.${lv} / 100${lv>=100?" (MAX)":""}</h3><div class="pitybar"><i style="width:${pct}%"></i></div><div class="note">${lv>=100?"ถึงเลเวลสูงสุดแล้ว":"XP "+(c.xp||0)+" / "+nd} · โบนัสเลเวล +${((lv-1)*0.5).toFixed(1)}% (เลเวลละ 0.5% ทุกค่าสเตตัส) · โบนัสดาว +${(st*5)}% · พลังรวม ×${((1+(lv-1)*.005)*(1+st*.05)).toFixed(2)}</div>${msg?`<div class="note" style="color:#ffd166">${msg}</div>`:""}${w?`<div class="note">🏋️ กำลังฝึกที่ ${PLACES.find(p=>p.id==w[0]).n}</div>`:""}</section>
+ $("cardBody").innerHTML=`<section class="panel" style="text-align:center">${artHD(id).replace("<img","<img style='width:150px'")}<h2 style="text-transform:capitalize">${esc(c.name.replaceAll("-"," "))}</h2><span class="badge ${t.toLowerCase()}">${t}</span> <span class="pill">#${id} · x${c.count}</span><div style="color:#ffd166;font-size:20px;margin:6px">${"★".repeat(st)}${"☆".repeat(5-st)}</div><h3>Lv.${lv} / 100${lv>=100?" (MAX)":""}</h3><div class="pitybar"><i style="width:${pct}%"></i></div><div class="note">${lv>=100?"ถึงเลเวลสูงสุดแล้ว":"XP "+(c.xp||0)+" / "+nd} · โบนัสเลเวล +${((lv-1)*0.5).toFixed(1)}% (เลเวลละ 0.5% ทุกค่าสเตตัส) · โบนัสดาว +${(st*5)}% · พลังรวม ×${((1+(lv-1)*.005)*(1+st*.05)).toFixed(2)}</div>${msg?`<div class="note" style="color:#ffd166">${msg}</div>`:""}${w?`<div class="note">🏋️ กำลังฝึกที่ ${PLACES.find(p=>p.id==w[0]).n}</div>`:""}</section>
  <section class="equip-panel"><h3>🧰 อุปกรณ์ถือของโปเกม่อน</h3><p class="note" style="text-align:left;margin:4px 0 10px">สวมใส่ได้ครั้งละ 1 ชิ้น ไอเท็มที่สวมใส่จะเพิ่มค่าสถานะหรือความแรงท่าโจมตีใน Battle Arena</p><div class="equip-row"><div>${heldMeta?`<span class="equip-badge">กำลังถือ: ${heldMeta.n}</span><small style="display:block;color:#c4d5e8">${heldMeta.d}</small>`:'<span class="pill">ยังไม่ได้สวมใส่ไอเท็ม</span>'}<select id="heldItemChoice"><option value="">เลือกไอเท็มที่มีในกระเป๋า...</option>${options}</select></div><div class="actions" style="margin:0;justify-content:flex-start"><button data-equip="1" ${options?"":"disabled"}>สวมใส่</button><button class="secondary" data-unequip="1" ${held?"":"disabled"}>ถอดออก</button></div></div><div class="note" style="text-align:left">ไอเท็มสวมใส่ในกระเป๋า: ${Object.entries(HELD_ITEMS).reduce((n,[k])=>n+(state.bag[k]||0),0)} ชิ้น · <button class="secondary" data-go="bagView" style="padding:6px 10px;font-size:12px">เปิดกระเป๋าไอเท็ม</button> <button class="secondary" data-go="shop" style="padding:6px 10px;font-size:12px">ร้านค้า</button></div></section>
  <section class="panel"><h3 style="margin:0 0 8px">🎒 ใช้ไอเท็มเพิ่มเลเวล</h3><div class="actions" style="margin:0">${["candy","s","m","l"].map(k=>`<button class="secondary" data-use="${k}" ${(state.bag[k]||0)>0&&lv<MAXLV?"":"disabled"}>${ITEMS[k].n} ×${state.bag[k]||0}<br><small>${ITEMS[k].d}</small></button>`).join("")}</div><div class="note">Rare Candy เพิ่มทันทีครั้งละ 1 เลเวล · เลเวลสูงสุด 100 · EXP Snack ใช้เพิ่ม XP</div></section>
  <section class="panel"><h3 style="margin:0 0 8px">📜 เรียนสกิลใหม่</h3><p class="note">ใช้คัมภีร์จากร้านค้าเพื่อสอนท่าใหม่ให้โปเกม่อนตัวนี้ได้โดยเฉพาะ มีช่องท่าต่อสู้ 4 ช่อง เลือกช่องที่ต้องการเปลี่ยนได้ ท่าต่างธาตุยังใช้ได้แต่จะไม่ได้โบนัส STAB</p><div class="actions" style="margin:0"><select id="skillScrollChoice"><option value="">เลือกคัมภีร์ในกระเป๋า...</option>${Object.entries(SKILL_ITEMS).filter(([k])=>(state.bag[k]||0)>0).map(([k,v])=>`<option value="${k}">${v.n} · มี ${state.bag[k]}</option>`).join("")}</select><select id="skillSlotChoice"><option value="0">แทนที่ท่าช่อง 1</option><option value="1">แทนที่ท่าช่อง 2</option><option value="2">แทนที่ท่าช่อง 3</option><option value="3">แทนที่ท่าช่อง 4</option></select><button data-teach="1" ${Object.entries(SKILL_ITEMS).some(([k])=>(state.bag[k]||0)>0)?"":"disabled"}>เรียนสกิล</button></div><div class="note">สกิลที่เรียนแล้ว: ${(c.learnedMoves||[]).filter(Boolean).map((m,i)=>`ช่อง ${i+1}: ${m.n} (${m.t})`).join(" · ")||"ยังไม่มี"}</div><button class="secondary" data-go="shop">🛒 ไปซื้อคัมภีร์สกิล</button></section>
@@ -3139,6 +3186,14 @@ render();
 
 
 
+
+
+<script>
+// Lightweight arena mode: no WebGL renderer or background animation loop.
+const arenaCanvas=document.getElementById("bxArena3D");
+if(arenaCanvas) arenaCanvas.style.display="none";
+</script>
+
 </body>
 </html></script></div>
 </section>
@@ -3276,11 +3331,16 @@ render();
 #bxPick .c.on{border-color:#ffd76b;background:#3a3566}
 #bxPick .c img{width:64px;height:64px;object-fit:contain}
 #bxPick .c i{position:absolute;top:4px;left:4px;background:#ffd76b;color:#211b31;border-radius:50%;width:20px;height:20px;font-style:normal;font-weight:900;line-height:20px;font-size:12px}
-#bxAr{position:relative;height:min(58vh,420px);min-height:330px;border-radius:16px;overflow:hidden;border:2px solid #46467a;background:linear-gradient(#1d2f66 0%,#4a6fb5 48%,#6aa04a 48.5%,#2f5a2c 100%)}
-.bxg{position:absolute;border-radius:50%;background:radial-gradient(#3b6b30,#285022);box-shadow:0 6px 0 #1b3a18}
-.bxs{position:absolute;z-index:2;object-fit:contain;transition:opacity .6s,transform .6s;filter:drop-shadow(0 8px 6px #0008);animation:bxb 2s ease-in-out infinite}
-#bxE{right:14%;top:8%;width:150px;height:150px}#bxPl{left:10%;bottom:8%;width:190px;height:190px;--sx:-1;transform:scaleX(-1)}
-@keyframes bxb{50%{translate:0 -6px}}
+#bxAr{position:relative;height:clamp(480px,68svh,640px);min-height:480px;border-radius:16px;overflow:hidden;border:2px solid #6a8fc9;isolation:isolate;background:linear-gradient(180deg,#78bce9 0%,#c9e8f7 35%,#a8d6e6 43%,#5d9a58 44%,#367849 62%,#1c5035 100%)}
+/* Compact stadium backdrop with a clear horizon and two correctly aligned battle pads. */
+#bxAr:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,transparent 0 33%,#ffffff24 33.2%,transparent 34%),repeating-linear-gradient(90deg,transparent 0 8%,#ffffff0b 8.2% 8.5%,transparent 8.7% 16%),radial-gradient(ellipse 23% 5% at 73% 49%,#173b2b99 0 48%,#b4d5a855 50%,transparent 72%),radial-gradient(ellipse 34% 7% at 27% 88%,#102d2299 0 48%,#b4d5a855 50%,transparent 72%),linear-gradient(180deg,transparent 0 43%,#163e2b22 43% 100%)}
+#bxAr:after{content:"";position:absolute;left:0;right:0;bottom:0;height:39%;z-index:1;pointer-events:none;background:repeating-linear-gradient(168deg,transparent 0 35px,#d8f0d018 36px 38px,transparent 39px 70px);clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}
+#bxArena3D{display:none!important}
+#bxAr .bxg{display:none}
+ .bxs{position:absolute;z-index:2;object-fit:contain;transform-origin:50% 78%;transition:opacity .6s,transform .6s,filter .25s;filter:drop-shadow(0 10px 7px #0009) drop-shadow(0 0 9px color-mix(in srgb,var(--poke-glow,#ffffff) 30%,transparent));animation:bxb 2.2s ease-in-out infinite}
+/* Enemy stands on the far pad; player stands on the near pad. */
+#bxE{right:13%;top:22%;width:clamp(135px,24vw,190px);height:clamp(135px,24vw,190px)}#bxPl{left:8%;bottom:8%;width:clamp(180px,34vw,245px);height:clamp(180px,34vw,245px);--sx:-1;transform:scaleX(-1)}
+@keyframes bxb{50%{translate:0 -6px}}canvas.bxs{animation:none}
 .bxh{animation:bxh .45s!important}@keyframes bxh{15%{translate:-14px;filter:brightness(4)}35%{translate:12px}55%{translate:-8px;filter:brightness(3)}75%{translate:5px}}
 .bxlp{animation:bxlp .5s!important}.bxle{animation:bxle .5s!important}
 @keyframes bxlp{40%{translate:100px -25px}}@keyframes bxle{40%{translate:-100px 25px}}
@@ -3290,11 +3350,12 @@ render();
 .bxhp{height:9px;background:#333;border-radius:9px;overflow:hidden;margin:5px 0 2px}.bxhp i{display:block;height:100%;transition:width .7s}
 .bxd{letter-spacing:3px;font-size:11px;color:#ffd76b}
 #bxFx{position:absolute;inset:0;z-index:5;pointer-events:none;width:100%;height:100%}
-#bxFl{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0}
-#bxBn{position:absolute;left:0;right:0;top:38%;z-index:7;text-align:center;font-size:clamp(24px,7vw,46px);font-weight:900;color:#fff;text-shadow:0 0 18px var(--c,#ff0),0 3px 0 #000;opacity:0;pointer-events:none}
+#bxFl{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;mix-blend-mode:screen}
+#bxBn{position:absolute;left:50%;top:39%;z-index:7;width:max-content;max-width:86%;padding:9px 22px;border:1px solid color-mix(in srgb,var(--c,#ff0) 78%,white);border-radius:999px;background:linear-gradient(110deg,#111827eF,#202b43eF);box-shadow:0 0 24px color-mix(in srgb,var(--c,#ff0) 58%,transparent),inset 0 0 18px #ffffff18;text-align:center;font-size:clamp(17px,4.8vw,31px);font-weight:1000;letter-spacing:.04em;color:#fff;text-shadow:0 0 12px var(--c,#ff0),0 2px 0 #000;opacity:0;pointer-events:none;translate:-50% 0;backdrop-filter:blur(5px)}
 .bxsh{animation:bxsh .5s}@keyframes bxsh{20%{translate:-9px 5px}40%{translate:8px -6px}60%{translate:-6px 4px}80%{translate:4px -3px}}
-.bxban{animation:bxban 1s}@keyframes bxban{0%{opacity:0;scale:2}20%{opacity:1;scale:1}80%{opacity:1}100%{opacity:0}}
-.bxdm{position:absolute;z-index:8;font-weight:900;font-size:26px;color:#fff;text-shadow:0 0 6px #f00,0 2px 0 #000;animation:bxu 1.1s forwards;pointer-events:none}@keyframes bxu{to{translate:0 -60px;opacity:0}}
+ .bxban{animation:bxban 1.25s cubic-bezier(.2,.8,.2,1)}
+@keyframes bxban{0%{opacity:0;scale:.55;filter:blur(7px)}17%{opacity:1;scale:1.08;filter:blur(0)}28%{scale:1}78%{opacity:1;scale:1}100%{opacity:0;scale:.92;filter:blur(2px)}}
+.bxdm{position:absolute;z-index:8;font-weight:1000;font-size:28px;color:#fff;text-shadow:0 0 7px #ff4d6d,0 0 18px #ffd76b,0 2px 0 #000;animation:bxu 1.1s cubic-bezier(.15,.75,.25,1) forwards;pointer-events:none;filter:drop-shadow(0 3px 5px #000)}@keyframes bxu{to{translate:0 -60px;opacity:0}}
 #bxLog{margin:10px 0;min-height:58px;background:#1b1b34;border:2px solid #46467a;border-radius:12px;padding:10px 12px;line-height:1.55}
 #bxMenu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #bxMenu button,#bxGo,#bxAgain{padding:12px 8px;border-radius:11px;border:1px solid #46467a;background:#2a2a52;color:#fff;font:inherit;font-weight:700}
@@ -3302,9 +3363,35 @@ render();
 #bxMenu button:disabled,#bxGo:disabled{opacity:.35}
 #bxMenu .bk{grid-column:1/-1;background:#3a2a3a}
 #bxGo,#bxAgain{background:#ffd76b;color:#211b31;width:100%;font-size:16px}
+@media(max-width:520px){
+ #pba-app .bx{padding:6px}
+ #pba-app #bxAr{height:clamp(480px,68svh,600px);min-height:480px}
+ #pba-app #bxE{right:7%;top:23%;width:clamp(120px,34vw,150px);height:clamp(120px,34vw,150px)}
+ #pba-app #bxPl{left:5%;bottom:8%;width:clamp(155px,43vw,185px);height:clamp(155px,43vw,185px)}
+ #pba-app .bxbox{min-width:0;max-width:54%;font-size:12px;padding:6px 8px}
+ #pba-app #bxEb{left:6px;top:6px}
+ #pba-app #bxPb{right:6px;bottom:6px}
+}
+
+/* Optional true-3D GLB battle models */
+#pba-app #bx3dLayer{position:absolute;inset:0;z-index:3;display:none;pointer-events:none}
+#pba-app #bx3dEnemy,#pba-app #bx3dPlayer{position:absolute;background:transparent;--poster-color:transparent;pointer-events:auto}
+#pba-app #bx3dEnemy{right:10%;top:13%;width:31%;height:37%}
+#pba-app #bx3dPlayer{left:7%;bottom:4%;width:41%;height:48%}
+#pba-app #bx3dEnemy::part(default),#pba-app #bx3dPlayer::part(default){background:transparent}
+#pba-app .bx3d-controls{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+#pba-app .bx3d-controls label{display:inline-flex;align-items:center;gap:6px;padding:9px 11px;border-radius:10px;background:#292952;border:1px solid #6565a0;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+#pba-app .bx3d-controls input{display:none}
+#pba-app .bx3d-note{font-size:11px;color:#b8b8d0;margin:2px 0 8px}
+#pba-app #bxAr .bxs.bx3d-hidden{visibility:hidden}
+#pba-app #bx3dLayer model-viewer{filter:drop-shadow(0 12px 12px #0009)}
+#pba-app .bxs:not(.bx3d-hidden){will-change:transform,filter}
+#pba-app #bxAr:has(#bx3dLayer[style*="block"]) .bxs{filter:drop-shadow(0 8px 6px #0008)}
+@media(max-width:480px){#pba-app #bx3dEnemy{right:5%;top:13%;width:35%;height:38%}#pba-app #bx3dPlayer{left:4%;bottom:4%;width:45%;height:48%}}
+
 </style>
 <div class="bx">
- <h2>⚔️ POKÉMON BATTLE ARENA 3v3</h2>
+ <h2>⚔️ POKÉMON BATTLE ARENA 3v3</h2><button id="bxSty" style="margin:0 0 8px;padding:7px 12px;border-radius:9px;border:1px solid #46467a;background:#2a2a52;color:#fff;font:inherit;font-size:13px"></button>
  <div class="bxp" id="bxSet">
   <b>🎴 เลือกทีมต่อสู้ (สูงสุด 3 ตัว)</b> <small style="color:#b8b8d0">· ลำดับที่แตะ = ลำดับลงสนาม · กด ⓘ ดูธาตุที่ชนะ/แพ้</small>
   <div class="bx-tools"><input id="bxQ" type="search" placeholder="ค้นหาชื่อหรือเลขโปเกมอน"><select id="bxSort"><option value="tier">หายากก่อน</option><option value="lv">เลเวลสูงก่อน</option></select></div>
@@ -3314,10 +3401,15 @@ render();
   <button id="bxGo" disabled>⚔️ เริ่มต่อสู้</button>
  </div>
  <div id="bxBt" style="display:none">
-  <div id="bxAr"><div class="bxg" style="right:6%;top:36%;width:40%;height:14%"></div><div class="bxg" style="left:2%;bottom:6%;width:48%;height:18%"></div>
-   <img class="bxs" id="bxE" alt=""><img class="bxs" id="bxPl" alt="">
+  <div id="bxAr"><canvas id="bxArena3D" aria-label="สนามประลองสามมิติ หมุนมุมมองได้"></canvas><div class="bxg" style="right:6%;top:36%;width:40%;height:14%"></div><div class="bxg" style="left:2%;bottom:6%;width:48%;height:18%"></div>
+   <canvas class="bxs" id="bxE"></canvas><canvas class="bxs" id="bxPl"></canvas>
+   <div id="bx3dLayer" aria-label="สนามต่อสู้โมเดลสามมิติ">
+    <model-viewer id="bx3dEnemy" camera-controls auto-rotate rotation-per-second="18deg" interaction-prompt="none" shadow-intensity="1" exposure="1.05" environment-image="neutral"></model-viewer>
+    <model-viewer id="bx3dPlayer" camera-controls auto-rotate rotation-per-second="18deg" interaction-prompt="none" shadow-intensity="1" exposure="1.05" environment-image="neutral"></model-viewer>
+   </div>
    <div class="bxbox" id="bxEb"></div><div class="bxbox" id="bxPb"></div>
    <canvas id="bxFx"></canvas><div id="bxFl"></div><div id="bxBn"></div></div>
+
   <div id="bxRoster"></div><div id="bxLog"></div><div id="bxMenu"></div>
   <div id="bxEnd" style="display:none;text-align:center" class="bxp"><h2 id="bxEt"></h2><button id="bxAgain">🎴 เลือกทีมใหม่</button></div>
  </div>
@@ -3390,7 +3482,6 @@ const typeSummary=defs=>{const m=matchup(defs);return `<div class="bx-match"><di
 const effLabel=n=>n===0?'ไม่มีผล':n>=4?'รุนแรงมาก ×'+n:n>1?'ได้เปรียบ ×'+n:n<1?'ไม่ค่อยได้ผล ×'+n:'ปกติ';
 const art=id=>`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${id}.png`;
 const flat=id=>`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/${id}.png`;
-const setImg=(el,id)=>{el.onerror=()=>{el.onerror=null;el.src=flat(id)};el.src=art(id)};
 const EN=[3,6,9,12,15,18,26,28,31,34,36,38,45,59,62,65,68,71,76,80,94,103,112,130,131,134,135,136,143,149,157,160,181,196,197,212,229,248,282,306,376,392,395,445,448,466,467,468,609,635,658,724,745];
 const apiC={};const api=async id=>{if(apiC[id])return apiC[id];const r=await fetch('https://pokeapi.co/api/v2/pokemon/'+id);if(!r.ok)throw Error('x');const p=await r.json(),s=n=>p.stats.find(x=>x.stat.name===n).base_stat;return apiC[id]={id:p.id,name:p.name.replace(/-/g,' '),types:p.types.map(t=>t.type.name),b:{hp:s('hp'),atk:s('attack'),def:s('defense'),spa:s('special-attack'),spd:s('special-defense'),spe:s('speed')}}};
 const bst=p=>Object.values(p.b).reduce((a,c)=>a+c,0);
@@ -3404,22 +3495,143 @@ function build(p,f,itemId,learnedMoves=[],lv=1){const[t1,t2]=p.types,m1=MV[t1]||
 function calc(a,d,mv){const ph=a.atk>=a.spa,A=(ph?a.atk:a.spa)*(1+a.stg*.4),D=ph?d.def:d.spd,e=eff(mv.t,d.types),cr=Math.random()<.1,heldFactor=(a.itemDamage||1)*((a.itemType===mv.t)?(a.itemTypeDamage||1):1)*(e>1?(a.itemSuperEffective||1):1);
  return{e,cr,d:e===0?0:Math.max(1,Math.floor((22*mv.p*A/D/50+2)*e*(a.types.includes(mv.t)?1.3:1)*(cr?1.6:1)*heldFactor*R(.85,1)))}}
 /* ---- fx ---- */
-const cv=$('bxFx'),cx=cv.getContext('2d'),ar=$('bxAr');let parts=[],bolts=[];
+const cv=$('bxFx'),cx=cv.getContext('2d'),ar=$('bxAr');let parts=[],rings=[],bolts=[],slashes=[];
 const fit=()=>{cv.width=ar.clientWidth;cv.height=ar.clientHeight};addEventListener('resize',fit);
 const ctr=el=>{const a=ar.getBoundingClientRect(),b=el.getBoundingClientRect();return{x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2}};
-(function loop(){cx.clearRect(0,0,cv.width,cv.height);cx.globalCompositeOperation='lighter';
- parts=parts.filter(p=>{p.t+=.022*(p.sp||1);if(p.t<0)return true;let x,y;
-  if(p.fly){const k=Math.min(p.t,1);x=p.sx+(p.ex-p.sx)*k+Math.sin(p.t*9+p.w)*14*(1-k*.4);y=p.sy+(p.ey-p.sy)*k+Math.cos(p.t*7+p.w)*14-Math.sin(k*Math.PI)*30;if(p.t>=1){for(let i=0;i<3;i++)parts.push({x:p.ex,y:p.ey,vx:R(-5,5),vy:R(-6,3),t:0,c:p.c,s:p.s*.8,life:.7+R(0,.5)});return false}}
-  else{p.x+=p.vx;p.y+=p.vy;p.vy+=.18;x=p.x;y=p.y;if(p.t>p.life)return false}
-  cx.globalAlpha=p.fly?.9:Math.max(0,1-p.t/p.life);cx.fillStyle=p.c;cx.beginPath();cx.arc(x,y,p.s*(p.fly?1:Math.max(.2,1-p.t/p.life)),0,7);cx.fill();return true});
- bolts=bolts.filter(b=>{b.l--;if(b.l<=0)return false;cx.globalAlpha=Math.min(1,b.l/6);cx.strokeStyle='#fff';cx.shadowColor='#ffee00';cx.shadowBlur=22;cx.lineWidth=b.w;cx.beginPath();b.pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();cx.shadowBlur=0;return true});
- cx.globalAlpha=1;cx.globalCompositeOperation='source-over';requestAnimationFrame(loop)})();
-const bolt=(a,b,w)=>{const pts=[[a.x,a.y]];for(let i=1;i<9;i++)pts.push([a.x+(b.x-a.x)*i/9+R(-28,28),a.y+(b.y-a.y)*i/9+R(-28,28)]);pts.push([b.x,b.y]);bolts.push({pts,l:10+Math.random()*4,w})};
-async function fx(t,a,b,big){const c=TC[t]||'#fff',cols=[c,'#fff',c];
- if(t==='electric'){for(let i=0;i<(big?9:5);i++){bolt({x:b.x+R(-60,60),y:0},b,big?5:3);bolt(a,b,3);await sleep(90)}}
- else{for(let i=0,n=big?70:38;i<n;i++)parts.push({fly:1,sx:a.x,sy:a.y,ex:b.x+R(-14,14),ey:b.y+R(-14,14),t:-i*.017,c:cols[i%3],s:R(big?7:4,big?15:9),w:R(0,6),sp:1.1});await sleep(520+(big?250:0))}
- for(let i=0;i<(big?70:36);i++)parts.push({x:b.x,y:b.y,vx:R(-7,7),vy:R(-9,3),t:0,c:cols[i%3],s:R(4,11),life:.8+R(0,.7)});
- if(t==='ground'||big){ar.classList.add('bxsh');setTimeout(()=>ar.classList.remove('bxsh'),500)}}
+/* ---- FX v2: เอนจินเอฟเฟกต์สมจริง (glow sprite + additive blend + ฟิสิกส์อนุภาค) ---- */
+const DS='drop-shadow(0 8px 6px #0008)',spr={};
+const glow=c=>spr[c]||(spr[c]=(()=>{const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#ffffff');r.addColorStop(.22,c);r.addColorStop(1,c+'00');g.fillStyle=r;g.fillRect(0,0,64,64);return k})());
+const mk=o=>Object.assign({x:0,y:0,vx:0,vy:0,a:0,l:30,s:8,g:0,d:1,gr:0,k:'g',r:0,vr:0,cs:['#ffffff']},o);
+const add=(o,n=1)=>{for(let i=0;i<n;i++)parts.push(mk(typeof o==='function'?o(i):o))};
+const jag=(a,b,o,n)=>{if(!n)return[a,b];const m={x:(a.x+b.x)/2+R(-o,o),y:(a.y+b.y)/2+R(-o,o)};return jag(a,m,o/2,n-1).concat(jag(m,b,o/2,n-1).slice(1))};
+let last=performance.now();
+(function loop(now){const dt=Math.min(3,(now-last)/16.7||1);last=now;cx.clearRect(0,0,cv.width,cv.height);
+ parts=parts.filter(p=>{p.a+=dt;if(p.a<0)return true;const t=p.a/p.l;if(t>=1)return false;
+  const dr=Math.pow(p.d,dt);p.vx*=dr;p.vy=p.vy*dr+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+  const sz=p.s*(1+p.gr*t),al=t<.12?t/.12:(1-t)/.88,c=p.cs[Math.min(p.cs.length-1,(t*p.cs.length)|0)];
+  if(p.k==='g'||p.k==='m'){cx.globalCompositeOperation=p.k==='g'?'lighter':'source-over';cx.globalAlpha=p.k==='g'?al:al*.35;cx.drawImage(glow(c),p.x-sz,p.y-sz,sz*2,sz*2)}
+  else if(p.k==='s'){cx.globalCompositeOperation='lighter';cx.globalAlpha=al;cx.strokeStyle=c;cx.lineWidth=sz;cx.lineCap='round';cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*2.5,p.y-p.vy*2.5);cx.stroke()}
+  else{cx.globalCompositeOperation='source-over';cx.globalAlpha=al;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=c;cx.beginPath();
+   if(p.k==='leaf'){cx.moveTo(-sz,0);cx.quadraticCurveTo(0,-sz*.7,sz,0);cx.quadraticCurveTo(0,sz*.7,-sz,0)}else{cx.moveTo(-sz,0);cx.lineTo(0,-sz*.38);cx.lineTo(sz*.8,0);cx.lineTo(0,sz*.38)}
+   cx.fill();cx.restore()}
+  return true});
+ cx.globalCompositeOperation='lighter';
+ rings=rings.filter(q=>{q.a+=dt;if(q.a<0)return true;const t=q.a/q.l;if(t>=1)return false;const r=q.r0+(q.r1-q.r0)*(1-Math.pow(1-t,3));
+  cx.globalAlpha=1-t;cx.strokeStyle=q.c;cx.lineWidth=q.w*(1-t)+1;cx.beginPath();cx.ellipse(q.x,q.y,Math.abs(r),Math.abs(r)*(q.sq||1),0,0,7);cx.stroke();return true});
+ slashes=slashes.filter(q=>{q.a+=dt;if(q.a<0)return true;const t=q.a/q.l;if(t>=1)return false;const pg=Math.min(1,t*3),ex=-q.len+2*q.len*pg,mx=(ex-q.len)/2;
+  cx.save();cx.translate(q.x,q.y);cx.rotate(q.ang);cx.globalAlpha=t<.35?1:(1-t)/.65;cx.shadowColor=q.c;cx.shadowBlur=18;cx.fillStyle='#ffffff';
+  cx.beginPath();cx.moveTo(-q.len,0);cx.quadraticCurveTo(mx,-q.len*.45*pg,ex,0);cx.quadraticCurveTo(mx,-q.len*.12*pg,-q.len,0);cx.fill();cx.restore();return true});
+ bolts=bolts.filter(b=>{b.l-=dt;if(b.l<=0)return false;const pts=jag(b.a,b.b,Math.hypot(b.b.x-b.a.x,b.b.y-b.a.y)*.09,5);
+  [[b.w*3,b.c,.45],[b.w,'#ffffff',1]].forEach(([w,c,al])=>{cx.globalAlpha=al*Math.min(1,b.l/4);cx.strokeStyle=c;cx.lineWidth=w;cx.shadowColor=b.c;cx.shadowBlur=20;cx.lineJoin='round';cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.stroke()});cx.shadowBlur=0;return true});
+ cx.globalAlpha=1;cx.globalCompositeOperation='source-over';requestAnimationFrame(loop)})(last);
+const tl=(ms,f)=>new Promise(r=>{const s=performance.now();(function k(n){const u=Math.max(0,Math.min(1,(n-s)/ms));f(u);u<1?requestAnimationFrame(k):r()})(s)});
+const an=(el,kf,ms,e='ease-out',fill='none')=>{try{return el.animate(kf,{duration:ms,easing:e,fill}).finished.catch(()=>{})}catch(_){return sleep(ms)}};
+const shake=(m,ms=400)=>{const kf=[];for(let i=0;i<9;i++){const f=1-i/9;kf.push({translate:`${R(-m,m)*f}px ${R(-m,m)*f*.7}px`})}kf.push({translate:'0 0'});ar.animate(kf,{duration:ms,easing:'linear'})};
+/* ---- Puppet v1: เคลื่อนไหวสมจริงให้โปเกมอนทุกตัว (หายใจ ถ่ายน้ำหนัก แกว่งตามแรงเฉื่อย) แยกตามธาตุ ---- */
+const MOVP={float:{bob:.06,br:.018,sw:.035,wv:.03,rot:.05,sp:1.1},swim:{bob:.03,br:.02,sw:.02,wv:.09,rot:.06,sp:1.5},sway:{bob:0,br:.04,sw:.09,wv:.035,rot:.025,sp:.95},stomp:{bob:0,br:.05,sw:.045,wv:.012,rot:.02,sp:.9}};
+const prof=ty=>ty.includes('ghost')||ty.includes('flying')?'float':ty.includes('water')?'swim':(ty.includes('grass')||ty.includes('bug')||ty.includes('poison'))?'sway':'stomp';
+const kick=(el,s,a)=>{el._k={t:performance.now(),a,s}};
+let gifOn=false; // Always start with full-resolution artwork; old saved GIF preference is ignored.
+const GIF=(id,back)=>`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/showdown/${back?'back/':''}${id}.gif`;
+const setImg=(el,id,ty=[])=>{
+ if(el._id===id)return;const side=el.id,pl=side==='bxPl';
+ /* Crisp artwork mode: display the high-resolution official artwork PNG directly.
+    The old GIF sprite mode is available only when manually selected. */
+ if(!gifOn){
+  const n=document.createElement('img');n.id=side;n.className=el.className;n._id=id;n.alt='Pokémon '+id;n.loading='eager';n.decoding='async';n.fetchPriority='high';
+  const size=Math.round(Math.min((ar.clientHeight||560)*(pl?.36:.30),(ar.clientWidth||360)*(pl?.58:.48)));
+  n.style.width=size+'px';n.style.height=size+'px';n.style.objectFit='contain';n.style.imageRendering='auto';
+  n.style.setProperty('--poke-glow',TC[ty[0]]||'#ffffff');n.style.filter='drop-shadow(0 10px 7px #0009) drop-shadow(0 0 9px '+(TC[ty[0]]||'#ffffff')+'66)';
+  n.onerror=()=>{n.onerror=null;n.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/'+id+'.png'};
+  n.src=art(id);el.replaceWith(n);return;
+ }
+ if(el.tagName==='IMG'){const n=document.createElement('canvas');n.id=side;n.className=el.className;el.replaceWith(n);el=n}
+ el._id=id;el._im=null;el._pn=prof(ty);el._pf=MOVP[el._pn];el._ph=Math.random()*6.28;el._el=ty.includes('electric');el._gh=ty.includes('ghost');
+ if(el.width!==640)el.width=el.height=640;el.style.setProperty('--poke-glow',TC[ty[0]]||'#ffffff');el.style.width=el.style.height=Math.round(Math.min((ar.clientHeight||560)*(pl?.36:.30),(ar.clientWidth||360)*(pl?.58:.48)))+'px';
+ if(gifOn){const g=new Image();g.onload=()=>{const cur=$(side);if(!cur||cur._id!==id||!gifOn)return;const n=document.createElement('img');n.id=side;n.className=cur.className;n._id=id;n.alt='';
+  const cap=Math.round(Math.min((ar.clientHeight||560)*(pl?.36:.30),(ar.clientWidth||360)*(pl?.58:.48))),sc=Math.max(1,Math.floor(cap/Math.max(g.naturalWidth,g.naturalHeight)));n.style.width=g.naturalWidth*sc+'px';n.style.height=g.naturalHeight*sc+'px';n.style.imageRendering='pixelated';n.style.setProperty('--poke-glow',TC[ty[0]]||'#ffffff');if(pl)n.style.transform='none';n.src=g.src;cur.replaceWith(n)};g.src=GIF(id,pl)}
+ const tries=[[art,1],[flat,1],[flat,0]],go=i=>{if(i>=tries.length)return;const[f,cors]=tries[i],im=new Image();if(cors)im.crossOrigin='anonymous';
+  im.onerror=()=>go(i+1);
+  im.onload=()=>{if(el._id!==id)return;let bb=[0,im.height*.04,im.width,im.height*.96];
+   try{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.drawImage(im,0,0,96,96);const d=g.getImageData(0,0,96,96).data;let x0=96,y0=96,x1=0,y1=0;
+    for(let y=0;y<96;y++)for(let x=0;x<96;x++)if(d[(y*96+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(x1>x0+4&&y1>y0+4)bb=[x0/96*im.width,y0/96*im.height,(x1+1)/96*im.width,(y1+1)/96*im.height]}catch(_){}
+   el._bb=bb;el._im=im};
+  im.src=f(id)};go(0)};
+const styB=$('bxSty'),styL=()=>{styB.textContent=gifOn?'🎞️ สไตล์: GIF พิกเซล (กดเปลี่ยน)':'🖼️ สไตล์: ภาพคมชัด HD (กดเปลี่ยน)'};styL();
+styB.onclick=()=>{gifOn=!gifOn;try{window.pokemonGameStorage.setItem('pba_style',gifOn?'gif':'art')}catch(e){}styL();['bxE','bxPl'].forEach(k=>{const e=$(k);if(e)e._id=null});if($('bxBt').style.display!=='none')ui()};
+function drawP(el,T){const im=el._im,[x0,y0,x1,y1]=el._bb,W=el.width,H=el.height,mc=el.getContext('2d'),c=el._gh?(el._bf||(el._bf=Object.assign(document.createElement('canvas'),{width:el.width,height:el.height}))).getContext('2d'):mc,p=el._pf,ph=el._ph,pn=el._pn,
+ s=Math.min(W/im.width,H/im.height),ox=(W-im.width*s)/2,oy=(H-im.height*s)/2,bh=y1-y0,N=28,w=T*p.sp*2.8+ph,br=Math.sin(w),
+ bob=(pn==='float'||pn==='swim')?Math.sin(w*.55)*p.bob*H:pn==='stomp'?-Math.pow(Math.max(0,Math.sin(w*1.2)),6)*.035*H:0,sy=1+p.br*br,sx=1-p.br*.5*br,by=oy+y1*s,cxm=ox+(x0+x1)/2*s,dh=bh/N*s*sy,dw=(x1-x0)*s*sx;
+ let kk=0,ks=0;if(el._k){const dt=(performance.now()-el._k.t)/1000;if(dt>1.6)el._k=null;else{kk=el._k.a*Math.exp(-3.6*dt)*Math.sin(dt*24);ks=el._k.s}}
+ const tw=el._el&&((T+ph)%3.1<.16)?R(-.01,.01)*W:0,sh=Math.sin(w*.37)*(pn==='stomp'?.03:.008)*W+tw;
+ c.clearRect(0,0,W,H);c.save();c.imageSmoothingQuality='high';c.globalAlpha=1;
+ c.translate(W/2,by);c.rotate(p.rot*Math.sin(w*.5)+kk*ks*.05);c.translate(-W/2,-by);
+ for(let j=0;j<N;j++){const u=1-(j+.5)/N,off=W*(p.sw*Math.pow(u,1.6)*Math.sin(w*.7)+p.wv*(pn==='swim'?1.6:1)*Math.sin(w*1.3-u*4.2)*(.3+u)+kk*ks*.14*Math.pow(u,1.3))+sh;
+  c.drawImage(im,x0,y0+j*bh/N,x1-x0,bh/N,cxm-dw/2+off,by+bob-(N-j)*dh,dw,dh+1.2)}
+ c.restore();if(el._gh){mc.clearRect(0,0,W,H);mc.globalAlpha=.86+.1*Math.sin(w*1.7);mc.drawImage(el._bf,0,0);mc.globalAlpha=1}}
+(function pl(now){requestAnimationFrame(pl);if(!ar.clientWidth)return;const T=now/1000;['bxE','bxPl'].forEach(k=>{const el=$(k);if(el&&el._im)drawP(el,T)})})(0);
+/* ท่าแบบสตรีม/กระสุน แยกตามธาตุ: cs=สีไล่ตามอายุ n=จำนวน/เฟรม s=ขนาด g=แรงโน้มถ่วง gr=โตขึ้น l=อายุ */
+const ST={fire:{cs:['#fff4b0','#ffb41e','#ff5a14','#4a2a22'],n:4,s:[9,17],g:-.03,gr:1.3,l:[28,40]},water:{cs:['#ffffff','#9fdcff','#3d8bff'],n:5,s:[4,8],g:.07,gr:0,l:[30,42],lift:-.9},
+ grass:{cs:['#d6ff9a','#68d44a','#2e8b2e'],n:3,s:[8,12],g:0,gr:0,l:[34,50],sh:'leaf'},ice:{cs:['#ffffff','#bff4ee','#6fd0ff'],n:3,s:[7,12],g:0,gr:0,l:[30,42],sh:'shard'},
+ poison:{cs:['#e3a8ff','#a040c8','#5a1e78'],n:3,s:[7,13],g:.06,gr:.3,l:[34,46],lift:-.6},fairy:{cs:['#ffffff','#ffc2f0','#ff7fd8'],n:4,s:[4,9],g:-.01,gr:0,l:[34,50],orb:1},
+ ghost:{cs:['#e4c4ff','#8a4fd0','#2a1244'],n:3,s:[10,18],g:0,gr:.6,l:[30,44],orb:1},dragon:{cs:['#ffffff','#8fa8ff','#5a3fd8'],n:5,s:[9,16],g:0,gr:1,l:[26,38],orb:1},
+ electric:{cs:['#ffffff','#ffe44d'],s:[3,6],g:0,l:[14,20],n:0},ground:{cs:['#b8923a','#8a6a2a'],s:[5,9],g:.5,l:[24,40],sh:'shard',n:0},rock:{cs:['#a89868','#7a6e48'],s:[6,11],g:.5,l:[24,40],sh:'shard',n:0}};
+const CON=new Set(['normal','fighting','steel','bug','dark','flying']);
+const SL={steel:[['#e8f0ff',[-.7,0,0],[.7,0,-6]]],bug:[['#b5e04a',[-.6,0,0],[.6,0,-5]]],dark:[['#c28bff',[-.8,-18,0],[-.8,0,-3],[-.8,18,-6]]],flying:[['#dff3ff',[-.35,0,0]]]};
+const speed=(A,B,ang)=>{const ca=Math.cos(ang),sa=Math.sin(ang);
+ add(()=>{const u=Math.random();return{x:A.x+(B.x-A.x)*u*.8+R(-6,6),y:A.y+(B.y-A.y)*u*.8+R(-24,24),vx:ca*14,vy:sa*14,d:.86,l:14,s:R(1.5,3),k:'s',cs:['#ffffff','#cfe8ff']}},14);
+ add(()=>({x:A.x+R(-22,22),y:A.y+34+R(-4,6),vx:R(-2,2)-ca*2,vy:R(-1.5,-.3),l:34,s:R(12,22),gr:1,k:'m',cs:['#d8cfb8']}),5)};
+function charge(el,A,c,ms,sg){an(el,[{scale:'1 1',translate:'0 0',filter:DS},{scale:'1.07 .9',translate:`${-sg*8}px 4px`,filter:`brightness(1.4) drop-shadow(0 0 18px ${c})`}],ms,'ease-in');
+ return tl(ms,u=>{add(()=>{const a=R(0,6.28),rd=R(50,85)*(1-u*.3);return{x:A.x+Math.cos(a)*rd,y:A.y+Math.sin(a)*rd,vx:-Math.cos(a)*rd/16,vy:-Math.sin(a)*rd/16,l:16,s:R(3,6),cs:[c,'#ffffff']}},2);add({x:A.x,y:A.y,s:8+u*24,l:3,cs:['#ffffff',c]})})}
+function mouthPoint(el,center,playerSide){
+ const r=el.getBoundingClientRect(),a=ar.getBoundingClientRect();
+ // ภาพฝั่งผู้เล่นหันขวา ส่วนศัตรูหันซ้าย; จุดปล่อยไฟจึงอยู่ด้านหน้าของใบหน้า
+ const dir=playerSide?1:-1;
+ return {x:center.x+dir*r.width*.27,y:center.y-r.height*.17};
+}
+async function shoot(t,A,B,big,attacker,playerSide){
+ const S=attacker?mouthPoint(attacker,A,playerSide):A; // จุดปล่อยสกิลจากด้านหน้าช่วงบนของโปเกมอน; ท่าพ่นไฟตรงปาก
+ const c=TC[t]||'#ffffff',st=ST[t],ang=Math.atan2(B.y-S.y,B.x-S.x),ca=Math.cos(ang),sa=Math.sin(ang),D=Math.hypot(B.x-S.x,B.y-S.y),k=big?1.5:1;
+ if(t==='electric'){for(let i=0;i<(big?7:4);i++){bolts.push({a:{x:B.x+R(-50,50),y:-10},b:{x:B.x+R(-8,8),y:B.y},l:9,w:3*k,c});if(i%2)bolts.push({a:A,b:B,l:8,w:2,c});add({x:B.x,y:B.y+20,s:26*k,l:8,cs:['#ffffff',c]});await sleep(110)}return}
+ if(t==='psychic'){for(let i=0;i<3;i++){rings.push({x:B.x,y:B.y,r0:90*k,r1:8,a:-i*2,l:26,c,w:4*k});await sleep(110)}
+  add(()=>{const a=R(0,6.28),rd=R(40,80);return{x:B.x+Math.cos(a)*rd,y:B.y+Math.sin(a)*rd,vx:-Math.cos(a)*rd/20,vy:-Math.sin(a)*rd/20,l:20,s:R(3,6),cs:[c,'#ffffff']}},30);await sleep(200);return}
+ if(t==='ground'){await tl(380,u=>{const x=A.x+(B.x-A.x)*u,y=A.y+(B.y-A.y)*u+22;add({x:x+R(-8,8),y,vx:R(-1,1),vy:R(-3,-1),l:30,s:R(10,18),gr:1,k:'m',cs:['#b8923a','#8a6a2a']},2);add({x,y,vx:R(-2,2),vy:-R(4,8),g:.4,l:24,s:R(4,8),k:'shard',vr:.2,cs:['#8a6a2a']})});return}
+ if(t==='rock'){for(let i=0;i<(big?9:5);i++){add({x:B.x+R(-50,50),y:-20,vy:R(7,11),g:.5,l:60,s:R(9,15),k:'shard',vr:R(-.2,.2),cs:st.cs});await sleep(70)}await sleep(160);return}
+ if(st.orb){const T=big?620:480;await tl(T,u=>{const e=u*u*(3-2*u),x=A.x+(B.x-A.x)*e,y=A.y+(B.y-A.y)*e-Math.sin(u*Math.PI)*26;
+  add({x,y,s:(big?32:22)*(.6+u*.4),l:2,cs:t==='ghost'?['#c9a0ff','#6a2fb0']:['#ffffff',c]});add(()=>({x,y,vx:R(-1,1),vy:R(-1,1),s:R(6,13),l:24,gr:-.5,k:t==='ghost'?'m':'g',cs:st.cs}),2)});return}
+ const T=big?560:440;
+ if(t==='fire'){
+  // เปลวไฟเริ่มจากปากเป็นลำพ่นต่อเนื่อง มีแสงวาบที่ปากก่อนพุ่งไปยังเป้าหมาย
+  add({x:S.x,y:S.y,s:big?24:18,l:7,gr:.8,cs:['#ffffff','#fff0a0','#ff6a16']});
+  await tl(T,u=>{const sp=R(.88,1.12)*D/22,pa=R(-.19,.19),vx=Math.cos(ang+pa)*sp,vy=Math.sin(ang+pa)*sp;
+   add(()=>({x:S.x+ca*R(0,7),y:S.y+sa*R(0,7),vx,vy,g:-.015,l:R(22,34),s:R(big?13:9,big?22:16),gr:1.1,cs:st.cs,k:'g',vr:R(-.12,.12)}),big?7:5);
+   if(Math.random()<.7)add({x:S.x+ca*10,y:S.y+sa*10,s:R(8,14),l:5,cs:['#ffffff','#ffb41e']});
+  });
+ }else tl(T,()=>{add(()=>{const sp=R(.85,1.12)*D/22,pa=R(-.14,.14);return{x:S.x+ca*22,y:S.y+sa*22,vx:Math.cos(ang+pa)*sp+R(-.4,.4),vy:Math.sin(ang+pa)*sp+R(-.4,.4)+(st.lift||0),g:st.g,l:R(st.l[0],st.l[1]),s:R(st.s[0],st.s[1]),gr:st.gr,cs:st.cs,k:st.sh||'g',vr:R(-.3,.3),r:R(0,6)}},(st.n*k)|0)});
+ await sleep(big?390:340)}
+function impact(t,A,B,big){
+ const c=TC[t]||'#ffffff',k=big?1.6:1,st=ST[t];
+ add({x:B.x,y:B.y,s:(big?56:42)*k,gr:1.5,l:10,cs:['#ffffff',c]});
+ rings.push({x:B.x,y:B.y,r0:4,r1:64*k,a:0,l:18,c,w:5*k});
+ rings.push({x:B.x,y:B.y,r0:10,r1:104*k,a:-4,l:24,c,w:3*k,sq:.82});
+ rings.push({x:B.x,y:B.y,r0:2,r1:138*k,a:-9,l:30,c,w:2*k,sq:.66});
+ const rays=big?12:8;for(let j=0;j<rays;j++){const a=j*Math.PI*2/rays+R(-.08,.08);slashes.push({x:B.x,y:B.y,ang:a,len:(big?74:48)*k,a:-R(0,5),l:15,c});}
+ add(()=>{const a=R(0,6.283),v=R(big?7:4,big?14:9)*k;return{x:B.x,y:B.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.08,l:R(14,23),s:R(2,4)*k,k:'s',cs:['#ffffff',c]}},big?26:16);
+ if(st&&st.n!==0)add(()=>({x:B.x,y:B.y,vx:R(-6,6)*k,vy:R(-8,2)*k,g:st.g>0?.28:.12,d:.95,l:R(22,40),s:R(st.s[0],st.s[1])*.9,cs:st.cs,k:st.sh||'g',vr:R(-.3,.3),r:R(0,6)}),big?50:30);
+ if(t==='fire'||t==='ghost'||t==='poison')add(()=>({x:B.x+R(-20,20),y:B.y+R(-10,10),vy:R(-1.6,-.4),vx:R(-.6,.6),l:50,s:R(16,28),gr:1.2,k:'m',cs:[t==='fire'?'#3a2a2a':'#3a2250']}),8);
+ if(t==='water'||t==='ice')add(()=>({x:B.x+R(-16,16),y:B.y+R(-8,8),vy:R(-.8,-.2),l:40,s:R(20,34),gr:.8,cs:[t==='ice'?'#bff4ee':'#9fdcff']}),5);
+ if(t==='electric')add(()=>{const a=R(0,6.28),v=R(5,10);return{x:B.x,y:B.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,d:.9,l:14,s:2,k:'s',cs:['#ffffff','#ffe44d']}},40);
+ if(t==='ground'||t==='rock'){add(()=>({x:B.x+R(-24,24),y:B.y+30,vx:R(-3,3),vy:-R(6,13),g:.5,l:34,s:R(5,10),k:'shard',vr:R(-.3,.3),cs:['#8a6a2a','#a89868']}),14);add(()=>({x:B.x+R(-30,30),y:B.y+32,vx:R(-2,2),vy:R(-1.5,-.3),l:40,s:R(16,26),gr:1,k:'m',cs:['#b8a070']}),8);rings.push({x:B.x,y:B.y+34,r0:6,r1:90*k,a:0,l:22,c,w:4,sq:.35})}
+ if(CON.has(t))add(i=>{const a=i/18*6.283+R(-.1,.1),v=R(7,13);return{x:B.x,y:B.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,d:.86,l:14,s:R(2,4),k:'s',cs:['#ffffff',c]}},18);
+ (SL[t]||[]).forEach(([sc,...ls])=>ls.forEach(([ang,off,dl])=>slashes.push({x:B.x+off*.5,y:B.y+off,ang,len:58*k,a:dl,l:18,c:sc})));
+ if(t==='steel')add(()=>{const a=R(0,6.28),v=R(5,11);return{x:B.x,y:B.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.25,d:.92,l:22,s:2,k:'s',cs:['#ffffff','#ffb347']}},22);
+ if(t==='flying')add(()=>({x:B.x+R(-20,20),y:B.y+R(-10,10),vx:R(-2,2),vy:R(-2,.5),g:.03,l:50,s:R(6,10),k:'leaf',vr:R(-.2,.2),cs:['#ffffff']}),8);
+ shake(big?14:(t==='ground'||t==='rock'||t==='fighting')?9:4)}
+function recoil(el,sg,ang,pow){kick(el,sg,.5+pow*1.2);const m=14+pow*40,ox=Math.cos(ang)*m,oy=Math.sin(ang)*m*.6,rt=sg*(8+pow*16);
+ return an(el,[{translate:'0 0',rotate:'0deg',scale:'1 1',filter:`brightness(4) ${DS}`},{translate:'0 0',rotate:'0deg',scale:'1.04 .96',filter:`brightness(4) ${DS}`,offset:.12},
+  {translate:`${ox}px ${oy}px`,rotate:`${rt}deg`,scale:'.88 1.12',filter:`brightness(2) ${DS}`,offset:.3},{translate:`${ox*.85}px ${oy*.85}px`,rotate:`${rt*.6}deg`,scale:'.96 1.03',filter:`brightness(1.2) ${DS}`,offset:.55},
+  {translate:'0 0',rotate:'0deg',scale:'1 1',filter:DS}],560+pow*260,'cubic-bezier(.2,.7,.3,1)')}
 function flash(c){const f=$('bxFl');f.style.background=c;f.style.transition='none';f.style.opacity=.75;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0})}
 function banner(t,c){const b=$('bxBn');b.textContent=t;b.style.setProperty('--c',c);b.classList.remove('bxban');void b.offsetWidth;b.classList.add('bxban')}
 const say=t=>$('bxLog').innerHTML=t,esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -3431,16 +3643,26 @@ function ui(){const p=P[pi],e=E[ei];const chip=t=>`<span class="bx-type" style="
  const box=(m,me)=>`<div class="bxt"><span class="bxlv${me?'':' foe'}">${me?'':'ศัตรู '}Lv.${m.lv}</span><b>${esc(m.n)}</b>${m.stg>0?'⬆️'.repeat(m.stg):''}</div><div class="bx-ty" style="justify-content:flex-start">${m.types.map(chip).join('')}</div><div class="bxhp"><i style="width:${Math.max(0,m.hp/m.max*100)}%;background:${hpc(m.hp/m.max)}"></i></div>${me?`<span>${Math.max(0,m.hp)}/${m.max}</span>`:''}<div class="bxd">${(me?P:E).map(x=>x.hp>0?'●':'○').join(' ')}</div>`;
  $('bxEb').innerHTML=box(e,0);$('bxPb').innerHTML=box(p,1);
  $('bxRoster').innerHTML='<span>🔴 ทีมศัตรู</span>'+E.map((m,i)=>`<span class="bxrc ${m.hp<=0?'dead':i===ei?'now':''}">${esc(m.n)} <b>Lv.${m.lv}</b></span>`).join('');
- setImg($('bxE'),e.id);setImg($('bxPl'),p.id)}
-async function use(a,d,mv,ip){const as=$(ip?'bxPl':'bxE'),ds=$(ip?'bxE':'bxPl'),big=mv.p>=110;mv.pp--;
- say(`${ip?'':'ศัตรู '}<b>${esc(a.n)}</b> ใช้ <b>${esc(mv.n)}</b>!`);if(mv.p>=90)banner(mv.n.toUpperCase(),TC[mv.t]);
- cls(as,ip?'bxlp':'bxle');await sleep(big?500:280);
- const A=ctr(as),B=ctr(ds);await fx(mv.t,A,B,big);if(big)flash(TC[mv.t]);
- const r=calc(a,d,mv);if(r.e===0){say('ไม่มีผลกับ '+esc(d.n)+'...');await sleep(900);return}
- cls(ds,'bxh');d.hp=Math.max(0,d.hp-r.d);ui();
- const n=document.createElement('div');n.className='bxdm';n.textContent='-'+r.d;n.style.left=B.x-20+'px';n.style.top=B.y-50+'px';ar.appendChild(n);setTimeout(()=>n.remove(),1100);
- say(`${r.cr?'🎯 โจมตีจุดสำคัญ! ':''}${r.e>1?'🔥 ได้ผลดีมาก! ':r.e<1?'💧 ได้ผลน้อย... ':''}<b>${effLabel(r.e)}</b> · ทำดาเมจ <b>${r.d}</b>`);await sleep(1000)}
-async function faint(ip){const m=ip?P[pi]:E[ei],s=$(ip?'bxPl':'bxE');say(`<b>${esc(m.n)}</b> ล้มลงแล้ว!`);s.classList.add('bxf');await sleep(1000);s.classList.remove('bxf')}
+ setImg($('bxE'),e.id,e.types);setImg($('bxPl'),p.id,p.types);window.__pbaCurrentPlayer=p;window.__pbaCurrentEnemy=e;window.pbaSync3D&&window.pbaSync3D(p,e)}
+async function use(a,d,mv,ip){const as=$(ip?'bxPl':'bxE'),ds=$(ip?'bxE':'bxPl'),big=mv.p>=110,t=mv.t,c=TC[t]||'#ffffff';mv.pp--;
+ say(`${ip?'':'ศัตรู '}<b>${esc(a.n)}</b> ใช้ <b>${esc(mv.n)}</b>!`);if(mv.p>=90)banner(mv.n.toUpperCase(),c);
+ const r=calc(a,d,mv),A=ctr(as),B=ctr(ds),ang=Math.atan2(B.y-A.y,B.x-A.x),sg=B.x>=A.x?1:-1,pow=Math.min(1,r.d/d.max*2.5+(r.cr?.25:0));
+ window.pkSfx&&pkSfx.attack(t,big);let back=async()=>{};
+ if(CON.has(t)){const dx=(B.x-A.x)*.78,dy=(B.y-A.y)*.78,p0=`${-dx*.1}px ${-dy*.1}px`;
+  await an(as,[{translate:'0 0',scale:'1 1',rotate:'0deg'},{translate:p0,scale:'1.1 .86',rotate:`${-sg*7}deg`}],big?420:280,'cubic-bezier(.3,0,.4,1)');speed(A,B,ang);
+  await an(as,[{translate:p0,scale:'1.1 .86',rotate:`${-sg*7}deg`},{translate:`${dx}px ${dy}px`,scale:'1.18 .9',rotate:`${sg*9}deg`}],130,'cubic-bezier(.7,0,1,.7)');
+  back=()=>an(as,[{translate:`${dx}px ${dy}px`,scale:'1.18 .9',rotate:`${sg*9}deg`},{translate:'0 0',scale:'1 1',rotate:'0deg'}],430,'cubic-bezier(.2,.8,.3,1)')}
+ else{await charge(as,A,c,big?520:320,sg);an(as,[{translate:`${-sg*8}px 4px`,scale:'1.07 .9'},{translate:`${sg*6}px 0px`,scale:'.95 1.1',offset:.35},{translate:'0 0',scale:'1 1'}],300);kick(as,-sg,.5);await shoot(t,A,B,big,as,!!ip)}
+ if(r.e===0){an(ds,[{translate:'0 0'},{translate:`${sg*26}px -12px`,offset:.4},{translate:'0 0'}],520);say('ไม่มีผลกับ '+esc(d.n)+'...');await back();await sleep(900);return}
+ if(t==='fighting')for(let i=0;i<2;i++){impact(t,A,{x:B.x+R(-16,16),y:B.y+R(-16,16)},0);recoil(ds,sg,ang,.15);window.pkSfx&&pkSfx.hit(1,false);await sleep(95)}
+ impact(t,A,B,big);if(big)flash(c);window.pkSfx&&pkSfx.hit(r.e,r.cr);d.hp=Math.max(0,d.hp-r.d);ui();recoil(ds,sg,ang,pow);
+ const n=document.createElement('div');n.className='bxdm';n.textContent='-'+r.d;n.style.left=B.x-20+'px';n.style.top=B.y-50+'px';if(r.cr||r.e>1){n.style.fontSize='34px';n.style.color=r.e>1?'#ffd76b':'#fff'}ar.appendChild(n);setTimeout(()=>n.remove(),1100);
+ await sleep(big?150:90);await back();kick(as,-sg,.6);
+ say(`${r.cr?'🎯 โจมตีจุดสำคัญ! ':''}${r.e>1?'🔥 ได้ผลดีมาก! ':r.e<1?'💧 ได้ผลน้อย... ':''}<b>${effLabel(r.e)}</b> · ทำดาเมจ <b>${r.d}</b>`);await sleep(950)}
+async function faint(ip){const m=ip?P[pi]:E[ei],s=$(ip?'bxPl':'bxE'),sg=ip?-1:1;say(`<b>${esc(m.n)}</b> ล้มลงแล้ว!`);window.pkSfx&&pkSfx.faint();
+ const o=s.animate([{translate:'0 0',rotate:'0deg',scale:'1 1',opacity:1,filter:DS},{translate:'0 8px',rotate:`${sg*6}deg`,scale:'1.05 .9',opacity:1,filter:`brightness(2.5) ${DS}`,offset:.2},{translate:'0 46px',rotate:`${sg*22}deg`,scale:'.8 .55',opacity:0,filter:`brightness(.4) grayscale(1) ${DS}`}],{duration:900,easing:'ease-in',fill:'forwards'});
+ add(()=>({x:ctr(s).x+R(-30,30),y:ctr(s).y+R(10,40),vy:R(-1.2,-.3),l:45,s:R(14,24),gr:1,k:'m',cs:['#d8cfb8']}),8);
+ await o.finished.catch(()=>{});s.style.transition='none';s.classList.add('bxf');o.cancel();await sleep(250);s.classList.remove('bxf');void s.offsetWidth;s.style.transition=''}
 function aiMove(){const e=E[ei],p=P[pi],ok=e.mvs.filter(v=>v.pp>0);if(!ok.length)return{n:'Struggle',p:40,t:'normal',pp:1};
  let c=ok.filter(v=>eff(v.t,p.types)>0);if(!c.length)c=ok;
  /* ศัตรูสุ่มเลือกท่าแบบถ่วงน้ำหนัก (ท่าแรงมีโอกาสสูงกว่า) ไม่เลือกท่าที่แรงสุดทุกครั้ง และใช้ท่าไม้ตายน้อยลง */
@@ -3455,10 +3677,10 @@ async function after(){
  if(P[pi].hp<=0){if(P.some(x=>x.hp>0)){busy=false;say('เลือกโปเกมอนตัวต่อไป');return menu('sw',1)}return end(0)}
  busy=false;menu('main')}
 function reward(w){try{const raw=JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}'),col=raw.collection||{},xp=w?80:10;sel.forEach(id=>{const c=col[id];if(!c)return;let lv=c.lv||1;const cap=100;if(lv>=cap)return;c.xp=(c.xp||0)+xp;while(lv<cap&&c.xp>=40+lv*lv*3){c.xp-=40+lv*lv*3;lv++}if(lv>=cap)c.xp=0;c.lv=lv});window.pokemonGameStorage.setItem(GK,JSON.stringify(raw));if(w){const k='pmc_complete_v4',e=JSON.parse(window.pokemonGameStorage.getItem(k)||'{}');e.coins=(Number(e.coins)||0)+30;window.pokemonGameStorage.setItem(k,JSON.stringify(e));window.dispatchEvent(new CustomEvent('pmcCoinsUpdated',{detail:{coins:e.coins}}))}}catch(e){}}
-function end(w){reward(w);stats[w?'wins':'losses']++;try{window.pokemonGameStorage.setItem(SAVE,JSON.stringify(stats))}catch(e){}
+function end(w){window.pkSfx&&(w?pkSfx.win():pkSfx.lose());reward(w);stats[w?'wins':'losses']++;try{window.pokemonGameStorage.setItem(SAVE,JSON.stringify(stats))}catch(e){}
  menu('');$('bxEt').textContent=w?`🏆 ชนะ! ศัตรูหมดทั้ง ${E.length} ตัว · +30 Coins · การ์ดในทีม +80 XP`:'💀 พ่ายแพ้ · การ์ดในทีม +10 XP';$('bxEnd').style.display='block'}
 const IT={potion:['Potion','ฟื้น HP 70'],super:['Super Potion','ฟื้น HP 140'],xatk:['X Attack','พลังโจมตี +1'],revive:['Revive','ชุบตัวที่ล้ม HP 50%']};
-async function item(k,t){const p=P[pi];if((bag[k]||0)<=0)return;bag[k]--;try{const gd=JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}');gd.bag=gd.bag||{};gd.bag[k]=bag[k];window.pokemonGameStorage.setItem(GK,JSON.stringify(gd))}catch(_){}busy=true;menu('');
+async function item(k,t){const p=P[pi];if((bag[k]||0)<=0)return;bag[k]--;window.pkSfx&&pkSfx.heal();try{const gd=JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}');gd.bag=gd.bag||{};gd.bag[k]=bag[k];window.pokemonGameStorage.setItem(GK,JSON.stringify(gd))}catch(_){}busy=true;menu('');
  if(k==='xatk'){p.stg=Math.min(3,p.stg+1);flash('#ff9100');say(`พลังโจมตีของ <b>${esc(p.n)}</b> เพิ่มขึ้น!`)}
  else if(k==='revive'){t.hp=Math.floor(t.max/2);flash('#fff59d');say(`<b>${esc(t.n)}</b> ฟื้นคืนชีพ!`)}
  else{p.hp=Math.min(p.max,p.hp+(k==='super'?140:70));flash('#69f0ae');say(`<b>${esc(p.n)}</b> ฟื้น HP!`)}
@@ -3483,17 +3705,16 @@ function info(){const b=$('bxInfo'),o=own.find(x=>x.id===infoId);if(!o){b.style.
  const pt=typeCache[o.id]||[],m=matchup(pt);b.style.display='block';
  b.innerHTML=`<div class="bxih"><b style="text-transform:capitalize">${esc(o.name)}</b>${chips(pt)}<button class="bx-x" data-closeinfo="1" aria-label="ปิด">✕</button></div><div class="bx-match"><div><b>⚔️ โจมตีได้เปรียบ:</b> ${typeNames(m.strong)}</div><div><b>⚠️ แพ้ทาง:</b> ${typeNames(m.weak)}</div><div><b>🛡️ ต้านทาน:</b> ${typeNames(m.resist)}</div><div><b>🚫 ภูมิคุ้มกัน:</b> ${typeNames(m.immune)}</div></div>`}
 function picker(){own=owned();const size=Math.min(3,own.length),q=($('bxQ').value||'').trim().toLowerCase(),sort=$('bxSort').value;sel=sel.filter(id=>own.some(o=>o.id===id));
- if(own.some(o=>!typeCache[o.id])){const missing=own.filter(o=>!typeCache[o.id]);let next=0;const workers=Array.from({length:Math.min(6,missing.length)},async()=>{while(next<missing.length){const o=missing[next++];try{const p=await api(o.id);typeCache[o.id]=p.types}catch(_){typeCache[o.id]=[]}}});Promise.all(workers).then(()=>{if($('bxSet').style.display!=='none')picker()})}
  let list=own.filter(o=>!q||String(o.id)===q||String(o.name||'').toLowerCase().includes(q));
  if(sort==='lv')list=[...list].sort((a,b)=>b.lv-a.lv||(b.star||0)-(a.star||0)||a.id-b.id);
  const pk=$('bxPick'),top=pk.scrollTop;
- pk.innerHTML=list.length?list.map(o=>{const on=sel.includes(o.id);return `<div class="c ${on?'on':''}" data-id="${o.id}">${on?`<i>${sel.indexOf(o.id)+1}</i>`:''}<button class="bx-i" data-info="${o.id}" aria-label="ดูธาตุที่ชนะ/แพ้">ⓘ</button><img src="${art(o.id)}" onerror="this.onerror=null;this.src='${flat(o.id)}'" alt=""><b>${esc(o.name)}</b><small>Lv.${o.lv}${o.star?' ★'+o.star:''}${o.item?' · 🧰':''}${o.skillCount?' · 📜'+o.skillCount:''}</small><div class="bx-ty">${chips(typeCache[o.id]||[])}</div></div>`}).join(''):own.length?'<p style="text-align:center;color:#b8b8d0;grid-column:1/-1">ไม่พบโปเกมอนที่ค้นหา</p>':'<p style="text-align:center;color:#b8b8d0;grid-column:1/-1">ยังไม่มีโปเกมอนในคอลเลคชั่น ไปสุ่มกาชาก่อน<br><a href="#gacha-section" style="color:#ffd76b">🎴 ไปสุ่มกาชา</a></p>';
+ pk.innerHTML=list.length?list.map(o=>{const on=sel.includes(o.id);return `<div class="c ${on?'on':''}" data-id="${o.id}">${on?`<i>${sel.indexOf(o.id)+1}</i>`:''}<button class="bx-i" data-info="${o.id}" aria-label="ดูธาตุที่ชนะ/แพ้">ⓘ</button><img loading="lazy" decoding="async" fetchpriority="low" width="96" height="96" src="${flat(o.id)}" onerror="this.onerror=null;this.src='${art(o.id)}'" alt=""><b>${esc(o.name)}</b><small>Lv.${o.lv}${o.star?' ★'+o.star:''}${o.item?' · 🧰':''}${o.skillCount?' · 📜'+o.skillCount:''}</small><div class="bx-ty">${chips(typeCache[o.id]||[])}</div></div>`}).join(''):own.length?'<p style="text-align:center;color:#b8b8d0;grid-column:1/-1">ไม่พบโปเกมอนที่ค้นหา</p>':'<p style="text-align:center;color:#b8b8d0;grid-column:1/-1">ยังไม่มีโปเกมอนในคอลเลคชั่น ไปสุ่มกาชาก่อน<br><a href="#gacha-section" style="color:#ffd76b">🎴 ไปสุ่มกาชา</a></p>';
  pk.scrollTop=top;
  const team=sel.map(id=>own.find(o=>o.id===id)).filter(Boolean);
  $('bxSel').innerHTML=own.length?team.map((o,i)=>`<span class="bxtm">${i+1}. ${esc(o.name)} <b>Lv.${o.lv}</b></span>`).join('')+`<div>เลือกแล้ว ${sel.length}/${size}</div>`:'';
  $('bxFoe').innerHTML=size?(team.length===size?`⚖️ ศัตรูปรับตามทีมคุณ: <b>${foeLv(team).map(l=>'Lv.'+l).join(' · ')}</b>${begOn()?' · 🎓 โหมดมือใหม่':''}`:'ศัตรูจะปรับเลเวลและความแรงตามทีมที่คุณเลือก'):'';
  $('bxGo').disabled=!(own.length&&sel.length===size);info()}
-$('bxPick').onclick=e=>{const i=e.target.closest('[data-info]');if(i){const id=+i.dataset.info;infoId=infoId===id?null:id;info();return}const c=e.target.closest('[data-id]');if(!c)return;const id=+c.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):sel.length<Math.min(3,own.length)?[...sel,id]:sel;picker()};
+$('bxPick').onclick=async e=>{const i=e.target.closest('[data-info]');if(i){const id=+i.dataset.info;infoId=infoId===id?null:id;if(infoId&&!typeCache[id]){try{typeCache[id]=(await api(id)).types}catch(_){typeCache[id]=[]}}info();return}const c=e.target.closest('[data-id]');if(!c)return;const id=+c.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):sel.length<Math.min(3,own.length)?[...sel,id]:sel;picker()};
 $('bxInfo').onclick=e=>{if(e.target.closest('[data-closeinfo]')){infoId=null;info()}};
 $('bxQ').oninput=picker;$('bxSort').onchange=picker;
 async function start(){const g=$('bxGo'),old=g.textContent;g.disabled=true;g.textContent='กำลังเตรียมสนาม...';
@@ -3501,7 +3722,7 @@ async function start(){const g=$('bxGo'),old=g.textContent;g.disabled=true;g.tex
   const team=sel.map(id=>own.find(o=>o.id===id)||{lv:1,star:0}),lvs=foeLv(team),beg=begOn();
   /* ศัตรูมีจำนวนเท่าทีมเรา · สุ่ม 9 ตัวแล้วเลือกตัวที่ค่าพลังรวม (BST) ใกล้ทีมเราที่สุด */
   const T=mine.reduce((s,p)=>s+bst(p),0)/n;
-  const cands=(await Promise.all([...EN].sort(()=>Math.random()-.5).slice(0,9).map(id=>api(id).catch(()=>null)))).filter(Boolean);
+  const cands=(await Promise.all([...EN].sort(()=>Math.random()-.5).slice(0,3).map(id=>api(id).catch(()=>null)))).filter(Boolean);
   if(cands.length<n)throw Error('foe');
   const foes=cands.sort((a,b)=>Math.abs(bst(a)-T)-Math.abs(bst(b)-T)).slice(0,n).sort(()=>Math.random()-.5);
   const profile=Object.fromEntries(own.map(o=>[o.id,{power:(1+(o.lv-1)*.005)*(1+(o.star||0)*.05),item:o.item,learnedMoves:(JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}').collection||{})[o.id]?.learnedMoves||[]}]));
@@ -4301,14 +4522,14 @@ let battle=null,tab='story';
 function save(){try{STORE.setItem(KEY,JSON.stringify(d))}catch(e){console.warn('Adventure save failed',e)}}
 function mon(id,level=3,shiny=false){const m=mons[id]||{name:'Pokémon #'+id,type:'Normal',hp:45,atk:45};return {id,name:m.name,type:m.type,level,maxHp:Math.max(20,Math.round(m.hp+level*4)),hp:Math.max(20,Math.round(m.hp+level*4)),atk:Math.round(m.atk+level*2),shiny}}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function sprite(id,shiny){return shiny?`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${id}.png`:ART(id)}
+function sprite(id,shiny){return shiny?`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${id}.png`:SPR(id)}
 function syncCollection(p){try{const k='pokemon_gacha_cards_v3',g=JSON.parse(STORE.getItem(k)||'{}');g.collection=g.collection||{};const old=g.collection[p.id]||{};g.collection[p.id]={...old,name:p.name||mons[p.id]?.name||('Pokemon '+p.id),rarity:old.rarity||'Common',count:Math.max(1,Number(old.count)||1),shinyCount:(Number(old.shinyCount)||0)+(p.shiny?1:0)};STORE.setItem(k,JSON.stringify(g));}catch(e){}}
 function addLog(t){d.log.unshift(t);d.log=d.log.slice(0,12);$('story-log').innerHTML=d.log.map(x=>'• '+safe(x)).join('<br>')}
-function reward(xp,coins){d.xp+=xp;while(d.xp>=d.level*100){d.xp-=d.level*100;d.level++;addLog('Trainer เลื่อนเป็น Level '+d.level+'!')}if(window.pokemonWallet)window.pokemonWallet.add(coins);save();renderStats()}
+function reward(xp,coins){d.xp+=xp;while(d.xp>=d.level*100){d.xp-=d.level*100;d.level++;window.pkSfx&&pkSfx.levelUp();addLog('Trainer เลื่อนเป็น Level '+d.level+'!')}if(window.pokemonWallet)window.pokemonWallet.add(coins);save();renderStats()}
 function renderStats(){$('level').textContent=d.level;$('xp').textContent=d.xp+'/'+(d.level*100);$('coins').textContent=window.pokemonWallet?window.pokemonWallet.getBalance():0;$('badges').textContent=d.badges.length+' / 8';$('chapter').textContent=Math.min(8,d.badges.length+1);let n=localStorage.getItem('pokemon_trainer_session_v1')||'Guest';$('trainer').textContent='Trainer: '+n}
 function showTab(t){tab=t;root.querySelectorAll('.adv-view').forEach(x=>x.classList.toggle('active',x.id==='adv-'+t));root.querySelectorAll('[data-adv-tab]').forEach(x=>x.classList.toggle('active',x.dataset.advTab===t));if(t==='map')renderMap();if(t==='team')renderTeam();if(t==='quests')renderQuests()}
-function starterUI(){if(d.started)return; $('story-title').textContent='เลือกคู่หูตัวแรกของคุณ';$('story-text').textContent='ศาสตราจารย์โอ๊ก: ก่อนออกเดินทาง คุณต้องเลือกโปเกมอนที่จะร่วมผจญภัยไปด้วยกัน เลือกให้ดีนะ!';$('story-extra').innerHTML='<div class="adv-grid">'+[1,4,7].map(id=>`<button class="adv-zone" data-starter="${id}"><img src="${ART(id)}" style="width:76px;height:76px;object-fit:contain"><span><b>${mons[id].name}</b><small>${mons[id].type}</small></span></button>`).join('')+'</div>';$('story-actions').innerHTML='';}
-function renderStory(){if(!d.started){starterUI();return}$('story-extra').innerHTML='';let title,text,actions='';if(d.story===0){title='บทที่ 1: จุดเริ่มต้นของการเดินทาง';text='ศาสตราจารย์โอ๊ก: ยินดีด้วยที่ได้คู่หูแล้ว! มีข่าวว่าโปเกมอนป่าบริเวณเส้นทางหมายเลข 1 กำลังตื่นตระหนก ลองออกไปสำรวจและช่วยพวกเขาดูนะ';actions='<button class="adv-btn primary" data-story="route">ออกสำรวจเส้นทางหมายเลข 1</button>'}else if(d.story===1){title='บทที่ 2: ความท้าทายแรก';text='หลังจากช่วยโปเกมอนป่าได้ คุณได้ยินข่าวเกี่ยวกับยิมหินที่เมืองนิจิฮาระ ผู้นำยิม Brock กำลังรอผู้ท้าชิงอยู่';actions='<button class="adv-btn primary" data-story="gym">มุ่งหน้าสู่เมืองนิจิฮาระ</button>'}else if(d.story<9){const g=gyms[Math.min(d.badges.length,7)];title='บทที่ '+(d.badges.length+2)+': เหรียญตราแห่งความมุ่งมั่น';text=`คุณได้รับ ${d.badges[d.badges.length-1]||'เหรียญตรา'} แล้ว! เส้นทางต่อไปคือความท้าทายกับ ${g.name} ผู้นำยิมประเภท ${g.type}`;actions='<button class="adv-btn primary" data-story="next">เดินทางต่อ</button>'}else if(d.story===9){title='บทสุดท้าย: Pokémon League';text='คุณรวบรวมเหรียญตราทั้ง 8 ได้สำเร็จ! ที่ราบสูงอินดิโกมี Elite Four 4 คนรออยู่ ผ่านให้ครบทีละคน (ความคืบหน้า '+d.e4+'/4) ก่อนจะได้ท้าชิงแชมป์ ทีมของคุณไม่ฟื้นเองระหว่างทาง ใช้ Potion หรือจ่าย 50 Coins พักฟื้นทีมที่ราบสูงได้';actions='<button class="adv-btn primary" data-story="league">ไปที่ราบสูงอินดิโก</button>'}else if(d.story===10){title='บทสุดท้าย: แชมป์ผู้รออยู่';text='คุณผ่าน Elite Four ครบทั้ง 4 คนแล้ว! เหลือเพียง Blue แชมป์ผู้เป็นคู่แข่งเก่าของคุณ พักฟื้นทีมให้พร้อมก่อนเข้าไปท้าชิง';actions='<button class="adv-btn primary" data-story="league">ไปที่ราบสูงอินดิโก</button>'}else{title='🏆 ตำนานแห่งคันโต';text='คุณคือแชมป์ Pokémon League! ถ้ำเซรูเลียนถูกปลดล็อกแล้ว ที่นั่นมีโปเกมอนในตำนานหลบซ่อนอยู่ และมีบางอย่างที่แข็งแกร่งที่สุดรอคุณอยู่ในส่วนลึก'+(d.mew?' (คุณเอาชนะ Mewtwo ได้แล้ว!)':'');actions='<button class="adv-btn primary" data-story="cave">ไปถ้ำเซรูเลียน</button>';$('story-extra').innerHTML='<div class="adv-grid">'+d.party.map(p=>`<div class="adv-card"><div class="adv-pokemon"><img src="${sprite(p.id,p.shiny)}" onerror="this.src='${SPR(p.id)}'"><div><b>${safe(p.name)}</b><div class="adv-muted">Lv.${p.level}</div></div></div></div>`).join('')+'</div>'}$('story-title').textContent=title;$('story-text').textContent=text;$('story-actions').innerHTML=actions;}
+function starterUI(){if(d.started)return; $('story-title').textContent='เลือกคู่หูตัวแรกของคุณ';$('story-text').textContent='ศาสตราจารย์โอ๊ก: ก่อนออกเดินทาง คุณต้องเลือกโปเกมอนที่จะร่วมผจญภัยไปด้วยกัน เลือกให้ดีนะ!';$('story-extra').innerHTML='<div class="adv-grid">'+[1,4,7].map(id=>`<button class="adv-zone" data-starter="${id}"><img loading="lazy" decoding="async" src="${SPR(id)}" style="width:76px;height:76px;object-fit:contain"><span><b>${mons[id].name}</b><small>${mons[id].type}</small></span></button>`).join('')+'</div>';$('story-actions').innerHTML='';}
+function renderStory(){if(!d.started){starterUI();return}$('story-extra').innerHTML='';let title,text,actions='';if(d.story===0){title='บทที่ 1: จุดเริ่มต้นของการเดินทาง';text='ศาสตราจารย์โอ๊ก: ยินดีด้วยที่ได้คู่หูแล้ว! มีข่าวว่าโปเกมอนป่าบริเวณเส้นทางหมายเลข 1 กำลังตื่นตระหนก ลองออกไปสำรวจและช่วยพวกเขาดูนะ';actions='<button class="adv-btn primary" data-story="route">ออกสำรวจเส้นทางหมายเลข 1</button>'}else if(d.story===1){title='บทที่ 2: ความท้าทายแรก';text='หลังจากช่วยโปเกมอนป่าได้ คุณได้ยินข่าวเกี่ยวกับยิมหินที่เมืองนิจิฮาระ ผู้นำยิม Brock กำลังรอผู้ท้าชิงอยู่';actions='<button class="adv-btn primary" data-story="gym">มุ่งหน้าสู่เมืองนิจิฮาระ</button>'}else if(d.story<9){const g=gyms[Math.min(d.badges.length,7)];title='บทที่ '+(d.badges.length+2)+': เหรียญตราแห่งความมุ่งมั่น';text=`คุณได้รับ ${d.badges[d.badges.length-1]||'เหรียญตรา'} แล้ว! เส้นทางต่อไปคือความท้าทายกับ ${g.name} ผู้นำยิมประเภท ${g.type}`;actions='<button class="adv-btn primary" data-story="next">เดินทางต่อ</button>'}else if(d.story===9){title='บทสุดท้าย: Pokémon League';text='คุณรวบรวมเหรียญตราทั้ง 8 ได้สำเร็จ! ที่ราบสูงอินดิโกมี Elite Four 4 คนรออยู่ ผ่านให้ครบทีละคน (ความคืบหน้า '+d.e4+'/4) ก่อนจะได้ท้าชิงแชมป์ ทีมของคุณไม่ฟื้นเองระหว่างทาง ใช้ Potion หรือจ่าย 50 Coins พักฟื้นทีมที่ราบสูงได้';actions='<button class="adv-btn primary" data-story="league">ไปที่ราบสูงอินดิโก</button>'}else if(d.story===10){title='บทสุดท้าย: แชมป์ผู้รออยู่';text='คุณผ่าน Elite Four ครบทั้ง 4 คนแล้ว! เหลือเพียง Blue แชมป์ผู้เป็นคู่แข่งเก่าของคุณ พักฟื้นทีมให้พร้อมก่อนเข้าไปท้าชิง';actions='<button class="adv-btn primary" data-story="league">ไปที่ราบสูงอินดิโก</button>'}else{title='🏆 ตำนานแห่งคันโต';text='คุณคือแชมป์ Pokémon League! ถ้ำเซรูเลียนถูกปลดล็อกแล้ว ที่นั่นมีโปเกมอนในตำนานหลบซ่อนอยู่ และมีบางอย่างที่แข็งแกร่งที่สุดรอคุณอยู่ในส่วนลึก'+(d.mew?' (คุณเอาชนะ Mewtwo ได้แล้ว!)':'');actions='<button class="adv-btn primary" data-story="cave">ไปถ้ำเซรูเลียน</button>';$('story-extra').innerHTML='<div class="adv-grid">'+d.party.map(p=>`<div class="adv-card"><div class="adv-pokemon"><img loading="lazy" decoding="async" src="${sprite(p.id,p.shiny)}" onerror="this.src='${SPR(p.id)}'"><div><b>${safe(p.name)}</b><div class="adv-muted">Lv.${p.level}</div></div></div></div>`).join('')+'</div>'}$('story-title').textContent=title;$('story-text').textContent=text;$('story-actions').innerHTML=actions;}
 function renderMap(){$('zones').innerHTML=areas.map(a=>{const ok=d.unlocked.includes(a.id);return `<button class="adv-zone ${d.area===a.id?'selected':''}" data-area="${a.id}" ${ok?'':'disabled'}><span class="emoji">${a.icon}</span><span><b>${a.name}</b><small>${ok?a.desc:'🔒 ต้องดำเนินเนื้อเรื่องก่อน'}</small></span></button>`}).join('');const a=areas[d.area]||areas[0];$('area-title').textContent=a.name;$('area-desc').textContent=a.desc;$('world-location').textContent=a.name;$('area-actions').innerHTML=`<button class="adv-btn" data-explore="1">🔍 สำรวจพื้นที่ (เดินครบ 8 ก้าว)</button><button class="adv-btn" data-wild="1">🌱 ค้นหาโปเกมอนป่า</button>`+(()=>{const gymArea=[2,4,6,9,10,11,12,13],i=d.badges.length;return i<8&&gymArea[i]===d.area?`<button class="adv-btn" data-gym="${i}">🏅 ท้าทายยิม ${gyms[i].name}</button>`:''})()+(()=>{let h='<button class="adv-btn" data-healteam="1">🏥 พักฟื้นทีม (50 Coins)</button>';if(d.area===8&&d.badges.length===8){if(d.e4<4){const m=league.e4[d.e4];h+=`<button class="adv-btn primary" data-e4="${d.e4}">⚔️ Elite Four ${d.e4+1}/4: ${m.name} (${m.type})</button>`}else if(!d.champ){h+=`<button class="adv-btn primary" data-champ="1">👑 ท้าชิงแชมป์ ${league.champ.name}</button>`}else{h+='<span class="adv-badge">🏆 แชมป์ Pokémon League</span>'}}if(d.area===14){h+=d.mew?'<span class="adv-badge">🌀 เอาชนะ Mewtwo แล้ว</span>':'<button class="adv-btn primary" data-mew="1">🌀 ท้า Mewtwo (Lv.60 บอสลับ)</button>'}return h})();drawWorld();}
 const worldCanvas=$('world'),worldCtx=worldCanvas?.getContext('2d');
 const worldW=24,worldH=14,TILE=32;
@@ -4334,17 +4555,17 @@ root.querySelectorAll('[data-walk]').forEach(b=>{
 });
 window.addEventListener('blur',stopWalk);$('interact')?.addEventListener('click',interactWorld);
 document.addEventListener('keydown',e=>{if(!root.contains(document.activeElement)&&!root.querySelector('#adv-map.active'))return;const k=e.key.toLowerCase(),dir=({arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'})[k];if(dir&&root.querySelector('#adv-map.active')){e.preventDefault();movePlayer(dir)}else if(k==='e'&&root.querySelector('#adv-map.active')){e.preventDefault();interactWorld()}});
-function renderTeam(){$('party').innerHTML=d.party.length?d.party.map((p,i)=>`<div class="adv-card"><div class="adv-pokemon"><img src="${sprite(p.id,p.shiny)}" onerror="this.src='${SPR(p.id)}'"><div><b>${p.shiny?'✨ ':''}${safe(p.name)}</b><div class="adv-muted">Lv.${p.level} • ${safe(p.type)}</div><div class="adv-hp"><i style="width:${100*p.hp/p.maxHp}%"></i></div><small>${p.hp}/${p.maxHp} HP</small></div></div><div class="adv-actions"><button class="adv-btn" data-active="${i}" ${d.active===i?'disabled':''}>${d.active===i?'กำลังใช้งาน':'เลือกเป็นตัวหลัก'}</button></div></div>`).join(''):'<p class="adv-muted">ยังไม่มีโปเกมอน เลือกคู่หูเริ่มต้นจากหน้าเนื้อเรื่อง</p>';$('bag').innerHTML=`🧪 Potion: ${d.potions} <button class="adv-btn" data-buy="potion">ซื้อ Potion (30 Coins)</button><br><br>🔴 Poké Ball: ${d.balls} <button class="adv-btn" data-buy="ball">ซื้อ Poké Ball (20 Coins)</button>`;}
+function renderTeam(){$('party').innerHTML=d.party.length?d.party.map((p,i)=>`<div class="adv-card"><div class="adv-pokemon"><img loading="lazy" decoding="async" src="${sprite(p.id,p.shiny)}" onerror="this.src='${SPR(p.id)}'"><div><b>${p.shiny?'✨ ':''}${safe(p.name)}</b><div class="adv-muted">Lv.${p.level} • ${safe(p.type)}</div><div class="adv-hp"><i style="width:${100*p.hp/p.maxHp}%"></i></div><small>${p.hp}/${p.maxHp} HP</small></div></div><div class="adv-actions"><button class="adv-btn" data-active="${i}" ${d.active===i?'disabled':''}>${d.active===i?'กำลังใช้งาน':'เลือกเป็นตัวหลัก'}</button></div></div>`).join(''):'<p class="adv-muted">ยังไม่มีโปเกมอน เลือกคู่หูเริ่มต้นจากหน้าเนื้อเรื่อง</p>';$('bag').innerHTML=`🧪 Potion: ${d.potions} <button class="adv-btn" data-buy="potion">ซื้อ Potion (30 Coins)</button><br><br>🔴 Poké Ball: ${d.balls} <button class="adv-btn" data-buy="ball">ซื้อ Poké Ball (20 Coins)</button>`;}
 function renderQuests(){const q=[['first','เลือกคู่หูตัวแรก',d.started],['catch','จับโปเกมอนป่า 1 ตัว',d.caught.length>0],['gym','ชนะยิมแรก',d.badges.length>0],['explore','สำรวจพื้นที่ 3 ครั้ง',(d.seen.count||0)>=3],['e4','ผ่าน Elite Four ครบ 4 คน',d.e4>=4],['champ','เป็นแชมป์ Pokémon League',!!d.champ],['mew','เอาชนะ Mewtwo ในถ้ำเซรูเลียน',!!d.mew]];$('quest-list').innerHTML=q.map(([id,n,done])=>`<div class="adv-badge">${done?'✅':'🔒'} ${n}</div>`).join('')+'<p class="adv-muted">ภารกิจสำเร็จจะบันทึกอัตโนมัติและปลดล็อกเนื้อเรื่องต่อไป</p>';}
 function startBattle(enemy,kind='wild',gymIndex=-1,extra){if(!d.party.length)return;const p=d.party[d.active]||d.party[0];if(p.hp<=0){alert('ทีมของคุณหมดพลังแล้ว ใช้ Potion หรือพักฟื้นก่อน');return}battle={kind,gymIndex,player:{...p},enemy:{...enemy},turn:0,done:false,queue:(extra&&extra.queue)||[],tag:(extra&&extra.tag)||null};$('battle').hidden=false;$('battle-title').textContent=kind==='gym'?'🏅 ยิมแบตเทิล':kind==='league'?'🏆 Pokémon League':'🌱 พบโปเกมอนป่า!';$('battle-log').textContent='คู่ต่อสู้ '+enemy.name+' ปรากฏตัว!';renderBattle();$('battle').scrollIntoView({behavior:'smooth',block:'nearest'});}
-function battleMon(p){return `<div class="adv-pokemon"><img src="${sprite(p.id,p.shiny)}" onerror="this.src='${SPR(p.id)}'"><div><b>${safe(p.name)} Lv.${p.level}</b><div class="adv-muted">${safe(p.type)}</div><div class="adv-hp"><i style="width:${Math.max(0,100*p.hp/p.maxHp)}%"></i></div><small>${Math.max(0,p.hp)} / ${p.maxHp} HP</small></div></div>`}
+function battleMon(p){return `<div class="adv-pokemon"><img loading="lazy" decoding="async" src="${sprite(p.id,p.shiny)}" onerror="this.src='${SPR(p.id)}'"><div><b>${safe(p.name)} Lv.${p.level}</b><div class="adv-muted">${safe(p.type)}</div><div class="adv-hp"><i style="width:${Math.max(0,100*p.hp/p.maxHp)}%"></i></div><small>${Math.max(0,p.hp)} / ${p.maxHp} HP</small></div></div>`}
 function renderBattle(){$('player-mon').innerHTML='<small>โปเกมอนของคุณ</small>'+battleMon(battle.player);$('enemy-mon').innerHTML='<small>คู่ต่อสู้</small>'+battleMon(battle.enemy);$('battle-actions').innerHTML=battle.done?'<button class="adv-btn primary" data-closebattle="1">ปิดหน้าต่างต่อสู้</button>':`<button class="adv-btn primary" data-move="1">⚔️ โจมตี</button><button class="adv-btn" data-heal="1">🧪 Potion (${d.potions})</button>${battle.kind==='wild'?'<button class="adv-btn" data-catch="1">🔴 จับโปเกมอน</button>':''}<button class="adv-btn" data-run="1">🏃 หนี</button>`;}
 function growMon(p,n){if(!p||n<=0)return 0;const m=mons[p.id]||{hp:45,atk:45},old=p.level;p.level=Math.min(70,p.level+n);if(p.level===old)return 0;const hpBefore=p.maxHp;p.maxHp=Math.max(20,Math.round(m.hp+p.level*4));p.atk=Math.round(m.atk+p.level*2);p.hp=Math.min(p.maxHp,p.hp+(p.maxHp-hpBefore));return p.level-old}
 function wildCoinPay(n){const t=new Date(),k=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();if(!d.wildCoins||d.wildCoins.date!==k)d.wildCoins={date:k,n:0};const room=Math.max(0,300-d.wildCoins.n),pay=Math.min(n,room);d.wildCoins.n+=pay;return pay}
-function endBattle(win){battle.done=true;if(win){d.wins++;const k=battle.kind;const xp=k==='gym'?100:k==='league'?150:25;let coins=k==='gym'?200:k==='league'?0:wildCoinPay(8);reward(xp,coins);{const own0=d.party.find(x=>x.id===battle.player.id);if(own0){own0.hp=battle.player.hp;const top=battle.tag&&battle.tag.maxLv||battle.enemy.level,gain=Math.min(5,Math.max(0,Math.ceil((top-own0.level)/2)+1));const up=growMon(own0,gain);if(up){battle.player.level=own0.level;battle.player.maxHp=own0.maxHp;battle.player.atk=own0.atk;battle.player.hp=own0.hp;addLog(own0.name+' เลเวลอัป! Lv.'+own0.level)}}}
+function endBattle(win){window.pkSfx&&(win?pkSfx.win():pkSfx.lose());battle.done=true;if(win){d.wins++;const k=battle.kind;const xp=k==='gym'?100:k==='league'?150:25;let coins=k==='gym'?200:k==='league'?0:wildCoinPay(8);reward(xp,coins);{const own0=d.party.find(x=>x.id===battle.player.id);if(own0){own0.hp=battle.player.hp;const top=battle.tag&&battle.tag.maxLv||battle.enemy.level,gain=Math.min(5,Math.max(0,Math.ceil((top-own0.level)/2)+1));const up=growMon(own0,gain);if(up){battle.player.level=own0.level;battle.player.maxHp=own0.maxHp;battle.player.atk=own0.atk;battle.player.hp=own0.hp;addLog(own0.name+' เลเวลอัป! Lv.'+own0.level)}}}
  if(k==='league'&&battle.tag){const t=battle.tag;if(t.kind==='e4'&&d.e4===t.idx){d.e4=t.idx+1;if(window.pokemonWallet)window.pokemonWallet.add(300);addLog('ชนะ '+t.name+' แห่ง Elite Four! +300 Coins');if(d.e4>=4){d.story=10;addLog('ผ่าน Elite Four ครบทั้ง 4 คน! แชมป์ Blue รออยู่ด้านใน')}}else if(t.kind==='champ'&&!d.champ){d.champ=true;d.story=11;if(!d.unlocked.includes(14))d.unlocked.push(14);if(window.pokemonWallet)window.pokemonWallet.add(1000);reward(500,0);addLog('🏆 คุณคือแชมป์ Pokémon League คนใหม่! +1,000 Coins · ปลดล็อกถ้ำเซรูเลียน')}else if(t.kind==='mew'&&!d.mew){d.mew=true;if(window.pokemonWallet)window.pokemonWallet.add(1500);addLog('เอาชนะ Mewtwo ได้! +1,500 Coins');}else addLog('ชนะการต่อสู้อีกครั้ง')}
- else if(battle.kind==='gym'){const g=gyms[battle.gymIndex];if(g&&!d.badges.includes(g.badge)){d.badges.push(g.badge);const next=[4,6,9,10,11,12,13][Math.min(d.badges.length-1,6)];if(!d.unlocked.includes(next))d.unlocked.push(next);if(d.badges.length===1){d.story=2;d.unlocked.push(3,4)}if(d.badges.length===2)d.unlocked.push(5,6);if(d.badges.length===8){d.unlocked.push(8);d.story=9;}addLog('ได้รับ '+g.badge+' จาก '+g.name+'!')}}else addLog('ชนะการต่อสู้ ได้รับ XP และ Coins');}else{battle.player.hp=Math.max(1,Math.floor(battle.player.maxHp*.25));d.party.forEach(x=>{x.hp=Math.max(1,Math.floor(x.maxHp*.25))});addLog('การต่อสู้จบลง ทีมฟื้นกลับมา 25% ลองฝึกฝนและกลับมาใหม่');}const own=d.party.find(x=>x.id===battle.player.id);if(own)own.hp=battle.player.hp;if(win)d.party.forEach(x=>{if(x.hp<=0)x.hp=Math.max(1,Math.round(x.maxHp*.2))});save();renderStats();renderStory();renderMap();renderTeam();}
-function attack(){const p=battle.player,e=battle.enemy;const damage=Math.max(4,Math.round(p.atk*(.75+Math.random()*.55)));e.hp=Math.max(0,e.hp-damage);let log=`${p.name} โจมตี ${e.name} สร้างความเสียหาย ${damage}!`;if(e.hp<=0){if(battle.queue&&battle.queue.length){const nx=battle.queue.shift();battle.enemy=nx;$('battle-log').textContent=log+' '+e.name+' ล้มลง! คู่ต่อสู้ส่ง '+nx.name+' Lv.'+nx.level+' ออกมา!';const ow=d.party.find(x=>x.id===p.id);if(ow)ow.hp=p.hp;save();renderBattle();return}$('battle-log').textContent=log+' ชนะแล้ว!';endBattle(true);renderBattle();return}const hit=Math.max(3,Math.round(e.atk*(.55+Math.random()*.5)));p.hp=Math.max(0,p.hp-hit);log+=` ${e.name} โต้กลับ ${hit} หน่วย!`;$('battle-log').textContent=log;const own=d.party.find(x=>x.id===p.id);if(own)own.hp=p.hp;if(p.hp<=0){const nx=d.party.findIndex(x=>x.hp>0&&x.id!==p.id);if(nx>=0){d.active=nx;battle.player={...d.party[nx]};$('battle-log').textContent=log+' '+p.name+' ล้มลง! ส่ง '+battle.player.name+' ลงสนามต่อ!';save();renderBattle();return}endBattle(false)}save();renderBattle();}
+ else if(battle.kind==='gym'){const g=gyms[battle.gymIndex];if(g&&!d.badges.includes(g.badge)){d.badges.push(g.badge);window.pkSfx&&pkSfx.badge();const next=[4,6,9,10,11,12,13][Math.min(d.badges.length-1,6)];if(!d.unlocked.includes(next))d.unlocked.push(next);if(d.badges.length===1){d.story=2;d.unlocked.push(3,4)}if(d.badges.length===2)d.unlocked.push(5,6);if(d.badges.length===8){d.unlocked.push(8);d.story=9;}addLog('ได้รับ '+g.badge+' จาก '+g.name+'!')}}else addLog('ชนะการต่อสู้ ได้รับ XP และ Coins');}else{battle.player.hp=Math.max(1,Math.floor(battle.player.maxHp*.25));d.party.forEach(x=>{x.hp=Math.max(1,Math.floor(x.maxHp*.25))});addLog('การต่อสู้จบลง ทีมฟื้นกลับมา 25% ลองฝึกฝนและกลับมาใหม่');}const own=d.party.find(x=>x.id===battle.player.id);if(own)own.hp=battle.player.hp;if(win)d.party.forEach(x=>{if(x.hp<=0)x.hp=Math.max(1,Math.round(x.maxHp*.2))});save();renderStats();renderStory();renderMap();renderTeam();}
+function attack(){window.pkSfx&&pkSfx.hit(1,false);const p=battle.player,e=battle.enemy;const damage=Math.max(4,Math.round(p.atk*(.75+Math.random()*.55)));e.hp=Math.max(0,e.hp-damage);let log=`${p.name} โจมตี ${e.name} สร้างความเสียหาย ${damage}!`;if(e.hp<=0){if(battle.queue&&battle.queue.length){const nx=battle.queue.shift();battle.enemy=nx;$('battle-log').textContent=log+' '+e.name+' ล้มลง! คู่ต่อสู้ส่ง '+nx.name+' Lv.'+nx.level+' ออกมา!';const ow=d.party.find(x=>x.id===p.id);if(ow)ow.hp=p.hp;save();renderBattle();return}$('battle-log').textContent=log+' ชนะแล้ว!';endBattle(true);renderBattle();return}const hit=Math.max(3,Math.round(e.atk*(.55+Math.random()*.5)));p.hp=Math.max(0,p.hp-hit);log+=` ${e.name} โต้กลับ ${hit} หน่วย!`;$('battle-log').textContent=log;const own=d.party.find(x=>x.id===p.id);if(own)own.hp=p.hp;if(p.hp<=0){const nx=d.party.findIndex(x=>x.hp>0&&x.id!==p.id);if(nx>=0){d.active=nx;battle.player={...d.party[nx]};$('battle-log').textContent=log+' '+p.name+' ล้มลง! ส่ง '+battle.player.name+' ลงสนามต่อ!';save();renderBattle();return}endBattle(false)}save();renderBattle();}
 function wildEncounter(){const a=areas[d.area],rareId={5:144,6:145,12:146,14:151}[d.area],isRare=!!rareId&&Math.random()<.04,id=isRare?rareId:a.wild[Math.floor(Math.random()*a.wild.length)],lv=isRare?(d.area===14?45:40):2+Math.floor(Math.random()*5)+d.badges.length*3+(d.badges.length>=8?4:0),shiny=Math.random()<.01;const em=mon(id,lv,shiny);if(isRare)em.legend=true;startBattle(em,'wild');if(isRare){$('battle-title').textContent='🌟 พบโปเกมอนในตำนาน!';$('battle-log').textContent='พลังบางอย่างแผ่ซ่านออกมา... '+em.name+' ปรากฏตัว! (จับยากกว่าปกติ)'}if(shiny){$('battle-title').textContent='✨ พบโปเกมอน Shiny!';$('battle-log').textContent='ว้าว! '+mons[id].name+' เป็นร่าง Shiny! โอกาสพบ 1%';}}
 function leagueFight(kind,idx){let team,tag,title,line;
  if(kind==='e4'){if(d.badges.length<8||idx!==d.e4)return;const m=league.e4[idx];team=m.team.map(([id,lv])=>mon(id,lv));tag={kind:'e4',idx,name:m.name};title='🏆 Elite Four • '+m.name+' ('+m.title+')';line=m.name+': '+m.line}
@@ -4369,7 +4590,7 @@ if(b.dataset.importOwned){if(d.party.length>=3){alert('ทีมเต็มแ�
 if(b.dataset.buy){const cost=b.dataset.buy==='potion'?30:20;if(!window.pokemonWallet||!window.pokemonWallet.spend(cost)){alert('Coins ไม่เพียงพอ');return}if(b.dataset.buy==='potion')d.potions++;else d.balls++;save();renderTeam();renderStats();return}
 if(b.dataset.move){attack();return}
 if(b.dataset.heal){if(!d.potions||battle.player.hp===battle.player.maxHp)return;d.potions--;const amt=Math.max(35,Math.round(battle.player.maxHp*.3));battle.player.hp=Math.min(battle.player.maxHp,battle.player.hp+amt);const ehit=Math.max(3,Math.round(battle.enemy.atk*(.45+Math.random()*.4)));battle.player.hp=Math.max(0,battle.player.hp-ehit);const own=d.party.find(x=>x.id===battle.player.id);if(own)own.hp=battle.player.hp;$('battle-log').textContent='ใช้ Potion ฟื้นฟู HP '+amt+' หน่วย แต่ '+battle.enemy.name+' โจมตีสวน '+ehit+'!';if(battle.player.hp<=0){const pid=battle.player.id,nx=d.party.findIndex(x=>x.hp>0&&x.id!==pid);if(nx>=0){d.active=nx;battle.player={...d.party[nx]};$('battle-log').textContent+=' '+'ล้มลง! ส่ง '+battle.player.name+' ลงสนามต่อ!'}else endBattle(false)}save();renderBattle();return}
-if(b.dataset.catch){if(!d.balls){alert('ไม่มี Poké Ball');return}d.balls--;const chance=(battle.enemy.hp<=battle.enemy.maxHp*.3?.9:battle.enemy.hp<=battle.enemy.maxHp*.6?.65:.25)*(battle.enemy.legend?.4:1);if(Math.random()<chance){const caught={...battle.enemy,hp:battle.enemy.maxHp};if(d.party.length<3)d.party.push(caught);d.caught.push(caught.id);syncCollection(caught);$('battle-log').textContent='จับ '+caught.name+' สำเร็จ!';addLog('จับ '+caught.name+' ได้แล้ว');battle.done=true;reward(20,10);save();renderTeam();renderQuests();}else{$('battle-log').textContent='โปเกมอนหลุดจาก Poké Ball!';}renderBattle();renderStats();return}
+if(b.dataset.catch){if(!d.balls){alert('ไม่มี Poké Ball');return}d.balls--;const chance=(battle.enemy.hp<=battle.enemy.maxHp*.3?.9:battle.enemy.hp<=battle.enemy.maxHp*.6?.65:.25)*(battle.enemy.legend?.4:1);if(Math.random()<chance){const caught={...battle.enemy,hp:battle.enemy.maxHp};if(d.party.length<3)d.party.push(caught);d.caught.push(caught.id);syncCollection(caught);$('battle-log').textContent='จับ '+caught.name+' สำเร็จ!';window.pkSfx&&pkSfx.catchOk();addLog('จับ '+caught.name+' ได้แล้ว');battle.done=true;reward(20,10);save();renderTeam();renderQuests();}else{$('battle-log').textContent='โปเกมอนหลุดจาก Poké Ball!';window.pkSfx&&pkSfx.catchFail();}renderBattle();renderStats();return}
 if(b.dataset.run){if(battle.kind==='gym'||battle.kind==='league'){alert('หนีจากการต่อสู้นี้ไม่ได้');return}battle.done=true;$('battle-log').textContent='คุณหนีออกจากการต่อสู้แล้ว';renderBattle();return}
 if(b.dataset.closebattle){$('battle').hidden=true;battle=null;renderTeam();return}
 });
@@ -4876,6 +5097,351 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
   show(location.hash.slice(1));
 })();
 </script>
+<style>
+#pk-sound-btn{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:99989;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line,#424264);background:var(--panel2,#272744);color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #0008}
+#pk-sound-btn:hover{border-color:var(--gold,#ffd76b)}
+#pk-sound-btn:focus-visible{outline:2px solid var(--gold,#ffd76b);outline-offset:2px}
+#pk-sound-btn.off{opacity:.65}
+</style>
+<script>
+/* Sound system v2: Web Audio only (no audio files). Louder SFX, procedural music, volume panel. */
+(() => {
+  "use strict";
+  const KEY = "pk_sound_v2", G = 2;
+  const S = { on: true, sfx: 0.9, mus: 0.6 };
+  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}") || {}); } catch (_) {}
+  try { if (localStorage.getItem(KEY) === null && (JSON.parse(localStorage.getItem("pk_sound_v1") || "{}") || {}).on === false) S.on = false; } catch (_) {}
+  let unlocked = false, ctx = null, master = null, sfxBus = null, musBus = null, noiseBuf = null, hold = 0, cur = null, prev, dlg = -1, tst = -1;
+  const last = {}, $ = id => document.getElementById(id), vis = el => !!el && el.getClientRects().length > 0;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+  const mid = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  function applyVol() { if (!ctx) return; sfxBus.gain.value = S.sfx * 1.5; musBus.gain.cancelScheduledValues(0); musBus.gain.value = S.mus * 0.6; }
+  function ensure() {
+    if (!S.on || !unlocked) return false;
+    try {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.95;
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
+        sfxBus = ctx.createGain(); musBus = ctx.createGain();
+        sfxBus.connect(master); musBus.connect(master); master.connect(comp); comp.connect(ctx.destination);
+        applyVol();
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      return true;
+    } catch (_) { return false; }
+  }
+  const gate = (n, ms) => { const t = performance.now(); if (last[n] && t - last[n] < ms) return false; last[n] = t; return true; };
+  function duck(sec) {
+    if (!ctx) return;
+    const g = musBus.gain, t = ctx.currentTime, lo = S.mus * 0.08, hi = S.mus * 0.6;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(lo, t + 0.08);
+    g.setValueAtTime(lo, t + sec); g.linearRampToValueAtTime(hi, t + sec + 0.7);
+  }
+  function tone(f, t0, dur, type, vol, slide, bus) {
+    const c = ctx, t = c.currentTime + t0, o = c.createOscillator(), g = c.createGain(), v = bus ? vol : Math.min(vol * G, 0.6);
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(v, 0.0002), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(bus || sfxBus); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(t0, dur, vol, f0, f1, type, bus) {
+    const c = ctx, t = c.currentTime + t0, v = bus ? vol : Math.min(vol * G, 0.6);
+    if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = noiseBuf; s.loop = true; f.type = type || "bandpass"; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(v, 0.0002), t + Math.min(0.02, dur / 2)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(bus || sfxBus); s.start(t); s.stop(t + dur + 0.05);
+  }
+  const notes = (list, base, dur, type, vol) => list.forEach(([f, t]) => tone(f, base + t, dur, type, vol));
+  const play = (name, ms, fn, ducks) => { if (!gate(name, ms) || !ensure()) return; try { if (ducks) duck(ducks); fn(); } catch (_) {} };
+
+  /* ---------- Pokémon cries: real recordings from the PokeAPI cries repo, synthesized voice as fallback ---------- */
+  const CRY = "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/", cryCache = new Map();
+  let lastE = 0; const slots = { e: 0, p: 0 };
+  const SEL = { e: ["#bxE", "#enemy-mon img"], p: ["#bxPl", "#player-mon img"] };
+  function pid(img) { const m = /\/pokemon\/(?:[\w-]+\/)*?(\d+)\.(?:png|gif|webp|svg)/.exec(img.currentSrc || img.src || ""); return m ? +m[1] : 0; }
+  function synthCry(id) {
+    if (!ensure()) return;
+    const h = Math.imul(id, 2654435761) >>> 0, r = n => ((h >>> (n * 3)) % 100) / 100, f = 180 + r(0) * 520, len = 0.35 + r(1) * 0.35, t = ctx.currentTime;
+    const o = ctx.createOscillator(), l = ctx.createOscillator(), lg = ctx.createGain(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = ["sawtooth", "square", "triangle"][h % 3]; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * (r(2) > 0.5 ? 1.5 : 0.65), t + len);
+    l.frequency.value = 5 + r(3) * 9; lg.gain.value = f * 0.04; l.connect(lg); lg.connect(o.frequency);
+    fl.type = "bandpass"; fl.Q.value = 4; fl.frequency.setValueAtTime(600 + r(4) * 1800, t); fl.frequency.exponentialRampToValueAtTime(900 + r(5) * 1800, t + len);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(fl); fl.connect(g); g.connect(sfxBus); o.start(t); l.start(t); o.stop(t + len + 0.05); l.stop(t + len + 0.05);
+  }
+  function playCry(id) {
+    id = +id;
+    if (!(id > 0) || !S.on || !unlocked || !gate("cry" + id, 700) || !gate("cryany", 150)) return;
+    if (ensure()) duck(1.4);
+    let a = cryCache.get(id);
+    if (!a) {
+      a = new Audio(); a.preload = "auto"; a.src = CRY + id + ".ogg";
+      a.onerror = () => { a.__bad = true; synthCry(id); };
+      cryCache.set(id, a); if (cryCache.size > 40) cryCache.delete(cryCache.keys().next().value);
+    }
+    if (a.__bad || !a.canPlayType("audio/ogg")) { synthCry(id); return; }
+    try { a.volume = Math.min(1, Math.max(0.05, S.sfx * 1.1)); a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => { if (!a.__bad) synthCry(id); }); } catch (_) { synthCry(id); }
+  }
+  function clickId(el) {
+    if (el.closest("#pmc-image-box")) return 0;
+    if (el.tagName === "IMG") return pid(el);
+    const it = el.closest("button,a,[role=button],label,input,select"), seen = new Set();
+    for (let n = it || el, i = 0; n && n !== document.body && i < (it ? 1 : 3); n = n.parentElement, i++) {
+      seen.clear(); n.querySelectorAll("img").forEach(im => { const x = pid(im); if (x) seen.add(x); });
+      if (seen.size === 1) return [...seen][0];
+      if (seen.size > 1) return 0;
+    }
+    return 0;
+  }
+  function slotId(r) { for (const s of SEL[r]) { const el = document.querySelector(s); if (el && vis(el)) { const i = pid(el); if (i) return i; } } return 0; }
+  function watch() {
+    if (prev !== "battle") { slots.e = slots.p = 0; return; }
+    const e = slotId("e"), p = slotId("p"), ce = e && e !== slots.e, cp = p && p !== slots.p;
+    if (e) { slots.e = e; lastE = e; } if (p) slots.p = p;
+    if (ce) playCry(e);
+    if (cp) setTimeout(() => playCry(p), ce ? 1100 : 0);
+  }
+
+  /* ---------- edge glow for gacha pulls: stronger every tier ---------- */
+  const GL = [
+    { c: ["#cfe8ff", "#8fb8ff"], b: 26, s: 3, p: 1.1, n: 1 },
+    { c: ["#3d9bff", "#8fd0ff"], b: 46, s: 8, p: 1.0, n: 2 },
+    { c: ["#b13dff", "#ff6adf"], b: 70, s: 16, p: 0.95, n: 3 },
+    { c: ["#ffc21f", "#ff8a1f", "#fff2a8"], b: 100, s: 26, p: 0.9, n: 4, fl: "#ffe27a" },
+    { c: ["#ff3d7f", "#3dffd0", "#7a5cff"], b: 140, s: 38, p: 0.8, n: 6, fl: "#ffffff", rb: 1, spark: 1 }
+  ];
+  const GLOWCSS = "#pk-glow,#pk-flash{position:fixed;inset:0;pointer-events:none;opacity:0}#pk-glow{z-index:99985}#pk-flash{z-index:99986}#pk-glow.go{animation:pkGlow var(--p,1s) ease-out var(--n,1)}#pk-glow.go.rb{animation:pkGlow var(--p,1s) ease-out var(--n,1),pkHue .9s linear infinite}#pk-flash.go{animation:pkFlash .8s ease-out}.pk-sp{position:fixed;z-index:99987;pointer-events:none;opacity:0;animation:pkTw 1.5s ease-out forwards}@keyframes pkGlow{0%{opacity:0}18%{opacity:1}100%{opacity:0}}@keyframes pkHue{to{filter:hue-rotate(360deg)}}@keyframes pkFlash{0%{opacity:.85}100%{opacity:0}}@keyframes pkTw{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1;transform:scale(1.2) rotate(40deg)}100%{opacity:0;transform:scale(.5) rotate(120deg) translateY(-20px)}}";
+  function sparkles(n, cols) {
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("span"), side = i % 4, col = cols[i % cols.length];
+      s.className = "pk-sp"; s.textContent = "✦";
+      s.style.cssText = `${side < 2 ? "left" : "top"}:${Math.random() * 100}%;${["top", "bottom", "left", "right"][side]}:${2 + Math.random() * 7}%;font-size:${14 + Math.random() * 16}px;color:${col};text-shadow:0 0 8px ${col};animation-delay:${Math.random() * 1.2}s`;
+      document.body.appendChild(s); setTimeout(() => s.remove(), 3200);
+    }
+  }
+  function glow(top, shiny) {
+    try {
+      const o = GL[top] || GL[0], rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!$("pk-glow")) {
+        const st = document.createElement("style"); st.textContent = GLOWCSS; document.head.appendChild(st);
+        ["pk-glow", "pk-flash"].forEach(id => { const d = document.createElement("div"); d.id = id; document.body.appendChild(d); });
+      }
+      const g = $("pk-glow"), f = $("pk-flash"), [a, b, c] = o.c, bs = o.b;
+      g.style.boxShadow = `inset 0 0 ${bs}px ${o.s}px ${a}, inset 0 0 ${bs * 2}px ${o.s}px ${b || a}, inset 0 0 ${bs * 0.35}px ${o.s / 2}px ${c || "#fff"}` + (shiny ? ", inset 0 0 8px 4px #fff" : "");
+      g.className = ""; f.className = ""; void g.offsetWidth;
+      g.style.setProperty("--p", o.p + "s"); g.style.setProperty("--n", rm ? 1 : o.n);
+      g.className = "go" + (o.rb && !rm ? " rb" : "");
+      if (o.fl && !rm) { f.style.background = `radial-gradient(circle,${o.fl}cc,${a}55 60%,transparent)`; f.className = "go"; }
+      if (!rm && (o.spark || shiny)) sparkles(shiny ? 22 : 14, [...o.c, "#fff"]);
+    } catch (_) {}
+  }
+  function swell(t0, d, vol, f0, f1) {
+    const c = ctx, t = c.currentTime + t0, v = Math.min(vol * G, 0.5), g = c.createGain(), o = c.createOscillator(), f = c.createBiquadFilter(), s = c.createBufferSource();
+    if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate, c.sampleRate); const dt = noiseBuf.getChannelData(0); for (let i = 0; i < dt.length; i++) dt[i] = Math.random() * 2 - 1; }
+    s.buffer = noiseBuf; s.loop = true; o.type = "sawtooth";
+    o.frequency.setValueAtTime(f0 / 3, t); o.frequency.exponentialRampToValueAtTime(f1 / 3, t + d);
+    f.type = "bandpass"; f.Q.value = 0.9; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + d); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.06);
+    o.connect(f); s.connect(f); f.connect(g); g.connect(sfxBus); o.start(t); s.start(t); o.stop(t + d + 0.1); s.stop(t + d + 0.1);
+  }
+  const PULL = [
+    () => { tone(660, 0, 0.14, "sine", 0.14); tone(880, 0.07, 0.16, "sine", 0.1); noise(0, 0.1, 0.05, 2000, 5000, "highpass"); },
+    () => { swell(0, 0.35, 0.08, 500, 3500); notes([[523, 0.33], [659, 0.43], [784, 0.53]], 0, 0.22, "triangle", 0.15); tone(1568, 0.53, 0.35, "sine", 0.07); },
+    () => { swell(0, 0.6, 0.1, 400, 4000); tone(80, 0.58, 0.5, "sine", 0.35, 40); notes([[392, 0.6], [523, 0.68], [659, 0.76], [784, 0.84], [1047, 0.92]], 0, 0.24, "triangle", 0.15); notes([[523, 0.65], [659, 0.65], [784, 0.65]], 0, 0.9, "sine", 0.07); [2093, 2637, 3136].forEach((f, i) => tone(f, 0.95 + i * 0.08, 0.15, "sine", 0.06)); },
+    () => { swell(0, 1, 0.13, 300, 5000); tone(60, 1, 0.7, "sine", 0.4, 30); noise(1, 0.5, 0.2, 1500, 200, "lowpass"); const fan = [[523, 1], [659, 1.12], [784, 1.24], [1047, 1.4]]; notes(fan, 0, 0.4, "sawtooth", 0.07); notes(fan, 0, 0.5, "triangle", 0.13); notes([[262, 1.4], [330, 1.4], [392, 1.4], [523, 1.4]], 0, 1.3, "sine", 0.08); [1568, 1976, 2349, 2637, 3136].forEach((f, i) => tone(f, 1.45 + i * 0.07, 0.2, "sine", 0.06)); },
+    () => { swell(0, 1.5, 0.15, 200, 6000); tone(55, 1.5, 0.8, "sine", 0.45, 28); tone(50, 1.78, 0.8, "sine", 0.4, 25); noise(1.5, 0.7, 0.24, 2000, 150, "lowpass"); [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637, 3136].forEach((f, i) => tone(f, 1.55 + i * 0.05, 0.22, "triangle", 0.09)); notes([[523, 1.6], [659, 1.6], [784, 1.6], [1047, 1.6]], 0, 0.6, "sawtooth", 0.07); notes([[262, 1.6], [392, 1.6], [523, 1.6], [659, 1.6], [784, 1.6], [1047, 1.6]], 0, 2.2, "sine", 0.08); notes([[1047, 2.2], [1319, 2.35], [1568, 2.5], [2093, 2.65]], 0, 0.5, "triangle", 0.12); [2093, 2637, 3136, 4186].forEach((f, i) => tone(f, 2.4 + i * 0.1, 0.4, "sine", 0.06)); }
+  ];
+
+  /* ---------- music: small step sequencer, 16 steps per bar ---------- */
+  const TR = {
+    home: { bpm: 84, prog: [[57, 3], [53, 4], [48, 4], [55, 4]], arp: [0,-1,1,-1,2,-1,1,-1,3,-1,2,-1,1,-1,2,-1], oct: 12, lw: "triangle", lv: .1, al: 3, bass: [0, 8], bw: "sine", bv: .22, dr: 0 },
+    adv: { bpm: 112, prog: [[60, 4], [55, 4], [57, 3], [53, 4]], arp: [0,1,2,1,0,1,2,3,0,1,2,1,3,2,1,2], oct: 12, lw: "square", lv: .05, al: 1.6, bass: [0, 4, 8, 12], bw: "triangle", bv: .2, dr: 1 },
+    gacha: { bpm: 96, prog: [[64, 3], [60, 4], [67, 4], [62, 3]], arp: [3,-1,2,-1,3,-1,1,2,3,-1,2,-1,1,-1,2,3], oct: 24, lw: "sine", lv: .09, al: 2.5, bass: [0, 8], bw: "sine", bv: .2, dr: 0 },
+    battle: { bpm: 156, prog: [[57, 3], [57, 3], [53, 4], [55, 4]], arp: [0,2,1,2,0,2,3,2,0,2,1,2,3,2,1,2], oct: 12, lw: "square", lv: .06, al: 1.4, bass: [0,2,4,6,8,10,12,14], bw: "sawtooth", bv: .1, dr: 2, hi: 1 }
+  };
+  function playStep(T, B, s, t) {
+    const st = s % 16, bar = (s / 16) | 0, [r, th] = T.prog[bar % T.prog.length], ch = [0, th, 7, 12], sp = 60 / T.bpm / 4;
+    if (T.bass.includes(st)) tone(mid(r - 12 + (T.dr === 2 && (st & 2) ? 12 : 0)), t, sp * 3, T.bw, T.bv, 0, B);
+    const a = T.arp[st];
+    if (a >= 0) tone(mid(r + T.oct + ch[a] + (T.hi && bar % 8 >= 4 ? 12 : 0)), t, sp * T.al, T.lw, T.lv, 0, B);
+    if (T.dr) {
+      if (st % 8 === 0 || (T.dr > 1 && st % 4 === 0)) tone(160, t, .14, "sine", .55, 42, B);
+      if (st === 4 || st === 12) noise(t, .13, .22, 2000, 900, "bandpass", B);
+      if (T.dr > 1 ? st % 2 === 1 : st % 4 === 2) noise(t, .04, .07, 7000, 9000, "highpass", B);
+    }
+  }
+  function startTrack(name) {
+    if (!ctx || (cur && cur.name === name)) return;
+    const t = ctx.currentTime;
+    if (cur) { const o = cur.gain; o.gain.cancelScheduledValues(t); o.gain.setValueAtTime(o.gain.value, t); o.gain.linearRampToValueAtTime(0.0001, t + 0.7); setTimeout(() => { try { o.disconnect(); } catch (_) {} }, 1000); cur = null; }
+    if (!name || !TR[name]) return;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + 0.8); g.connect(musBus);
+    cur = { name, gain: g, step: 0, next: t + 0.12 };
+  }
+  function pump() {
+    if (!cur || !ctx || ctx.state !== "running") return;
+    const T = TR[cur.name], sp = 60 / T.bpm / 4;
+    if (cur.next < ctx.currentTime - 0.5) cur.next = ctx.currentTime + 0.1;
+    while (cur.next < ctx.currentTime + 0.3) { playStep(T, cur.gain, cur.step, cur.next - ctx.currentTime); cur.step++; cur.next += sp; }
+  }
+  function mode() {
+    if (performance.now() < hold) return null;
+    const ab = $("battle");
+    if (ab && !ab.hidden) return ab.querySelector("[data-closebattle]") ? null : "battle";
+    const bt = $("bxBt");
+    if (bt && bt.style.display === "block") { const e = $("bxEnd"); return e && e.style.display === "block" ? null : "battle"; }
+    const y = innerHeight / 2;
+    for (const [id, n] of [["gacha-section", "gacha"], ["adventure", "adv"], ["expedition-hub", "adv"]]) {
+      const e = $(id); if (e) { const r = e.getBoundingClientRect(); if (r.top < y && r.bottom > y) return n; }
+    }
+    return "home";
+  }
+  function poll() {
+    if (!ensure()) return;
+    const m = mode();
+    if (m !== prev) { if (m === "battle") api.battleStart(); prev = m; startTrack(m); }
+    const d = [...document.querySelectorAll("[role=dialog]")].filter(vis).length, q = ["trainer-toast", "pg-toast"].filter(i => vis($(i))).length;
+    if (dlg >= 0) { if (d > dlg) api.open(); else if (d < dlg) api.close(); if (q > tst) api.notice(); }
+    dlg = d; tst = q;
+    watch();
+  }
+
+  /* ---------- sound effects ---------- */
+  const api = {
+    tap() { play("tap", 40, () => { tone(880, 0, 0.05, "triangle", 0.09, 560); noise(0, 0.02, 0.05, 3000, 5000, "highpass"); }); },
+    nav() { play("nav", 60, () => { tone(520, 0, 0.07, "triangle", 0.09, 780); tone(780, 0.05, 0.08, "triangle", 0.08, 1040); }); },
+    confirm() { play("conf", 80, () => notes([[660, 0], [990, 0.06]], 0, 0.1, "square", 0.05)); },
+    close() { play("close", 80, () => tone(640, 0, 0.09, "triangle", 0.09, 360)); },
+    open() { play("open", 120, () => { tone(380, 0, 0.1, "triangle", 0.09, 620); noise(0, 0.12, 0.05, 800, 2400, "bandpass"); }); },
+    notice() { play("notice", 200, () => notes([[988, 0], [1318, 0.1]], 0, 0.18, "sine", 0.12)); },
+    battleStart() { play("bstart", 600, () => { noise(0, 0.5, 0.12, 300, 3000, "bandpass"); tone(110, 0, 0.5, "sawtooth", 0.12, 330); notes([[392, 0.35], [523, 0.5], [659, 0.65], [784, 0.8]], 0, 0.2, "square", 0.07); }, 1.6); },
+    coin() { play("coin", 120, () => notes([[988, 0], [1319, 0.07]], 0, 0.12, "square", 0.05)); },
+    spend() { play("spend", 120, () => tone(700, 0, 0.12, "triangle", 0.08, 450)); },
+    correct() { play("ok", 100, () => notes([[523, 0], [659, 0.08], [784, 0.16]], 0, 0.15, "triangle", 0.13), 0.6); },
+    wrong() { play("bad", 100, () => { tone(220, 0, 0.3, "sawtooth", 0.08, 120); tone(165, 0.14, 0.3, "sawtooth", 0.07, 90); }, 0.6); },
+    attack(t, big) {
+      play("atk", 60, () => {
+        const d = big ? 0.55 : 0.32, v = big ? 0.2 : 0.14;
+        if (t === "electric") { for (let i = 0; i < (big ? 6 : 3); i++) tone(1500 - i * 120, i * 0.07, 0.07, "sawtooth", v * 0.5, 250); }
+        else if (t === "fire") { noise(0, d, v, 1400, 300, "lowpass"); tone(110, 0, d, "sawtooth", v * 0.4, 70); }
+        else if (t === "water" || t === "ice") { noise(0, d, v * 0.8, 900, 2600, "bandpass"); tone(720, 0, d * 0.8, "sine", v * 0.6, 380); }
+        else if (t === "ground" || t === "rock" || t === "fighting" || t === "steel") { tone(130, 0, d, "sine", v * 1.6, 55); noise(0, d * 0.8, v, 700, 150, "lowpass"); }
+        else if (t === "psychic" || t === "ghost" || t === "fairy" || t === "dark") { tone(300, 0, d, "triangle", v, 1100); tone(450, 0.08, d, "sine", v * 0.6, 1500); }
+        else { noise(0, d, v, 400, 2400, "bandpass"); }
+      });
+    },
+    hit(e, crit) {
+      play("hit", 60, () => {
+        const v = e < 1 ? 0.6 : 1;
+        tone(180, 0, 0.16, "sine", 0.28 * v, 50); noise(0, 0.12, 0.16 * v, 1800, 300, "lowpass");
+        if (e > 1) { tone(1318, 0.02, 0.12, "triangle", 0.1); tone(1760, 0.08, 0.14, "triangle", 0.08); }
+        if (crit) tone(2200, 0, 0.08, "square", 0.05, 900);
+      });
+    },
+    faint() { play("faint", 200, () => tone(400, 0, 0.7, "triangle", 0.14, 90), 1); },
+    win() { play("win", 400, () => { hold = performance.now() + 7500; notes([[523, 0], [523, 0.13], [523, 0.26], [659, 0.4], [784, 0.58], [1047, 0.8]], 0, 0.22, "triangle", 0.14); notes([[523, 0.8], [659, 0.8], [784, 0.8]], 0, 0.6, "sine", 0.06); }, 3); },
+    lose() { play("lose", 400, () => { hold = performance.now() + 6000; notes([[330, 0], [311, 0.22], [294, 0.44], [262, 0.7]], 0, 0.35, "triangle", 0.12); }, 3); },
+    heal() { play("heal", 150, () => notes([[784, 0], [988, 0.08], [1319, 0.16]], 0, 0.2, "sine", 0.12), 0.8); },
+    levelUp(delay) { play("lvl" + (delay || 0), 300, () => notes([[523, 0], [659, 0.07], [784, 0.14], [1047, 0.21], [1319, 0.3]], delay || 0, 0.16, "triangle", 0.13), 1.5 + (delay || 0)); },
+    badge() { api.levelUp(0.9); },
+    catchOk() { play("catchok", 300, () => { tone(300, 0, 0.12, "sine", 0.12, 900); setTimeout(() => playCry(lastE), 1000); notes([[880, 0.2], [1100, 0.3], [1320, 0.4]], 0, 0.15, "triangle", 0.12); }, 1.5); },
+    catchFail() { play("catchbad", 300, () => tone(500, 0, 0.2, "sine", 0.12, 250), 0.6); },
+    pull(cards) {
+      const order = ["Common", "Rare", "Epic", "Legend", "Mystical"];
+      let top = 0, shiny = false;
+      (cards || []).forEach(c => { const i = order.indexOf(c.tier); if (i > top) top = i; if (c.isShiny) shiny = true; });
+      glow(top, shiny);
+      play("pull", 300, () => {
+        const best = (cards || []).find(c => order.indexOf(c.tier) === top);
+        if (best) setTimeout(() => playCry(best.id), [650, 750, 900, 1500, 2100][top]);
+        PULL[top]();
+        if (shiny) [2093, 2637, 3136, 2637, 3520, 4186].forEach((f, i) => tone(f, [0.3, 0.5, 0.8, 1.6, 2.4][top] + i * 0.07, 0.14, "sine", 0.07));
+      }, 2 + top);
+    },
+    flip() { play("flip", 50, () => { tone(600, 0, 0.06, "triangle", 0.1, 900); noise(0, 0.04, 0.05, 3000, 6000, "highpass"); }); },
+    match() { play("match", 80, () => notes([[784, 0], [1175, 0.07], [1568, 0.14]], 0, 0.14, "triangle", 0.12)); },
+    mismatch() { play("mism", 80, () => tone(300, 0, 0.18, "square", 0.05, 180)); },
+    star() { play("star", 200, () => { swell(0, 0.35, 0.1, 500, 3000); tone(100, 0.3, 0.3, "sine", 0.3, 50); notes([[523, 0.3], [784, 0.38], [1047, 0.46], [1568, 0.54]], 0, 0.2, "triangle", 0.13); }, 1.2); },
+    powerUp() { play("pup", 200, () => { tone(400, 0, 0.4, "sawtooth", 0.06, 1600); notes([[880, 0.35], [1320, 0.42]], 0, 0.15, "triangle", 0.1); }, 0.8); },
+    equip() { play("equip", 100, () => { tone(300, 0, 0.05, "square", 0.06, 500); noise(0, 0.06, 0.08, 1500, 800, "bandpass"); tone(900, 0.06, 0.1, "triangle", 0.08); }); },
+    learn() { play("learn", 150, () => { notes([[659, 0], [784, 0.08], [988, 0.16], [1319, 0.24]], 0, 0.14, "sine", 0.12); tone(2637, 0.3, 0.2, "sine", 0.05); }, 0.8); },
+    achieve() { play("ach", 400, () => { notes([[784, 0], [988, 0.1], [1175, 0.2], [1568, 0.3]], 0, 0.2, "square", 0.05); notes([[784, 0], [988, 0.1], [1175, 0.2], [1568, 0.3]], 0, 0.3, "triangle", 0.12); notes([[523, 0.3], [659, 0.3], [784, 0.3]], 0, 0.7, "sine", 0.07); }, 2); },
+    combo(n) { if (!(n >= 2)) return; play("combo", 100, () => { const f = 440 * Math.pow(2, Math.min(n, 12) / 6); notes([[f, 0], [f * 1.5, 0.07]], 0, 0.14, "square", 0.06); if (n >= 5) tone(f * 2, 0.14, 0.2, "sine", 0.07); }); },
+    ball() { play("ball", 150, () => { noise(0, 0.25, 0.1, 600, 2500, "bandpass"); tone(400, 0.2, 0.05, "square", 0.08, 200); }); },
+    tick() { play("tick", 40, () => tone(1200, 0, 0.025, "square", 0.03)); },
+    key() { play("key", 45, () => tone(1800 + Math.random() * 200, 0, 0.02, "square", 0.025)); },
+    cry: playCry,
+    unlock() { unlocked = true; ensure(); },
+    isOn: () => S.on
+  };
+  window.pkSfx = api;
+
+  const W = window.pokemonWallet;
+  if (W && !W.__sfx) {
+    const add = W.add, spend = W.spend;
+    W.add = function (v) { const r = add.apply(this, arguments); if (Number(v) > 0) api.coin(); return r; };
+    W.spend = function (v) { const r = spend.apply(this, arguments); if (r && Number(v) > 0) api.spend(); return r; };
+    W.__sfx = true;
+  }
+
+  /* ---------- gestures, per-type button sounds, volume panel ---------- */
+  const unlock = () => { unlocked = true; ensure(); };
+  ["click", "touchend", "pointerup", "keydown"].forEach(ev => document.addEventListener(ev, unlock, true));
+  const css = document.createElement("style");
+  css.textContent = "#pk-vol{position:fixed;left:14px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:99990;width:min(260px,calc(100vw - 28px));padding:14px;border-radius:16px;border:1px solid var(--line,#424264);background:var(--panel2,#272744);color:#fff;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 8px 28px #000a}#pk-vol[hidden]{display:none}#pk-vol label{display:block;margin:10px 0 2px}#pk-vol input{width:100%;accent-color:#ffd76b}#pk-vol button{width:100%;margin-top:12px;padding:10px;border-radius:10px;border:0;background:#ffd76b;color:#211b31;font-weight:800;cursor:pointer}";
+  document.head.appendChild(css);
+  const btn = document.createElement("button"); btn.id = "pk-sound-btn"; btn.type = "button";
+  const pan = document.createElement("div"); pan.id = "pk-vol"; pan.hidden = true;
+  pan.innerHTML = '<b>🎚️ ตั้งค่าเสียง</b><label for="pk-s">🔔 เสียงเอฟเฟกต์</label><input id="pk-s" type="range" min="0" max="100"><label for="pk-m">🎵 ดนตรีประกอบ</label><input id="pk-m" type="range" min="0" max="100"><button id="pk-t" type="button"></button>';
+  function paint() {
+    btn.textContent = S.on ? "🔊" : "🔇"; btn.title = "ตั้งค่าเสียง";
+    btn.setAttribute("aria-label", "ตั้งค่าเสียงเกม"); btn.setAttribute("aria-expanded", String(!pan.hidden)); btn.classList.toggle("off", !S.on);
+    pan.querySelector("#pk-t").textContent = S.on ? "🔇 ปิดเสียงทั้งหมด" : "🔊 เปิดเสียง";
+    pan.querySelector("#pk-s").value = Math.round(S.sfx * 100); pan.querySelector("#pk-m").value = Math.round(S.mus * 100);
+  }
+  btn.addEventListener("click", () => { pan.hidden = !pan.hidden; paint(); });
+  pan.querySelector("#pk-s").addEventListener("input", e => { S.sfx = e.target.value / 100; applyVol(); save(); });
+  pan.querySelector("#pk-s").addEventListener("change", () => api.coin());
+  pan.querySelector("#pk-m").addEventListener("input", e => { S.mus = e.target.value / 100; applyVol(); save(); });
+  pan.querySelector("#pk-t").addEventListener("click", () => {
+    S.on = !S.on; save();
+    if (!S.on && ctx) ctx.suspend();
+    if (S.on) { unlocked = true; ensure(); api.confirm(); }
+    paint();
+  });
+  document.addEventListener("click", e => {
+    const el = e.target; if (!el || !el.closest) return;
+    const cid = clickId(el); if (cid) playCry(cid);
+    if (!pan.hidden && !el.closest("#pk-vol,#pk-sound-btn")) { pan.hidden = true; paint(); }
+    const b = el.closest("button, a, [role=button], [role=tab], [data-adv-tab]");
+    if (!b || b.disabled || b.closest("#pk-vol,#pk-sound-btn")) return;
+    const tx = (b.textContent || "").trim();
+    if (b.matches(".site-nav a,[data-adv-tab],[role=tab],.pg-tabs *")) api.nav();
+    else if (/^(✕|×|✖)|ปิด|ยกเลิก|กลับ/.test(tx) || b.matches("[data-closebattle]")) api.close();
+    else if (b.matches("[data-catch]")) api.ball();
+    else if (b.matches(".pmc-mem")) { /* flip sound comes from the game itself */ }
+    else if (b.matches(".primary,#bxGo,[data-move]")) api.confirm();
+    else api.tap();
+  }, true);
+  document.addEventListener("change", e => { const x = e.target; if (x && x.matches && x.matches("select,input[type=checkbox],input[type=radio],input[type=range]") && !x.closest("#pk-vol")) api.tick(); }, true);
+  document.addEventListener("input", e => { const x = e.target; if (x && x.matches && x.matches("input[type=search],input[type=text],input[type=password],input:not([type]),textarea")) api.key(); }, true);
+  const AL = window.alert; window.alert = function () { try { api.wrong(); } catch (_) {} return AL.apply(this, arguments); };
+  const OP = window.openPokemon;
+  if (typeof OP === "function" && !OP.__sfx) { const w = function (id) { playCry(id); return OP.apply(this, arguments); }; w.__sfx = true; window.openPokemon = w; }
+  document.addEventListener("visibilitychange", () => {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend(); else if (S.on) ctx.resume();
+  });
+  setInterval(pump, 100); setInterval(poll, 350);
+  paint(); document.body.appendChild(btn); document.body.appendChild(pan);
+})();
+</script>
 <script>
 /* update notice: change the number in <meta name="app-version"> every time you upload a new file */
 (() => {
@@ -4900,5 +5466,13 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
 })();
 </script>
+
+<script>
+// 3D model loading disabled for faster startup; original Pokemon artwork is used.
+window.pbaSync3D=()=>{};
+</script>
+
+
+
 </body>
 </html>
