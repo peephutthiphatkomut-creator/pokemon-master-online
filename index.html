@@ -6711,14 +6711,157 @@ async chat(){const c=$('ol-c');if(!c)return;try{const d=await api('chat?orderBy=
   $('ol-on').textContent='🟢 ออนไลน์ ('+on.length+'): '+on.join(', ');const b=$('ol-chat');b.innerHTML=Object.values(d).map(x=>`<div><b>${esc(x.n)}</b>: ${esc(x.m)}</div>`).join('');b.scrollTop=1e9}catch(e){}},
 async trade(){const c=$('ol-c');c.innerHTML=`<div class="ol-r"><b>🔒 ระบบแลกเปลี่ยนถูกพักไว้ชั่วคราว</b></div><p class="ol-m">ตรวจพบว่าระบบเดิมใช้จำนวนการ์ดแบบรวม ไม่ได้โอน Pokémon Instance พร้อมข้อมูลประจำตัว และการเปลี่ยนสถานะข้อเสนอไม่ใช่ธุรกรรมแบบป้องกันการรับซ้ำ จึงอาจทำให้การ์ดหายหรือถูกสร้างซ้ำได้</p><p>จะเปิดใช้อีกครั้งเมื่อมีระบบแลกเปลี่ยนที่ตรวจสอบผู้เล่น ล็อกข้อเสนอ และยืนยันการโอนทั้งสองฝ่ายได้อย่างปลอดภัย</p>`;},
 async fight(){const c=$('ol-c');let pl={},bt={};try{pl=await api('players')||{};bt=await api('battles?orderBy="$key"&limitToLast=8')||{}}catch(e){}
-  const me=stats();c.innerHTML=`<p>พลังของคุณ: <b>${me.power}</b> (การ์ดเก่ง 3 ใบแรก)</p>`+Object.entries(pl).filter(([n])=>n!==ME).map(([n,p])=>`<div class="ol-r"><span>${esc(n)} <span class="ol-m">พลัง ${p.power}</span></span><button class="ol-b" data-f="${esc(n)}">ท้าสู้</button></div>`).join('')+'<hr><b>ผลล่าสุด</b>'+Object.values(bt).map(b=>`<div class="ol-m">${esc(b.w)} ชนะ ${esc(b.l)}</div>`).join('');
-  c.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{if(busy||ME==='guest')return;busy=true;setTimeout(()=>busy=false,15000);const o=pl[b.dataset.f],r=x=>x*(.8+Math.random()*.4),win=r(me.power)>=r(o.power);
-    try{await api('battles','POST',{w:win?ME:b.dataset.f,l:win?b.dataset.f:ME,ts:Date.now()});say(win?'🎉 ชนะ! บันทึกผลการแข่งขันกระชับมิตรแล้ว':'😢 แพ้ ลองใหม่นะ · บันทึกผลการแข่งขันกระชับมิตรแล้ว')}catch(e){say('ผิดพลาด')}})}
+  const me=stats();c.innerHTML=`<p>พลังของคุณ: <b>${me.power}</b> · ท้าสู้ได้เฉพาะคนที่ 🟢 ออนไลน์ · ผู้ถูกท้าจะมีหน้าต่างให้กด ✅ ตกลง หรือ ❌ ปฏิเสธ</p>`+Object.entries(pl).filter(([n])=>n!==ME).map(([n,p])=>`<div class="ol-r"><span>${esc(n)} <span class="ol-m">พลัง ${p.power}</span></span>${Date.now()-p.seen<75000?`<button class="ol-b" data-f="${esc(n)}">⚔️ ท้าสู้</button>`:`<span class="ol-m">ออฟไลน์</span>`}</div>`).join('')+'<hr><b>ผลล่าสุด</b>'+Object.values(bt).map(b=>`<div class="ol-m">${esc(b.w)} ชนะ ${esc(b.l)}</div>`).join('');
+  c.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(ME==='guest')return say('กรุณาเข้าสู่ระบบ Trainer ก่อน');if(!window.PokemonPvP)return say('ระบบ PVP ยังไม่พร้อม');if(window.PokemonPvP.busy())return say('กำลังอยู่ในคำเชิญหรือการแข่งขันอยู่');window.PokemonPvP.invite(b.dataset.f)})}
 };
 const SYNC='pk_cloud_t__'+ME;
 async function upload(ev){if(!URL_||ME==='guest'||syncBusy)return;syncBusy=true;const keys={};try{for(const k of accountKeys()){const v=S.getItem(k);if(v!==null){if(typeof v!=='string')throw new Error('ชนิดข้อมูลเซฟไม่ถูกต้อง: '+k);if(/^[\[{"]/.test(v)){try{JSON.parse(v)}catch(e){throw new Error('ข้อมูลเซฟเสียหาย: '+k)}}keys[k]=v}}if(!Object.keys(keys).length)return;let bytes=0;for(const [k,v] of Object.entries(keys)){bytes+=k.length+v.length;if(bytes>8*1024*1024)throw new Error('ขนาดเซฟเกินขีดจำกัด 8 MB')}const ct=await api('saves/'+key+'/t');if(ct&&String(ct)!==localStorage.getItem(SYNC)){if(!(ev&&ev.type==='click'&&confirm('บนคลาวด์มีเซฟที่เครื่องนี้ยังไม่ได้ซิงก์ ต้องการเขียนทับด้วยเซฟในเครื่องนี้หรือไม่')))return say('⏸️ หยุดอัปโหลด: พบเซฟอีกเวอร์ชันบนคลาวด์ กรุณาตรวจสอบก่อนเขียนทับ')}const t=Date.now();await api('saves/'+key,'PUT',{schema:2,owner:ME,keys,t});const verify=await api('saves/'+key);validateCloudPayload(verify);if(Number(verify.t)!==t)throw new Error('ตรวจสอบเซฟหลังอัปโหลดไม่ผ่าน');localStorage.setItem(SYNC,String(t));say('✅ อัปโหลดและตรวจสอบเซฟแล้ว')}catch(e){say('อัปโหลดไม่สำเร็จ: '+e.message)}finally{syncBusy=false}}
 $('ol-btn').onclick=()=>{P.hidden=!P.hidden;if(!P.hidden)render();else clearInterval(timer)};
 heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
+})();
+</script>
+<style id="pvp-style">
+#pvp-scrim{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:12px;background:rgba(8,8,20,.88);backdrop-filter:blur(6px)}
+#pvp-scrim[hidden]{display:none}
+#pvp-card{width:min(460px,100%);max-height:94vh;overflow:auto;box-sizing:border-box;background:#1c1c32;color:#f6f5ff;border:1px solid #424264;border-radius:16px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.5);font:14px/1.5 system-ui,sans-serif}
+#pvp-card h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;font-size:17px}
+#pvp-card h3 small{font-weight:600;color:#ffd98a}
+#pvp-card button{border:0;border-radius:10px;padding:10px 12px;background:#ffd76b;color:#211b31;font-weight:800;cursor:pointer;font-size:14px}
+#pvp-card button.g{background:#3b365f;color:#fff;border:1px solid #65618c}
+#pvp-card button.no{background:#ff6b6b;color:#fff}
+#pvp-card button:disabled{opacity:.45;cursor:not-allowed}
+#pvp-card select{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #424264;background:#12121f;color:#fff;margin:6px 0 10px}
+#pvp-card .pvp-f{margin:8px 0;padding:8px 10px;background:#ffffff0d;border-radius:10px}
+#pvp-card .pvp-f small{color:#b8b8d0}
+#pvp-card .pvp-bar{height:12px;border-radius:7px;background:#0b0b18;overflow:hidden;margin-top:6px}
+#pvp-card .pvp-bar i{display:block;height:100%;transition:width .5s}
+#pvp-card .pvp-mv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#pvp-card .pvp-mv button{text-align:left;padding:10px;min-height:58px}
+#pvp-card .pvp-mv small{display:block;font-weight:600;opacity:.75;font-size:11px;margin-top:2px}
+#pvp-card #pvp-log{min-height:70px;white-space:pre-line;background:#12121f;border-radius:10px;padding:8px 10px;font-size:13px}
+#pvp-card .pvp-w{color:#b8b8d0;font-size:12px;margin:4px 0 8px}
+#pvp-card .pvp-e{color:#ff8a8a;font-size:12px}
+</style>
+<script id="pvp-live">
+/* PVP เรียลไทม์: คำเชิญ → ตกลง/ปฏิเสธ → เลือกโปเกมอน → กดท่าสู้กันทีละเทิร์น (ผู้เชิญเป็นฝ่ายคำนวณผล, ใช้ Firebase เดิมที่เส้นทาง pvp/ และ battles) */
+(()=>{
+const ME=window.__pokemonLoadedUser||'guest',GK='pokemon_gacha_cards_v3',enc=encodeURIComponent;
+if(ME==='guest'){window.PokemonPvP={invite(){alert('กรุณาเข้าสู่ระบบ Trainer ก่อนใช้ PVP')}};return}
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TH={'ปกติ':'normal','ไฟ':'fire','น้ำ':'water','ไฟฟ้า':'electric','พืช':'grass','น้ำแข็ง':'ice','ต่อสู้':'fighting','พิษ':'poison','ดิน':'ground','บิน':'flying','พลังจิต':'psychic','แมลง':'bug','หิน':'rock','ผี':'ghost','มังกร':'dragon','ความมืด':'dark','เหล็ก':'steel','แฟรี่':'fairy'};
+const nt=t=>{t=String(t||'').trim();return TH[t]||t.toLowerCase()};
+const cls=x=>/พิเศษ|special/i.test(x||'')?'s':/กายภาพ|physical/i.test(x||'')?'p':'';
+const SE={fire:'grass ice bug steel',water:'fire ground rock',electric:'water flying',grass:'water ground rock',ice:'grass ground flying dragon',fighting:'normal ice rock dark steel',poison:'grass fairy',ground:'fire electric poison rock steel',flying:'grass fighting bug',psychic:'fighting poison',bug:'grass psychic dark',rock:'fire ice flying bug',ghost:'psychic ghost',dragon:'dragon',dark:'psychic ghost',steel:'ice rock fairy',fairy:'fighting dragon dark'};
+const NV={normal:'rock steel',fire:'fire water rock dragon',water:'water grass dragon',electric:'electric grass dragon',grass:'fire grass poison flying bug dragon steel',ice:'fire water ice steel',fighting:'poison flying psychic bug fairy',poison:'poison ground rock ghost',ground:'grass bug',flying:'electric rock steel',psychic:'psychic steel',bug:'fire fighting poison flying ghost steel fairy',rock:'fighting ground steel',ghost:'dark',dragon:'steel',dark:'fighting dark fairy',steel:'fire water electric steel',fairy:'fire poison steel'};
+const IM={normal:'ghost',electric:'ground',fighting:'ghost',poison:'steel',ground:'flying',psychic:'dark',ghost:'normal',dragon:'fairy'};
+const has=(m,a,d)=>(m[a]||'').split(' ').includes(d);
+const eff=(a,ds)=>ds.reduce((x,d)=>x*(has(IM,a,d)?0:has(SE,a,d)?2:has(NV,a,d)?.5:1),1);
+const STRUGGLE={n:'Struggle',p:40,t:'normal',c:'p'};
+const base=()=>(localStorage.getItem('pk_online_db')||'https://pokemon-game-d2464-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/+$/,'');
+async function fb(path,method='GET',body){const r=await fetch(await pkAuth.url(base(),path,ME),{method,headers:{'Content-Type':'application/json'},body:body==null?undefined:JSON.stringify(body)});
+  if(!r.ok)throw new Error('HTTP '+r.status+((r.status===401||r.status===403)?' · Firebase Rules ยังไม่อนุญาตเส้นทาง pvp':''));return r.json()}
+/* ---------- ข้อมูลผู้เล่น/โปเกมอน ---------- */
+function roster(){try{const g=JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}'),col=g.collection||{},api=window.PokemonInstanceRegistry;let out=[];
+  if(api&&api.getAll){const rs=api.getAll({collectionOwned:true}).filter(r=>!(r.legacy&&(r.legacy.requiresProfileResolution||r.legacy.legacySharedProfile)));
+   out=rs.map(r=>{const id=+r.speciesId,v=col[id]||{},p=r.collectionProgression||{},one=rs.filter(x=>+x.speciesId===id).length===1;
+    return{id,name:r.name||v.name||('#'+id),lv:Math.max(1,Math.min(100,+p.level||1)),star:Math.max(0,+(p.star??(one?v.star:0))||0),mv:Array.isArray(p.learnedMoves)?p.learnedMoves:(one&&Array.isArray(v.learnedMoves)?v.learnedMoves:[])}})}
+  if(!out.length)out=Object.entries(col).map(([id,v])=>({id:+id,name:v.name||('#'+id),lv:Math.max(1,Math.min(100,+v.lv||1)),star:Math.max(0,+v.star||0),mv:Array.isArray(v.learnedMoves)?v.learnedMoves:[]}));
+  return out.sort((a,b)=>(b.lv+b.star*5)-(a.lv+a.star*5)).slice(0,80)}catch(e){return[]}}
+const moves=list=>{const o=[];(list||[]).forEach(v=>{if(o.length>=4||!v)return;const p=+(v.p??v.power);if(!(p>0))return;try{if(window.PokemonMoveEngine&&PokemonMoveEngine.kind(v)==='status')return}catch(e){}
+  const mx=Math.max(1,Math.floor(+v.max||+v.pp||8)),acc=+v.accuracy,m={n:String(v.n||v.name||'Move').slice(0,40),p:Math.min(200,p),t:nt(v.t||v.type)||'normal',pp:mx,max:mx,c:cls(v.moveClass||v.class)};
+  if(Number.isFinite(acc)&&v.accuracy!==null&&v.accuracy!==''&&acc>0)m.acc=acc;o.push(m)});return o};
+const SP={};async function species(id){if(SP[id])return SP[id];try{const r=await fetch('https://pokeapi.co/api/v2/pokemon/'+id);if(!r.ok)throw 0;const d=await r.json(),s=Object.fromEntries(d.stats.map(x=>[x.stat.name,x.base_stat]));
+  return SP[id]={types:d.types.map(x=>x.type.name),b:{hp:s.hp,atk:s.attack,def:s.defense,spa:s['special-attack'],spd:s['special-defense'],spe:s.speed}}}catch(e){return{types:['normal'],b:{hp:70,atk:70,def:70,spa:70,spd:70,spe:70}}}}
+async function fighter(pk){const sp=await species(pk.id),f=(1+(pk.lv-1)*.005)*(1+(pk.star||0)*.05),t1=sp.types[0],st=k=>Math.round((sp.b[k]+5)*f),hp=Math.round((sp.b.hp*2+110)*f);
+  const mv=(pk.mv||[]).slice(0,4).map(x=>({...x})),cap=t1[0].toUpperCase()+t1.slice(1);
+  for(const d of [{n:'Tackle',p:40,t:'normal',pp:25},{n:cap+' Strike',p:80,t:t1,pp:10},{n:'Hyper Strike',p:110,t:'normal',pp:5},{n:'Quick Hit',p:55,t:t1,pp:20}]){if(mv.length>=4)break;mv.push({...d,max:d.pp,c:''})}
+  return{n:pk.name,id:pk.id,lv:pk.lv,types:sp.types,hp,max:hp,atk:st('atk'),def:st('def'),spa:st('spa'),spd:st('spd'),spe:st('spe'),mv}}
+/* ---------- กติกาการสู้ ---------- */
+function dmg(a,d,mv){const ph=mv.c==='p'?true:mv.c==='s'?false:a.atk>=a.spa,A=ph?a.atk:a.spa,D=Math.max(1,ph?d.def:d.spd),e=eff(mv.t,d.types),stab=a.types.includes(mv.t)?1.5:1,cr=Math.random()<1/24;
+  return{e,cr,d:e===0?0:Math.max(1,Math.floor((22*mv.p*A/D/50+2)*e*stab*(cr?1.5:1)*(.85+Math.random()*.15)))}}
+const autoMove=F=>{const ok=F.mv.map((m,i)=>m.pp>0?i:-1).filter(i=>i>=0);return ok.length?ok[Math.floor(Math.random()*ok.length)]:-1};
+function turn(s,ia,ib){const L=[],sp=s.A.spe===s.B.spe?(Math.random()<.5?1:-1):s.A.spe-s.B.spe,order=sp>=0?[['A',ia],['B',ib]]:[['B',ib],['A',ia]];
+  for(const[k,i]of order){const a=s[k],d=s[k==='A'?'B':'A'];if(a.hp<=0||d.hp<=0)continue;
+   const mv=i>=0&&a.mv[i]&&a.mv[i].pp>0?a.mv[i]:null,m=mv||STRUGGLE;if(mv)mv.pp--;L.push(`${a.n} ใช้ ${m.n}!`);
+   if(Math.random()*100>=(m.acc==null?100:m.acc)){L.push('  พลาดเป้า!');continue}
+   const r=dmg(a,d,m);d.hp=Math.max(0,d.hp-r.d);
+   L.push(r.e===0?`  ไม่ส่งผลต่อ ${d.n}`:`  -${r.d} HP`+(r.cr?' · คริติคอล!':'')+(r.e>1?' · ได้เปรียบ!':r.e<1?' · ไม่ค่อยได้ผล':''));
+   if(!mv){const rc=Math.max(1,Math.round(r.d/4));a.hp=Math.max(d.hp<=0?1:0,a.hp-rc);L.push(`  ${a.n} ได้รับแรงสะท้อน -${rc}`)}
+   if(d.hp<=0)L.push(`${d.n} สลบ!`);else if(a.hp<=0)L.push(`${a.n} สลบ!`)}
+  return L.join('\n')}
+/* ---------- หน้าต่าง ---------- */
+const sc=document.createElement('div');sc.id='pvp-scrim';sc.hidden=true;sc.innerHTML='<div id="pvp-card" role="dialog" aria-modal="true"></div>';document.body.appendChild(sc);
+const show=h=>{sc.hidden=false;$('pvp-card').innerHTML=h},hide=()=>{sc.hidden=true;$('pvp-card').innerHTML=''};
+const info=(h,after)=>{show(`<h3>⚔️ PVP</h3><p>${h}</p><button class="g" id="pvp-ok">ปิด</button>`);$('pvp-ok').onclick=()=>{hide();if(after)after()}};
+let flow=null,view=null;
+/* ---------- คำเชิญ ---------- */
+async function invite(to){if(flow||view)return;const tok=flow={},path='pvp/inbox/'+enc(to)+'/'+enc(ME);
+  try{await fb(path,'PUT',{from:ME,ts:Date.now(),st:'pending'})}catch(e){flow=null;return info('ส่งคำเชิญไม่สำเร็จ: '+esc(e.message))}
+  const t0=Date.now();show(`<h3>⚔️ ท้าสู้ ${esc(to)}</h3><p>ส่งคำเชิญแล้ว รอ ${esc(to)} ตอบรับ… เหลือ <b id="pvp-w">60</b> วินาที</p><button class="g" id="pvp-c">ยกเลิกคำเชิญ</button>`);
+  $('pvp-c').onclick=async()=>{if(flow===tok)flow=null;hide();try{await fb(path,'PATCH',{st:'cancelled'})}catch(e){}};
+  while(flow===tok){await sleep(2000);if(flow!==tok)return;const left=60-Math.floor((Date.now()-t0)/1000),w=$('pvp-w');if(w)w.textContent=Math.max(0,left);
+   let d=null;try{d=await fb(path)}catch(e){}
+   if(d&&d.st==='accepted'&&d.mid){flow=null;return startMatch(d.mid,'a')}
+   if(d&&d.st==='declined'){flow=null;return info('❌ '+esc(to)+' ปฏิเสธคำเชิญ')}
+   if(left<=0){flow=null;try{await fb(path,'PATCH',{st:'expired'})}catch(e){}return info('⌛ '+esc(to)+' ไม่ตอบรับภายใน 60 วินาที')}}}
+function askInvite(from,v){const tok=flow={},path='pvp/inbox/'+enc(ME)+'/'+enc(from);
+  show(`<h3>⚔️ คำท้าสู้!</h3><p><b>${esc(from)}</b> ท้าคุณต่อสู้ PVP แบบเรียลไทม์ (เลือกท่ากันสดๆ)</p><div style="display:flex;gap:8px"><button id="pvp-y">✅ ตกลง</button><button class="no" id="pvp-n">❌ ปฏิเสธ</button></div>`);
+  const close=()=>{if(flow===tok)flow=null};setTimeout(()=>{if(flow===tok){close();hide()}},60000);
+  $('pvp-n').onclick=async()=>{close();hide();try{await fb(path,'PATCH',{st:'declined'})}catch(e){}};
+  $('pvp-y').onclick=async()=>{$('pvp-y').disabled=true;try{const cur=await fb(path);if(!cur||cur.st!=='pending'||cur.ts!==v.ts)throw new Error('คำเชิญหมดอายุหรือถูกยกเลิกแล้ว');
+    const mid=from+'_'+ME+'_'+Date.now().toString(36);await fb('pvp/m/'+mid,'PUT',{a:from,b:ME,st:'pick',ts:Date.now()});await fb(path,'PATCH',{st:'accepted',mid});close();startMatch(mid,'b')}
+   catch(e){close();info('ตอบรับไม่สำเร็จ: '+esc(e.message))}}}
+const seen={};async function pollInbox(){if(flow||view)return;let d=null;try{d=await fb('pvp/inbox/'+enc(ME))}catch(e){return}if(!d)return;
+  for(const[from,v]of Object.entries(d)){if(!v||v.st!=='pending'||!v.ts||Date.now()-v.ts>150000||seen[from+v.ts])continue;seen[from+v.ts]=1;return askInvite(from,v)}}
+/* ---------- การแข่ง ---------- */
+const winnerOf=m=>m.w||(m.ff?(m.ff===m.a?m.b:m.a):'');
+function startMatch(mid,role){const v=view={mid,role,m:null,chosen:null,key:'',hist:[],t:0,turnAt:Date.now(),lastChange:Date.now(),roster:null};
+  (async()=>{while(view===v){try{v.err='';await step(v)}catch(e){v.err=e.message;if(view===v)draw(v,true)}await sleep(1000)}})();
+  (async()=>{while(view===v){await sleep(300);const c=$('pvp-cd');if(c&&v.m&&v.m.s)c.textContent=Math.max(0,30-Math.floor((Date.now()-v.turnAt)/1000))}})()}
+async function finish(v,m,W){await fb('pvp/m/'+v.mid,'PATCH',{st:'done',w:W});await fb('battles','POST',{w:W,l:W===m.a?m.b:m.a,ts:Date.now()}).catch(()=>{})}
+async function step(v){const m=await fb('pvp/m/'+v.mid);if(view!==v)return;if(!m){view=null;return info('ไม่พบห้องแข่งแล้ว')}
+  v.m=m;const W=winnerOf(m);
+  if(W){if(v.role==='a'&&m.st!=='done')await finish(v,m,W);return done(v,W)}
+  if(m.st==='pick'){if(v.role==='a'&&m.p&&m.p.a&&m.p.b&&!v.init){v.init=true;const[A,B]=await Promise.all([fighter(m.p.a),fighter(m.p.b)]);
+    await fb('pvp/m/'+v.mid,'PATCH',{st:'fight',s:{t:1,A,B,log:'⚔️ เริ่มการต่อสู้! เลือกท่าได้เลย',dl:Date.now()+30000,ts:Date.now()}})}
+   return draw(v)}
+  if(m.st==='fight'&&m.s){const s=m.s;
+   if(v.role==='a'&&!v.busy){const ca=m.c&&m.c.a,cb=m.c&&m.c.b,okA=ca&&ca.t===s.t,okB=cb&&cb.t===s.t;
+    if((okA&&okB)||Date.now()>s.dl+3000){v.busy=true;try{const ns=JSON.parse(JSON.stringify(s));ns.log=turn(ns,okA?ca.i:autoMove(ns.A),okB?cb.i:autoMove(ns.B));ns.t=s.t+1;ns.dl=Date.now()+30000;ns.ts=Date.now();
+      const w=ns.A.hp<=0?m.b:ns.B.hp<=0?m.a:'',upd={s:ns};if(w){upd.st='done';upd.w=w}
+      await fb('pvp/m/'+v.mid,'PATCH',upd);if(w)await fb('battles','POST',{w,l:w===m.a?m.b:m.a,ts:Date.now()}).catch(()=>{})}finally{v.busy=false}return}}}
+  draw(v)}
+async function choose(v,i){const s=v.m.s;if(v.chosen&&v.chosen.t===s.t)return;v.chosen={t:s.t,i};draw(v,true);
+  try{await fb('pvp/m/'+v.mid+'/c/'+v.role,'PUT',{t:s.t,i})}catch(e){v.chosen=null;v.err=e.message;draw(v,true)}}
+const bar=F=>{const p=Math.max(0,Math.round(F.hp/F.max*100));return `<div class="pvp-f"><b>${esc(F.n)}</b> Lv.${F.lv} <small>${F.types.map(esc).join('/').toUpperCase()}</small><span style="float:right">${F.hp}/${F.max}</span><div class="pvp-bar"><i style="width:${p}%;background:${p>50?'#4cd964':p>20?'#ffd76b':'#ff6b6b'}"></i></div></div>`};
+function draw(v,force){const m=v.m;if(!m||view!==v)return;const s=m.s;
+  if(s&&v.t!==s.t){v.t=s.t;v.turnAt=Date.now();if(s.t>1)v.hist.push(s.log);v.chosen=null}
+  const ck=m.st+'|'+(s?s.t+':'+s.A.hp+':'+s.B.hp:'')+'|'+!!(m.p&&m.p[v.role])+'|'+!!(m.p&&m.p.a&&m.p.b)+'|'+(v.chosen?v.chosen.t+':'+v.chosen.i:'')+'|'+(v.err||'');
+  if(ck!==v.ck){v.ck=ck;v.lastChange=Date.now()}
+  const stale=Date.now()-v.lastChange>90000,key=ck+'|'+stale;if(!force&&key===v.key)return;v.key=key;
+  const opp=v.role==='a'?m.b:m.a,err=v.err?`<p class="pvp-e">⚠️ ${esc(v.err)}</p>`:'',
+   claim=stale?`<button class="g" id="pvp-claim">ฝั่งตรงข้ามหายไป? ประกาศตัวเองชนะ</button>`:'',
+   ff=`<button class="no" id="pvp-ff">🏳️ ยอมแพ้</button>`;
+  if(m.st==='pick'){
+   if(!(m.p&&m.p[v.role])){const ros=v.roster||(v.roster=roster());
+    if(!ros.length){show(`<h3>⚔️ เลือกโปเกมอน</h3><p>คุณยังไม่มีโปเกมอนในคอลเลกชัน</p>${ff}`)}
+    else show(`<h3>⚔️ ${esc(ME)} VS ${esc(opp)}</h3><p>เลือกโปเกมอนที่จะส่งลงสนาม (ใช้ท่าที่เรียนไว้ ไม่ครบ 4 ท่าจะเติมท่าพื้นฐานให้)</p><select id="pvp-sel">${ros.map((o,i)=>`<option value="${i}">${esc(o.name)} · Lv.${o.lv}${o.star?' ★'+o.star:''} · ท่าที่เรียน ${moves(o.mv).length}</option>`).join('')}</select><button id="pvp-go">✅ พร้อมสู้!</button> ${ff}${err}`);
+    const go=$('pvp-go');if(go)go.onclick=async()=>{const o=ros[+$('pvp-sel').value];if(!o)return;go.disabled=true;
+     try{await fb('pvp/m/'+v.mid+'/p/'+v.role,'PUT',{id:o.id,name:String(o.name).slice(0,40),lv:o.lv,star:o.star||0,mv:moves(o.mv)});v.err='';draw(v,true)}catch(e){go.disabled=false;v.err=e.message;draw(v,true)}}}
+   else show(`<h3>⚔️ ${esc(ME)} VS ${esc(opp)}</h3><p>เลือกโปเกมอนแล้ว · รอ ${esc(opp)} เลือก…</p>${claim} ${ff}${err}`);
+  }else if(s){const me=v.role==='a'?s.A:s.B,foe=v.role==='a'?s.B:s.A,chosen=v.chosen&&v.chosen.t===s.t,noPP=!me.mv.some(x=>x.pp>0);
+   const btn=me.mv.map((x,i)=>`<button id="pvp-m${i}" ${x.pp<=0||chosen?'disabled':''}>${esc(x.n)}<small>${esc(x.t).toUpperCase()} · พลัง ${x.p} · PP ${x.pp}/${x.max}</small></button>`).join('')+(noPP?`<button id="pvp-ms" ${chosen?'disabled':''}>Struggle<small>ไม่มี PP เหลือ</small></button>`:'');
+   show(`<h3>⚔️ เทิร์น ${s.t} <small>⏱ <span id="pvp-cd">30</span> วิ</small></h3>${bar(foe)}${bar(me)}<div id="pvp-log">${esc([...v.hist.slice(-1),s.log].join('\n— — —\n'))}</div><div class="pvp-mv">${btn}</div><p class="pvp-w">${chosen?'เลือกท่าแล้ว · รอ '+esc(opp)+'…':'เลือกท่าได้เลย ถ้าเกิน 30 วินาทีระบบจะเลือกให้แบบสุ่ม'}</p>${claim} ${ff}${err}`);
+   me.mv.forEach((x,i)=>{const b=$('pvp-m'+i);if(b)b.onclick=()=>choose(v,i)});const bs=$('pvp-ms');if(bs)bs.onclick=()=>choose(v,-1)}
+  else show(`<h3>⚔️ ${esc(ME)} VS ${esc(opp)}</h3><p>กำลังเตรียมสนาม…</p>${err}`);
+  const f=$('pvp-ff');if(f)f.onclick=async()=>{if(!v.ffAsk){v.ffAsk=1;f.textContent='แตะอีกครั้งเพื่อยืนยันยอมแพ้';return}try{await fb('pvp/m/'+v.mid,'PATCH',{ff:ME})}catch(e){v.err=e.message;draw(v,true)}};
+  const c=$('pvp-claim');if(c)c.onclick=async()=>{try{await fb('pvp/m/'+v.mid,'PATCH',{ff:opp})}catch(e){v.err=e.message;draw(v,true)}}}
+function done(v,W){view=null;const m=v.m,opp=v.role==='a'?m.b:m.a,s=m.s,win=W===ME;
+  show(`<h3>⚔️ ผลการแข่งขัน</h3><p style="font-size:20px;margin:6px 0">${win?'🎉 คุณชนะ!':'😢 คุณแพ้'}${m.ff?`<br><small>${m.ff===ME?'คุณยอมแพ้':esc(opp)+' ยอมแพ้/หลุดการเชื่อมต่อ'}</small>`:''}</p>${s?`<div id="pvp-log">${esc(s.log)}</div>`:''}<div style="display:flex;gap:8px;margin-top:10px"><button id="pvp-re">🔁 ท้าสู้ใหม่</button><button class="g" id="pvp-ok">ปิด</button></div>`);
+  $('pvp-ok').onclick=hide;$('pvp-re').onclick=()=>{hide();invite(opp)}}
+window.PokemonPvP={invite,busy:()=>!!(flow||view)};
+setTimeout(pollInbox,2500);setInterval(pollInbox,4000);
 })();
 </script>
 <style>
@@ -6833,6 +6976,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
   function dbUrl() { try { return (localStorage.getItem("pk_online_db") || "https://pokemon-game-d2464-default-rtdb.asia-southeast1.firebasedatabase.app").replace(/\/+$/, ""); } catch (_) { return ""; } }
   async function fb(path, method, body, query) {
     const u = dbUrl(); if (!u) throw new Error("no-url");
+    const me = window.__pokemonLoadedUser || "guest"; /* fix: 'me' was not defined in this scope */
     const r = await fetch(await pkAuth.url(u, path + (query || ""), me), { method, headers: { "Content-Type": "application/json" }, body: body == null ? undefined : JSON.stringify(body) });
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
