@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 
-<!-- Pokémon Master v48: turn-based friend battle rooms, Firebase battle-room rules, admin gifts, and Pokémon Chess. -->
+<!-- Pokémon Master v49: public merge; preserves base save/admin systems and adds Celestial, Shiny, gacha, collection, card frames, and arena upgrades. -->
 <html lang="th">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="#15152a" name="theme-color"/>
-<meta content="47" name="app-version"/>
+<meta content="49" name="app-version"/>
 <link href="https://cdn.jsdelivr.net" rel="dns-prefetch"/>
 <link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
 <link href="https://raw.githubusercontent.com" rel="dns-prefetch"/>
 <link crossorigin="" href="https://raw.githubusercontent.com" rel="preconnect"/>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <link href="https://pokeapi.co" rel="dns-prefetch"/>
 <link href="https://pokeapi.co" rel="preconnect"/>
-<title>Pokémon Master v48 | Battle PvP, Admin and Pokémon Chess</title>
+<title>Pokémon Master v49 | Battle PvP, Admin and Pokémon Chess</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <style>
 :root{--bg:#10101e;--panel:#1c1c32;--panel2:#272744;--line:#424264;--gold:#ffd76b;--muted:#b8b8d0;--text:#f6f5ff;--accent:#ff657a}
@@ -622,6 +623,171 @@ footer{color:var(--muted);border-top:1px solid var(--line);margin-top:24px}
 .fact small{display:block;color:var(--muted);font-size:12px}.fact b{font-weight:600;overflow-wrap:anywhere}
 .name-th{font-size:13px;color:var(--muted);overflow-wrap:anywhere;min-height:1.5em}
 .name-th-lg{font-size:clamp(17px,3.6vw,22px);font-weight:600;color:var(--gold);margin:2px 0 6px}
+
+/* ===== CELESTIAL SIGNATURE FRAME: ornate cosmic / prism / divine border ===== */
+@property --cel-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.card.celestial,.owned.celestial{
+  --cel-a:#f5ffff;--cel-b:#7df9ed;--cel-c:#8c9dff;--cel-d:#ffd98b;
+  position:relative!important;
+  isolation:isolate;
+  overflow:hidden;
+  border:4px solid transparent!important;
+  border-radius:20px!important;
+  color:#efffff!important;
+  background:
+    linear-gradient(145deg,#102d43 0%,#171e42 38%,#29214d 68%,#102e3b 100%) padding-box,
+    conic-gradient(from var(--cel-angle),#fff9d8,#7df9ed,#718aff,#d99aff,#fff0b0,#ffffff,#7df9ed,#fff9d8) border-box!important;
+  box-shadow:
+    inset 0 0 0 1px #ffffffdd,
+    inset 0 0 0 4px #8df7ed88,
+    inset 0 0 28px #74eaff44,
+    0 0 12px #7df9edcc,
+    0 0 25px #8c9dffbb,
+    0 0 42px #d99aff77,
+    0 10px 25px #000b!important;
+  animation:celestialAura 5s ease-in-out infinite!important;
+}
+.card.celestial::before,.owned.celestial::before{
+  content:"";position:absolute;z-index:3;pointer-events:none;inset:5px;
+  border:1px solid #eaffff;border-radius:12px;opacity:1;
+  background:
+    /* luminous corner brackets */
+    linear-gradient(90deg,#fff,#7df9ed) left top/42px 3px no-repeat,
+    linear-gradient(#fff,#7df9ed) left top/3px 42px no-repeat,
+    linear-gradient(90deg,#8c9dff,#fff) right top/42px 3px no-repeat,
+    linear-gradient(#8c9dff,#fff) right top/3px 42px no-repeat,
+    linear-gradient(90deg,#fff,#ffd98b) left bottom/42px 3px no-repeat,
+    linear-gradient(#fff,#ffd98b) left bottom/3px 42px no-repeat,
+    linear-gradient(90deg,#d99aff,#fff) right bottom/42px 3px no-repeat,
+    linear-gradient(#d99aff,#fff) right bottom/3px 42px no-repeat,
+    /* four star-cutout ornaments */
+    radial-gradient(circle at 10px 10px,#fff 0 2px,transparent 3px),
+    radial-gradient(circle at calc(100% - 10px) 10px,#fff 0 2px,transparent 3px),
+    radial-gradient(circle at 10px calc(100% - 10px),#fff 0 2px,transparent 3px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#fff 0 2px,transparent 3px),
+    /* subtle cosmic pinpoints */
+    radial-gradient(circle at 22% 7%,#fff 0 1px,transparent 2px),
+    radial-gradient(circle at 78% 93%,#b8ffff 0 1px,transparent 2px);
+  box-shadow:inset 0 0 20px #7df9ed55,0 0 12px #8c9dff77;
+}
+.card.celestial::after{
+  content:"";position:absolute;z-index:4;pointer-events:none;
+  inset:-65% -90%;
+  background:linear-gradient(112deg,transparent 42%,#ffffff00 47%,#ffffffbb 50%,#7df9ed88 52%,#d99aff44 54%,transparent 60%);
+  transform:translateX(-72%) rotate(4deg);
+  animation:celestialPrismSweep 3.8s ease-in-out infinite!important;
+}
+.card.celestial .badge,.owned.celestial b{
+  color:#fff!important;
+  border:1px solid #eaffff!important;
+  background:linear-gradient(100deg,#15536aee,#44336fee,#74518bee)!important;
+  box-shadow:0 0 10px #7df9edaa,0 0 18px #8c9dff77;
+  text-shadow:0 0 8px #fff;
+}
+.card.celestial img,.owned.celestial img{
+  filter:drop-shadow(0 0 7px #7df9edaa) drop-shadow(0 0 14px #a58cff99);
+}
+.tier-tab.celestial{color:#bafff5;text-shadow:0 0 9px #7df9ed88}
+.tier-head.celestial{color:#c8fff8;text-shadow:0 0 12px #7df9ed99}
+.rate.celestial{color:#bafff5;text-shadow:0 0 8px #7df9ed88}
+.badge.celestial{color:#fff;background:linear-gradient(100deg,#15536a,#44336f);border:1px solid #eaffff;box-shadow:0 0 10px #7df9ed88}
+@keyframes celestialAura{
+  0%,100%{--cel-angle:0deg;filter:brightness(1);box-shadow:inset 0 0 0 1px #ffffffdd,inset 0 0 0 4px #8df7ed88,inset 0 0 28px #74eaff44,0 0 12px #7df9edaa,0 0 25px #8c9dff99,0 0 42px #d99aff66,0 10px 25px #000b}
+  50%{--cel-angle:180deg;filter:brightness(1.15);box-shadow:inset 0 0 0 1px #ffffff,inset 0 0 0 4px #fff4bbaa,inset 0 0 34px #8c9dff66,0 0 18px #fff0aadd,0 0 34px #7df9edcc,0 0 55px #d99aff99,0 10px 25px #000b}
+}
+@keyframes celestialPrismSweep{
+  0%,15%{transform:translateX(-72%) rotate(4deg)}
+  82%,100%{transform:translateX(72%) rotate(4deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .card.celestial,.owned.celestial,.card.celestial::after{animation:none!important}
+}
+
+
+/* ===== ALL RARITIES: distinct aura + premium frame treatments ===== */
+.card.common,.owned.common,
+.card.rare,.owned.rare,
+.card.epic,.owned.epic,
+.card.legend,.owned.legend,
+.card.mystical,.owned.mystical{
+  position:relative!important;
+  isolation:isolate;
+  overflow:hidden;
+  border-width:2px!important;
+  border-style:solid!important;
+  transition:transform .22s ease,filter .22s ease,box-shadow .22s ease;
+}
+.card.common,.owned.common{
+  border-color:#aebbc8!important;
+  background:linear-gradient(145deg,#273342,#17212d 65%,#344253)!important;
+  box-shadow:inset 0 0 0 1px #ffffff55,0 0 5px #c5d0dc66,0 5px 12px #0009!important;
+}
+.card.rare,.owned.rare{
+  border-color:#65c8ff!important;
+  background:linear-gradient(145deg,#123d63,#142a4c 62%,#1b5270)!important;
+  box-shadow:inset 0 0 0 1px #d5f4ff88,inset 0 0 15px #45baff33,0 0 8px #4bbcffaa,0 0 17px #258dff66,0 5px 14px #0009!important;
+}
+.card.epic,.owned.epic{
+  border-color:#c28aff!important;
+  background:linear-gradient(145deg,#43205f,#241b4a 62%,#512c78)!important;
+  box-shadow:inset 0 0 0 1px #f1dcff99,inset 0 0 18px #bb73ff44,0 0 9px #c28affbb,0 0 21px #8b4dff77,0 5px 14px #0009!important;
+}
+.card.legend,.owned.legend{
+  border-color:#ffd36b!important;
+  background:linear-gradient(145deg,#62451a,#302447 60%,#75502a)!important;
+  box-shadow:inset 0 0 0 1px #fff0bbaa,inset 0 0 20px #ffcc5544,0 0 10px #ffd36bcc,0 0 24px #ff9e3677,0 5px 14px #0009!important;
+}
+.card.mystical,.owned.mystical{
+  border-color:#ff8cdb!important;
+  background:linear-gradient(145deg,#60245f,#2c225a 58%,#633b86)!important;
+  box-shadow:inset 0 0 0 1px #ffe0f8bb,inset 0 0 22px #ff7bdc55,0 0 11px #ff8cdbcc,0 0 27px #b56aff88,0 5px 15px #0009!important;
+}
+.card.common::before,.owned.common::before,
+.card.rare::before,.owned.rare::before,
+.card.epic::before,.owned.epic::before,
+.card.legend::before,.owned.legend::before,
+.card.mystical::before,.owned.mystical::before{
+  content:"";position:absolute;z-index:2;pointer-events:none;inset:4px;border-radius:11px;
+  border:1px solid currentColor;opacity:.62;
+  background:
+    linear-gradient(90deg,currentColor,transparent) left top/28px 2px no-repeat,
+    linear-gradient(currentColor,transparent) left top/2px 28px no-repeat,
+    linear-gradient(270deg,currentColor,transparent) right top/28px 2px no-repeat,
+    linear-gradient(currentColor,transparent) right top/2px 28px no-repeat,
+    linear-gradient(90deg,currentColor,transparent) left bottom/28px 2px no-repeat,
+    linear-gradient(0deg,currentColor,transparent) left bottom/2px 28px no-repeat,
+    linear-gradient(270deg,currentColor,transparent) right bottom/28px 2px no-repeat,
+    linear-gradient(0deg,currentColor,transparent) right bottom/2px 28px no-repeat;
+}
+.card.common{color:#d7e0e9}
+.card.rare{color:#b9eaff}
+.card.epic{color:#e4c4ff}
+.card.legend{color:#ffe6a6}
+.card.mystical{color:#ffd2f1}
+.card.common img,.owned.common img{filter:drop-shadow(0 0 3px #d4e0ec66)}
+.card.rare img,.owned.rare img{filter:drop-shadow(0 0 6px #65c8ffaa)}
+.card.epic img,.owned.epic img{filter:drop-shadow(0 0 7px #c28affbb) drop-shadow(0 0 12px #8b4dff66)}
+.card.legend img,.owned.legend img{filter:drop-shadow(0 0 8px #ffd36bcc) drop-shadow(0 0 14px #ff9e3677)}
+.card.mystical img,.owned.mystical img{filter:drop-shadow(0 0 9px #ff8cdbcc) drop-shadow(0 0 17px #b56aff99)}
+.card.rare{animation:rareAura 4s ease-in-out infinite}
+.card.epic{animation:epicAura 3.8s ease-in-out infinite}
+.card.legend{animation:legendAura 3.5s ease-in-out infinite}
+.card.mystical{animation:mysticalAura 3.2s ease-in-out infinite}
+@keyframes rareAura{0%,100%{filter:brightness(1);box-shadow:inset 0 0 0 1px #d5f4ff88,0 0 7px #4bbcff99,0 0 15px #258dff55}50%{filter:brightness(1.12);box-shadow:inset 0 0 0 1px #fff,0 0 12px #8ee0ffcc,0 0 23px #258dffaa}}
+@keyframes epicAura{0%,100%{filter:brightness(1);box-shadow:inset 0 0 0 1px #f1dcff99,0 0 8px #c28affaa,0 0 18px #8b4dff66}50%{filter:brightness(1.14);box-shadow:inset 0 0 0 1px #fff,0 0 14px #e0b8ffdd,0 0 28px #a66affaa}}
+@keyframes legendAura{0%,100%{filter:brightness(1);box-shadow:inset 0 0 0 1px #fff0bbaa,0 0 9px #ffd36baa,0 0 20px #ff9e3655}50%{filter:brightness(1.16);box-shadow:inset 0 0 0 1px #fff,0 0 15px #fff0aadd,0 0 32px #ff9e36aa}}
+@keyframes mysticalAura{0%,100%{filter:brightness(1);box-shadow:inset 0 0 0 1px #ffe0f8bb,0 0 10px #ff8cdb99,0 0 22px #b56aff66}50%{filter:brightness(1.18);box-shadow:inset 0 0 0 1px #fff,0 0 17px #ffc4f0ee,0 0 35px #b56affbb}}
+.card.common:hover,.card.rare:hover,.card.epic:hover,.card.legend:hover,.card.mystical:hover,.card.celestial:hover{
+  transform:translateY(-3px) scale(1.015);filter:brightness(1.13);
+}
+@media(prefers-reduced-motion:reduce){
+  .card.rare,.card.epic,.card.legend,.card.mystical{animation:none!important}
+}
+
 </style>
 <style id="pokemon-collection-stat-style">
 #wardrobeGrid .wc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0 5px;width:100%}#wardrobeGrid .wc-stats span{display:flex;flex-direction:column;align-items:center;background:#101b2b;border:1px solid #34445b;border-radius:8px;padding:5px 2px;min-width:0}#wardrobeGrid .wc-stats span small{font-size:10px;color:#aebed2}#wardrobeGrid .wc-stats span b{font-size:15px;color:#ffe08a}#wardrobeGrid .wc-stats span i{font-size:9px;color:#93a5ba;font-style:normal}#wardrobeGrid .wc-growth{display:block;color:#8fe8c1;font-size:10px;line-height:1.4;margin:2px 0 5px}#wardrobeGrid .wc-statload{font-size:11px;color:#9db4ce;padding:8px 0}
@@ -2871,6 +3037,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 0}
 @media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:8px 5px}.card img{width:100%;max-width:110px}.card h3{font-size:14px}main{padding:11px}.panel{padding:13px}.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:19px}.rates{grid-template-columns:repeat(3,1fr)}.banners{grid-template-columns:1fr 1fr}.banner{padding:11px}.banner h3{font-size:16px}.banner .price{font-size:19px}.banner button{padding:11px 8px;font-size:13px}}
 
 .badge.mystical{background:#ff7dcb22;border:1px solid #ff7dcb88}
+.rate.celestial{color:#b9fff4}.badge.celestial{background:#b9fff422;border:1px solid #b9fff4aa;color:#d8fff8}
+.card.celestial,.owned.celestial{border:2px solid #9fffee;background:linear-gradient(135deg,#123d49,#28345d 45%,#4b3673);box-shadow:inset 0 0 0 2px #d6fff766,0 0 20px #69f4dfaa,0 0 42px #8d73ff88}
+.tier-tab.celestial{color:#b9fff4}.tier-head.celestial{color:#b9fff4}
+.card.celestial{animation:gpop .6s cubic-bezier(.2,.9,.3,1.2) both,celestialPulse 3s ease-in-out infinite}
+@keyframes celestialPulse{0%,100%{box-shadow:inset 0 0 0 2px #d6fff766,0 0 18px #69f4df88,0 0 35px #8d73ff66}50%{box-shadow:inset 0 0 0 2px #ffffffcc,0 0 28px #69f4dfcc,0 0 55px #b58cffaa}}
+@media(prefers-reduced-motion:reduce){.card.celestial{animation:none}}
+
 .card.mystical,.owned.mystical{background:linear-gradient(135deg,#5a3562,#25334d 50%,#6e3a70);background-size:220% 220%;animation:mystShimmer 7s ease-in-out infinite}
 @keyframes mystShimmer{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
 @media(prefers-reduced-motion:reduce){.card.mystical,.owned.mystical{animation:none}}
@@ -3015,7 +3188,32 @@ button[hidden]{display:none!important}
 .inventory-item b{color:#ffe08a}.inventory-item small{color:var(--muted);line-height:1.5}.inventory-item .qty{margin-top:auto;color:#fff;font-weight:800}
 #wardrobeGrid .owned{cursor:pointer;transition:.15s}#wardrobeGrid .owned:hover{border-color:#ffd166;transform:translateY(-2px)}
 #wardrobeGrid .held-note{display:block;color:#ffe08a;font-size:11px;margin-top:4px}
-@media(max-width:560px){.shop-tools{grid-template-columns:1fr}.equip-row{grid-template-columns:1fr}.shop-tools input,.shop-tools select{max-width:none}}
+ @media(max-width:560px){.shop-tools{grid-template-columns:1fr}.equip-row{grid-template-columns:1fr}.shop-tools input,.shop-tools select{max-width:none}}
+/* SHINY FORM: unmistakable prismatic identity across Gacha, Collection and Instance views */
+.card.shiny-form,.owned.shiny-form{
+  border-color:#fff2ad!important;
+  outline:2px solid #fff8d8;
+  outline-offset:-6px;
+  box-shadow:inset 0 0 0 2px #fff5c355,0 0 14px #fff0a899,0 0 28px #84f5ff88,0 8px 22px #0008!important;
+}
+.card.shiny-form::before,.owned.shiny-form::before{
+  border-color:#fff8d8!important;opacity:1!important;
+  background:
+    linear-gradient(115deg,transparent 18%,#ffffff44 24%,transparent 31%,transparent 64%,#fff1a833 72%,transparent 80%),
+    linear-gradient(90deg,#fff4be,#8df7f2,#b99aff,#ff9ed8,#fff4be) left top/100% 2px no-repeat,
+    linear-gradient(180deg,#fff4be,#8df7f2,#b99aff,#ff9ed8,#fff4be) left top/2px 100% no-repeat;
+}
+.card.shiny-form img,.owned.shiny-form img{filter:drop-shadow(0 0 6px #fff3a8) drop-shadow(0 0 13px #76edffcc)!important}
+.shiny-tag{
+  position:absolute!important;top:7px;right:7px;z-index:9!important;
+  display:inline-flex;align-items:center;gap:3px;padding:4px 8px;border-radius:99px;
+  color:#14152a!important;font-size:10px!important;font-weight:1000!important;letter-spacing:.06em;
+  background:linear-gradient(100deg,#fff2a8,#9df8f3 45%,#c5a7ff 72%,#ffb0df);
+  border:1px solid #fff!important;box-shadow:0 0 9px #fff3a8,0 0 18px #79edff88;
+}
+.inventory-item.shiny-form{position:relative;border-color:#fff0ad;box-shadow:0 0 14px #8ceeff66}
+#cardBody .panel.shiny-form{border-color:#fff0ad!important;box-shadow:inset 0 0 0 2px #fff4c866,0 0 18px #fff0a899,0 0 36px #84f5ff88!important}
+.tier-tab.shiny,.tier-head.shiny{color:#fff0ad;text-shadow:0 0 10px #80edff88}
 @keyframes gpop{from{opacity:0;transform:translateY(16px) scale(.7) rotateY(80deg)}to{opacity:1;transform:none}}
 @keyframes gshine{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 .card:not(.mystical){animation:gpop .5s cubic-bezier(.2,.9,.3,1.2) calc(var(--i,0)*70ms) both}
@@ -3157,7 +3355,7 @@ input{border-color:#4b6792;box-shadow:0 1px 0 #ffffff0c inset}
     <div style="font-size:64px">🎴✨</div>
     <h1>Pokémon Gacha &amp; Trading Card</h1>
     <p>ทั้ง 4 ตู้ใช้โปเกมอนชุดเดียวกันครบ 1,025 ตัว<br>แตกต่างกันเฉพาะเรทการสุ่มของแต่ละระดับ · ทุกตู้มีโอกาสได้ Shiny 1% ต่อใบ</p>
-    <span class="pill">ทุกตู้มี Common · Rare · Epic · Legend · Mystical</span>
+    <span class="pill">ทุกตู้มี Common · Rare · Epic · Legend · Mystical · Celestial</span>
     <div style="margin-top:12px"><button id="helpBtn" class="secondary" type="button">❓ วิธีเล่นกาชา</button> <span class="pill">🪙 Coins คงเหลือ: <b id="homeCoins">0</b></span></div>
   </header>
   <section class="panel">
@@ -3166,7 +3364,7 @@ input{border-color:#4b6792;box-shadow:0 1px 0 #ffffff0c inset}
       <article class="banner">
         <h3>🎁 Daily Free</h3><div class="price">ฟรี</div>
         <div class="rates">
-          <div class="rate common"><b>85%</b>Common</div><div class="rate rare"><b>12%</b>Rare</div><div class="rate epic"><b>2.5%</b>Epic</div><div class="rate legend"><b>0.45%</b>Legend</div><div class="rate mystical"><b>0.05%</b>Mystical</div>
+          <div class="rate common"><b>90%</b>Common</div><div class="rate rare"><b>8.5%</b>Rare</div><div class="rate epic"><b>1.3%</b>Epic</div><div class="rate legend"><b>0.19%</b>Legend</div><div class="rate mystical"><b>0.01%</b>Mystical</div>
         </div>
         <p>สุ่มฟรีวันละ 1 ครั้ง โอกาสระดับสูงน้อยที่สุด</p>
         <button data-banner="free">สุ่มฟรี 1 ครั้ง · รับ 5–10 ใบ</button>
@@ -3174,7 +3372,7 @@ input{border-color:#4b6792;box-shadow:0 1px 0 #ffffff0c inset}
       <article class="banner">
         <h3>🔹 Standard</h3><div class="price">50 Coins</div>
         <div class="rates">
-          <div class="rate common"><b>65%</b>Common</div><div class="rate rare"><b>25%</b>Rare</div><div class="rate epic"><b>8%</b>Epic</div><div class="rate legend"><b>1.8%</b>Legend</div><div class="rate mystical"><b>0.2%</b>Mystical</div>
+          <div class="rate common"><b>75%</b>Common</div><div class="rate rare"><b>19%</b>Rare</div><div class="rate epic"><b>5.2%</b>Epic</div><div class="rate legend"><b>0.7%</b>Legend</div><div class="rate mystical"><b>0.1%</b>Mystical</div>
         </div>
         <p>โอกาส Rare และระดับสูงเพิ่มขึ้นจากตู้ฟรี</p>
         <button data-banner="standard">สุ่ม 1 ครั้ง · 50 Coins · รับ 5–10 ใบ</button>
@@ -3182,7 +3380,7 @@ input{border-color:#4b6792;box-shadow:0 1px 0 #ffffff0c inset}
       <article class="banner">
         <h3>💎 Premium</h3><div class="price">100 Coins</div>
         <div class="rates">
-          <div class="rate common"><b>40%</b>Common</div><div class="rate rare"><b>35%</b>Rare</div><div class="rate epic"><b>18%</b>Epic</div><div class="rate legend"><b>5.5%</b>Legend</div><div class="rate mystical"><b>1.5%</b>Mystical</div>
+          <div class="rate common"><b>55%</b>Common</div><div class="rate rare"><b>28%</b>Rare</div><div class="rate epic"><b>13%</b>Epic</div><div class="rate legend"><b>3.5%</b>Legend</div><div class="rate mystical"><b>0.5%</b>Mystical</div>
         </div>
         <p>โอกาส Epic, Legend และ Mystical สูงขึ้น</p>
         <button data-banner="premium">สุ่ม 1 ครั้ง · 100 Coins · รับ 5–10 ใบ</button>
@@ -3190,17 +3388,17 @@ input{border-color:#4b6792;box-shadow:0 1px 0 #ffffff0c inset}
       <article class="banner">
         <h3>🌌 Ultra Premium</h3><div class="price">1,000 Coins</div>
         <div class="rates">
-          <div class="rate common"><b>19.5%</b>Common</div><div class="rate rare"><b>25%</b>Rare</div><div class="rate epic"><b>35%</b>Epic</div><div class="rate legend"><b>20%</b>Legend</div><div class="rate mystical"><b>0.5%</b>Mystical</div>
+          <div class="rate common"><b>30%</b>Common</div><div class="rate rare"><b>30%</b>Rare</div><div class="rate epic"><b>25%</b>Epic</div><div class="rate legend"><b>12%</b>Legend</div><div class="rate mystical"><b>3%</b>Mystical</div>
         </div>
-        <p>Mystical เหลือ 0.5% เพื่อให้เป็นระดับหายากจริง · ยังมีโอกาสได้ทุกระดับ</p>
+        <p>Mystical 0.09% · Celestial 0.01% ต่อการ์ด · ไม่มีระบบการันตีสองระดับนี้</p>
         <button data-banner="ultra">สุ่ม 1 ครั้ง · 1,000 Coins · รับ 5–10 ใบ</button>
       </article>
     </div>
     <p class="note">การสุ่ม 1 ครั้งจะสุ่มจำนวนการ์ดใหม่ทุกครั้ง ตั้งแต่ 5–10 ใบ (ไม่กำหนดจำนวนตายตัว) และสุ่มโปเกมอนแต่ละใบแยกกันจากชุดเดียวกันครบ 1,025 ตัว และมีโอกาสได้ร่าง Shiny 1% ต่อใบ</p>
   </section>
   <section class="panel"><div class="section-title"><h2>✨ ระบบพิเศษของตู้สุ่ม</h2></div>
-    <p class="note">🎯 <b>ระบบการันตี</b> (ตู้ที่ใช้ Coins): ได้ Epic ขึ้นไปอย่างน้อย 1 ใบทุก 10 ใบ และ Legend ขึ้นไปทุก 80 ใบ · ทุกครั้งที่สุ่มจะได้ Rare ขึ้นไปอย่างน้อย 1 ใบ<br>
-    🎰 <b>สุ่ม ×5</b> ลดราคา 10% (25–50 ใบ) · ♻️ <b>ใบซ้ำแปลงเป็น Coins</b>: Common 1 · Rare 3 · Epic 10 · Legend 40 · Mystical 120<br>
+    <p class="note">🎯 <b>ระบบการันตี</b> (ตู้ที่ใช้ Coins): ได้ Epic ขึ้นไปอย่างน้อย 1 ใบทุก 10 ใบ และ Legend ขึ้นไปทุก 80 ใบ (นับเฉพาะตู้ Coins) · ผลอื่น ๆ สุ่มตามเรทที่แสดง ไม่มีการล็อก Rare+ ต่อรอบ<br>
+    🎰 <b>สุ่ม ×5</b> ลดราคา 10% (25–50 ใบ) · ♻️ <b>ใบซ้ำแปลงเป็น Coins</b>: Common 1 · Rare 3 · Epic 10 · Legend 40 · Mystical 120 · Celestial 500<br>
     🔥 <b>สุ่มฟรีต่อเนื่อง</b>: โบนัส 20 Coins × จำนวนวัน (สูงสุด 7 วัน) · 🏆 <b>เป้าหมายคอลเลคชั่น</b>: ครบ 10 / 50 / 100 / 250 / 500 / 1,025 ชนิด รับ 100 / 500 / 1,500 / 5,000 / 15,000 / 100,000 Coins</p>
   </section>
 </section>
@@ -3216,7 +3414,7 @@ input{border-color:#4b6792;box-shadow:0 1px 0 #ffffff0c inset}
       <div class="stat"><strong id="freeState">พร้อมสุ่ม</strong><span>🎁 สถานะตู้ฟรี</span></div>
       <div class="stat"><strong id="poolCount">กำลังโหลด</strong><span>📘 โปเกมอนในตู้</span></div>
     </div>
-    <div id="loadMessage" class="result-note">รายชื่อโปเกมอนจะโหลดเมื่อเริ่มสุ่ม · มีการ์ด 5 ระดับ รวม Mystical</div>
+    <div id="loadMessage" class="result-note">รายชื่อโปเกมอนจะโหลดเมื่อเริ่มสุ่ม · มีการ์ด 6 ระดับ รวม Celestial</div>
     <div class="loading"><i id="loadBar"></i></div>
     <div class="actions"><button id="drawSelected">สุ่มการ์ด</button><button id="drawMulti" class="secondary" hidden>×5</button></div>
     <div id="pityBox" class="note"></div>
@@ -3231,7 +3429,7 @@ input{border-color:#4b6792;box-shadow:0 1px 0 #ffffff0c inset}
       <h2>📚 คอลเลคชั่นของฉัน</h2>
       <span id="ownedCount" class="pill">0 ชนิด</span>
     </div>
-    <p class="note" style="margin-bottom:8px">แยกตามระดับ Common · Rare · Epic · Legend · Mystical พร้อมจำนวนการ์ดซ้ำ</p>
+    <p class="note" style="margin-bottom:8px">แยกตามระดับ Common · Rare · Epic · Legend · Mystical · Celestial พร้อมจำนวนการ์ดซ้ำ</p>
     <div class="actions" style="justify-content:flex-start;margin:8px 0">
       <button class="secondary" id="toggleCollection" aria-expanded="false">เปิดคอลเลคชั่น ▼</button>
     </div>
@@ -3262,7 +3460,7 @@ input{border-color:#4b6792;box-shadow:0 1px 0 #ffffff0c inset}
 </section>
 <section id="collectionView" class="screen">
   <div class="section-title" style="margin:8px 0 14px"><button class="secondary" data-back>← กลับหน้าหลัก</button><span class="pill" id="wardrobeCount">0 ตัว</span></div>
-  <section class="panel"><h2 style="margin:0">📚 คอลเลคชั่นโปเกม่อน & อุปกรณ์</h2><p class="note">เลือกโปเกม่อนเพื่อดูรายละเอียด สวมใส่หรือถอดอุปกรณ์ถือได้ทันที</p><div class="shop-tools"><input id="wardrobeSearch" type="search" placeholder="ค้นหาชื่อหรือหมายเลขโปเกม่อน..."><select id="wardrobeTier"><option value="all">ทุกระดับ</option><option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option></select></div></section>
+  <section class="panel"><h2 style="margin:0">📚 คอลเลคชั่นโปเกม่อน & อุปกรณ์</h2><p class="note">เลือกโปเกม่อนเพื่อดูรายละเอียด สวมใส่หรือถอดอุปกรณ์ถือได้ทันที</p><div class="shop-tools"><input id="wardrobeSearch" type="search" placeholder="ค้นหาชื่อหรือหมายเลขโปเกม่อน..."><select id="wardrobeTier"><option value="all">ทุกระดับ</option><option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option><option>Celestial</option><option value="Shiny">✨ Shiny</option></select></div></section>
   <div id="wardrobeGrid" class="collection"></div>
   <section class="panel" id="instanceCollectionPanel" style="margin-top:14px"><h3 style="margin:0 0 6px">🧬 ทะเบียนโปเกม่อนรายตัว</h3><p class="note">แสดงข้อมูลจาก Instance Registry โดยตรง รายการนี้เป็นมุมมองตรวจสอบ ยังไม่แก้ไขเลเวล ท่า หรืออุปกรณ์แทนระบบเดิม</p><input id="instanceCollectionSearch" type="search" placeholder="ค้นหาชื่อ หมายเลข หรือ Instance ID…"><div id="instanceCollectionSummary" class="note" style="margin-top:8px"></div><div id="instanceCollectionList" class="banners" style="margin-top:8px"></div></section>
 </section>
@@ -3319,28 +3517,35 @@ const SHINY_RATE=0.01; // 1% ต่อการ์ด
 const save=()=>{
  state.coins=readSharedCoins();
  const {coins:_c,...rest}=state;
- const payload={...rest,evolutionSchemaVersion:6,tierTotals:tierTotals()};
+ const payload={...rest,evolutionSchemaVersion:7,tierTotals:tierTotals()};
  const saved=window.pokemonGameStorage.setItem(KEY,JSON.stringify(payload));
  let verified=null;try{verified=JSON.parse(window.pokemonGameStorage.getItem(KEY)||"null")}catch(_){}
  if(saved===false||!verified||Number(verified.totalPulls)!==Number(payload.totalPulls)||Object.keys(verified.collection||{}).length!==Object.keys(payload.collection||{}).length||JSON.stringify(verified.bag||{})!==JSON.stringify(payload.bag||{}))throw new Error('Collection save failed; the transaction was not committed');
  return true;
 };
 const rates={
- // ปรับเรทให้หายากขึ้นทุกแบนเนอร์ (น้ำหนักรวม 100% ต่อแบนเนอร์)
- free:{name:"Daily Free",cost:0,weights:{Common:95,Rare:4.5,Epic:.45,Legend:.049,Mystical:.001}},
- standard:{name:"Standard",cost:50,weights:{Common:82,Rare:15,Epic:2.5,Legend:.45,Mystical:.05}},
- premium:{name:"Premium",cost:100,weights:{Common:68,Rare:24,Epic:6.5,Legend:1.3,Mystical:.2}},
- ultra:{name:"Ultra Premium",cost:1000,weights:{Common:50,Rare:30,Epic:15,Legend:4.5,Mystical:.5}}
+ // Per-card odds. Celestial is the new highest tier; every banner totals exactly 100%.
+ // Mystical/Celestial are intentionally extremely rare; no pity guarantees these tiers.
+ free:{name:"Daily Free",cost:0,weights:{Common:90,Rare:8.5,Epic:1.3,Legend:.199,Mystical:.0009,Celestial:.0001}},
+ standard:{name:"Standard",cost:50,weights:{Common:75,Rare:19,Epic:5.2,Legend:.799,Mystical:.0009,Celestial:.0001}},
+ premium:{name:"Premium",cost:100,weights:{Common:55,Rare:28,Epic:13,Legend:3.99,Mystical:.009,Celestial:.001}},
+ ultra:{name:"Ultra Premium",cost:1000,weights:{Common:30,Rare:30,Epic:25,Legend:14.9,Mystical:.09,Celestial:.01}}
 };
+const RATE_ORDER=["Common","Rare","Epic","Legend","Mystical","Celestial"];
+function validateGachaRates(){for(const [key,cfg] of Object.entries(rates)){const values=RATE_ORDER.map(t=>Number(cfg.weights[t]));if(values.some(v=>!Number.isFinite(v)||v<0)||Math.abs(values.reduce((a,b)=>a+b,0)-100)>.000001)throw new Error("Gacha rates must total exactly 100%: "+key);}}
+function formatRate(value){return Number(value).toFixed(6).replace(/\.?0+$/,'')+"%";}
+function syncBannerRateCards(){document.querySelectorAll(".banner").forEach(card=>{const button=card.querySelector("[data-banner]"),cfg=button&&rates[button.dataset.banner],box=card.querySelector(".rates");if(!cfg||!box)return;box.innerHTML=RATE_ORDER.map(t=>`<div class="rate ${t.toLowerCase()}"><b>${formatRate(cfg.weights[t])}</b>${t}</div>`).join("");});}
+validateGachaRates();syncBannerRateCards();
 const dimensionalIds=new Set([483,484,487,493,720,789,790,791,792,793,794,795,796,797,798,799,800,803,804,805,806]);
+const celestialIds=new Set([493,800,890,1024]); // Arceus, Necrozma, Eternatus, Terapagos
 let catalog=null, busy=false, activeBanner="free";
 // National Pokédex base stats loaded from the same CSV used to build the gacha catalog.
 let pokemonBaseStats = new Map();
-const TIERS=["Mystical","Legend","Epic","Rare","Common"];
-const TIER_ORDER=["Common","Rare","Epic","Legend","Mystical"];
-const REFUND={Common:1,Rare:3,Epic:10,Legend:40,Mystical:120};
+const TIERS=["Celestial","Mystical","Legend","Epic","Rare","Common"];
+const TIER_ORDER=["Common","Rare","Epic","Legend","Mystical","Celestial"];
+const REFUND={Common:1,Rare:3,Epic:10,Legend:40,Mystical:120,Celestial:500};
 const MILESTONES=[[10,100],[50,500],[100,1500],[250,5000],[500,15000],[1025,100000]];
-const tierOf=v=>TIERS.includes(v.rarity)?v.rarity:({Legendary:"Legend",Mythical:"Mystical"}[v.rarity]||"Common");
+const tierOf=(v,id)=>celestialIds.has(Number(id??v?.speciesId??v?.id))?"Celestial":TIERS.includes(v?.rarity)?v.rarity:({Legendary:"Legend",Mythical:"Mystical"}[v?.rarity]||"Common");
 let collTab="all";
 const tierTotals=()=>catalog?Object.fromEntries(TIERS.map(t=>[t,catalog.buckets[t].length])):(state.tierTotals||{});
 function parseCSV(text){
@@ -3387,12 +3592,13 @@ async function loadCatalog(){
    if(!parent){depthCache.set(id,0);return 0;}
    guard.add(id);const depth=1+depthOf(parent,guard);guard.delete(id);depthCache.set(id,depth);return depth;
  }
- const buckets={Common:[],Rare:[],Epic:[],Legend:[],Mystical:[]};
+ const buckets={Common:[],Rare:[],Epic:[],Legend:[],Mystical:[],Celestial:[]};
  for(let id=1;id<=MAX_ID;id++){
    const row=species.get(id);
    if(!row)continue;
    let tier;
-   if(row.is_mythical==="1"||dimensionalIds.has(id))tier="Mystical";
+   if(celestialIds.has(id))tier="Celestial";
+   else if(row.is_mythical==="1"||dimensionalIds.has(id))tier="Mystical";
    else if(row.is_legendary==="1")tier="Legend";
    else{
      const depth=depthOf(id), hasChildren=(children.get(id)||[]).length>0, total=bst.get(id)||0;
@@ -3407,6 +3613,9 @@ async function loadCatalog(){
  }
  const count=Object.values(buckets).reduce((n,a)=>n+a.length,0);
  if(count!==MAX_ID)throw new Error(`พบข้อมูล ${count}/${MAX_ID} ตัว`);
+ // Safe migration: only update rarity labels for these four designated top-tier species.
+ // Ownership counts, shiny counts, levels, XP and Pokémon instances are preserved.
+ for(const id of celestialIds){const owned=state.collection[id];if(owned)owned.rarity="Celestial";}
  catalog={buckets,count};
  return catalog;
 }
@@ -3439,7 +3648,8 @@ function openBanner(key){
  $("selectedBanner").textContent=cfg.name;
  $("drawSelected").textContent=key==="free"?"สุ่มฟรี 1 ครั้ง · รับ 5–10 ใบ":`สุ่ม 1 ครั้ง · ${cfg.cost.toLocaleString("en-US")} Coins · รับ 5–10 ใบ`;
  {const paid=cfg.cost>0;$("drawMulti").hidden=!paid;if(paid)$("drawMulti").textContent=`สุ่ม ×5 · ${Math.floor(cfg.cost*5*.9).toLocaleString("en-US")} Coins (ลด 10%) · 25–50 ใบ`;}
- $("selectedOdds").textContent="เรท: "+Object.entries(cfg.weights).map(([k,v])=>`${k} ${v}%`).join(" · ")+" | Shiny 1% ต่อใบ · มีโปเกมอนครบ 1,025 ตัว";
+ syncBannerRateCards();
+ $("selectedOdds").textContent="โอกาสพื้นฐานต่อการ์ด: "+RATE_ORDER.map(k=>`${k} ${formatRate(cfg.weights[k])}`).join(" · ")+" | Shiny 1% ต่อใบ · ตู้ Coins การันตี Epic+ ภายใน 10 ใบ และ Legend+ ภายใน 80 ใบ (นับร่วมทุกตู้ Coins ไม่รวมตู้ฟรี) · Mystical/Celestial ไม่มีการันตี · โปเกมอนครบ 1,025 ตัว";
  $("status").textContent="พร้อมสุ่ม";
  showScreen("game");
  render();
@@ -3451,30 +3661,56 @@ function render(){
  const today=localDateKey();
  $("freeState").textContent=state.lastFreeDate===today?"ใช้แล้ว":"พร้อมสุ่ม";
  $("poolCount").textContent=catalog?`${catalog.count.toLocaleString()} / 1,025`:"1,025 ตัว";
- const list=Object.entries(state.collection).sort((x,y)=>Number(x[0])-Number(y[0]));
+ let registryCards=[];
+ try{registryCards=window.PokemonInstanceRegistry?.getAll?.({collectionOwned:true})||[]}catch(_){registryCards=[]}
+ const collectionMap=new Map(Object.entries(state.collection));
+ registryCards.forEach(rec=>{const id=Number(rec?.speciesId);if(Number.isInteger(id)&&id>0&&!collectionMap.has(String(id)))collectionMap.set(String(id),{name:rec.name||("Pokémon #"+id),rarity:celestialIds.has(id)?"Celestial":"Common",count:0,shinyCount:0});});
+ const list=[...collectionMap.entries()].sort((x,y)=>Number(x[0])-Number(y[0]));
  $("ownedCount").textContent=`ได้แล้ว ${list.length} ชนิด · ${state.totalPulls} ใบ`;
- {const sums=Object.fromEntries(TIERS.map(t=>[t,0]));list.forEach(([,v])=>{sums[tierOf(v)]+=v.count+(v.shinyCount||0);});
+ {const sums=Object.fromEntries(TIERS.map(t=>[t,0]));
+  if(registryCards.length){registryCards.forEach(rec=>{const id=Number(rec.speciesId),v=state.collection[id]||{rarity:celestialIds.has(id)?"Celestial":"Common"};sums[tierOf(v,id)]++;});}
+  else list.forEach(([id,v])=>{sums[tierOf(v,id)]+=Number(v.count||0)+Number(v.shinyCount||0);});
  const nextM=MILESTONES.find(([n])=>!state.claimed.includes(n)),paidB=rates[activeBanner].cost>0;
- if($("pityBox"))$("pityBox").innerHTML=(paidB?`<div>🎯 การันตี Epic+ ในอีก <b>${Math.max(1,10-state.pityE)}</b> ใบ · Legend+ ในอีก <b>${Math.max(1,80-state.pityL)}</b> ใบ</div><div class="pitybar"><i style="width:${Math.min(100,state.pityE*10)}%"></i></div>`:`<div>🔥 สุ่มฟรีติดต่อกัน <b>${state.streak}</b> วัน (โบนัสสูงสุด 140 Coins เมื่อครบ 7 วัน)</div>`)+`<div>📊 Mystical ${sums.Mystical} · Legend ${sums.Legend} · Epic ${sums.Epic} ใบ · ใบซ้ำคืนรวม ${state.refund.toLocaleString("en-US")} Coins</div>`+(nextM?`<div>🏆 เป้าหมายถัดไป: ครบ ${nextM[0]} ชนิด (${list.length}/${nextM[0]}) รับ ${nextM[1].toLocaleString("en-US")} Coins</div>`:"");}
+ if($("pityBox"))$("pityBox").innerHTML=(paidB?`<div>🎯 การันตี Epic+ ในอีก <b>${Math.max(1,10-state.pityE)}</b> ใบ · Legend+ ในอีก <b>${Math.max(1,80-state.pityL)}</b> ใบ</div><div class="pitybar"><i style="width:${Math.min(100,state.pityE*10)}%"></i></div>`:`<div>🔥 สุ่มฟรีติดต่อกัน <b>${state.streak}</b> วัน (โบนัสสูงสุด 140 Coins เมื่อครบ 7 วัน)</div>`)+`<div>📊 Celestial ${sums.Celestial} · Mystical ${sums.Mystical} · Legend ${sums.Legend} · Epic ${sums.Epic} ใบ · ใบซ้ำคืนรวม ${state.refund.toLocaleString("en-US")} Coins</div>`+(nextM?`<div>🏆 เป้าหมายถัดไป: ครบ ${nextM[0]} ชนิด (${list.length}/${nextM[0]}) รับ ${nextM[1].toLocaleString("en-US")} Coins</div>`:"");}
  const q=$("search").value.trim().toLowerCase();
- const groups=Object.fromEntries(TIERS.map(t=>[t,[]]));
- list.forEach(e=>{groups[tierOf(e[1])].push(e);if((e[1].shinyCount||0)>0)groups[tierOf(e[1])].push([String(e[0]) + '-shiny',{...e[1],count:e[1].shinyCount,isShiny:true}]);});
- const totals=tierTotals();
- $("tierTabs").innerHTML=[["all","ทั้งหมด",list.length,MAX_ID]].concat(TIERS.map(t=>[t,t,groups[t].length,totals[t]])).map(([k,label,n,tot])=>`<button type="button" role="tab" aria-selected="${collTab===k}" data-tier="${k}" class="tier-tab ${k==="all"?"":k.toLowerCase()} ${collTab===k?"on":""}">${label}<small>${n}${tot?" / "+tot:""}</small></button>`).join("");
- const match=([id,v])=>!q||v.name.toLowerCase().includes(q)||String(id).replace('-shiny','').includes(q);
+ const groups=Object.fromEntries([...TIERS,"Shiny"].map(t=>[t,[]]));
+ const recordsBySpecies=new Map();
+ registryCards.forEach(rec=>{const id=String(Number(rec?.speciesId));if(!/^\d+$/.test(id))return;if(!recordsBySpecies.has(id))recordsBySpecies.set(id,[]);recordsBySpecies.get(id).push(rec);});
+ list.forEach(([rawId,source])=>{
+  const id=Number(rawId);if(!Number.isInteger(id)||id<1)return;
+  const v={...source,speciesId:id,name:source.name||("Pokémon #"+id)};
+  const tier=tierOf(v,id),records=recordsBySpecies.get(String(id))||[];
+  if(records.length){
+   const normals=records.filter(rec=>!rec.shiny),shinies=records.filter(rec=>!!rec.shiny);
+   if(normals.length)groups[tier].push([`${id}-normal`,{...v,count:normals.length,isShiny:false,tier}]);
+   shinies.forEach((rec,index)=>{
+    const item={...v,count:shinies.length,isShiny:true,tier,instanceId:String(rec.instanceId||""),lv:rec.collectionProgression?.level||v.lv||1,star:rec.collectionProgression?.star||v.star||0};
+    const key=`${id}-shiny-${index}`;groups[tier].push([key,item]);groups.Shiny.push([key,item]);
+   });
+  }else{
+   const normalCount=Object.prototype.hasOwnProperty.call(source,"count")?Math.max(0,Number(source.count)||0):(Number(source.shinyCount)>0?0:1);
+   const shinyCount=Math.max(0,Number(source.shinyCount)||0);
+   if(normalCount)groups[tier].push([`${id}-normal`,{...v,count:normalCount,isShiny:false,tier}]);
+   if(shinyCount){const item={...v,count:shinyCount,isShiny:true,tier,instanceId:""};const key=`${id}-shiny-legacy`;groups[tier].push([key,item]);groups.Shiny.push([key,item]);}
+  }
+ });
+ const totals=tierTotals(),shinyTotal=groups.Shiny.length;
+ $("tierTabs").innerHTML=[["all","ทั้งหมด",list.length,MAX_ID]].concat(TIERS.map(t=>[t,t,groups[t].length,totals[t]]),[["Shiny","✨ Shiny",shinyTotal,shinyTotal]]).map(([k,label,n,tot])=>`<button type="button" role="tab" aria-selected="${collTab===k}" data-tier="${k}" class="tier-tab ${k==="all"?"":k.toLowerCase()} ${collTab===k?"on":""}">${label}<small>${n}${tot&&k!=="Shiny"?" / "+tot:""}</small></button>`).join("");
+ const match=([id,v])=>!q||String(v.name||"").toLowerCase().includes(q)||String(id).replace(/-shiny.*$/,"").includes(q);
  const out=(collTab==="all"?TIERS:[collTab]).map(t=>{
   const items=groups[t].filter(match);
   if(!items.length&&collTab==="all")return "";
-  const head=`<h3 class="tier-head ${t.toLowerCase()}">${t==="Mystical"?"✨ ":""}${t}<span>${groups[t].length}${totals[t]?" / "+totals[t]:""} ชนิด</span></h3>`;
-  const body=items.length?`<div class="collection">${items.map(([id,v])=>`<div class="owned ${t.toLowerCase()}" data-open="${String(id).replace('-shiny','')}" style="cursor:pointer"><img loading="lazy" src="${v.isShiny?smallShinySprite(String(id).replace('-shiny','')):smallSprite(String(id).replace('-shiny',''))}" onerror="this.onerror=null;this.src='${v.isShiny?shinyFallback(String(id).replace('-shiny','')):fallbackSprite(String(id).replace('-shiny',''))}'" alt="${esc(v.name)}"><b>${v.isShiny?'✨ ':''}${esc(v.name)}</b><small>${v.isShiny?'Shiny · ':''}Lv.${v.lv||1}${v.star?" ★"+v.star:""} · #${String(id).replace('-shiny','')} · x${v.count}</small></div>`).join("")}</div>`:`<div class="result-note">${q?"ไม่พบการ์ดที่ค้นหา":"ยังไม่มีการ์ดระดับ "+t+" · ลองสุ่มดูนะ"}</div>`;
+  const head=`<h3 class="tier-head ${t.toLowerCase()}">${t==="Celestial"?"🌠 ":t==="Mystical"?"✨ ":t==="Shiny"?"🌈 ":""}${t}<span>${groups[t].length}${t==="Shiny"?" รูปแบบ":(totals[t]?" / "+totals[t]:" ชนิด")}</span></h3>`;
+  const body=items.length?`<div class="collection">${items.map(([key,v])=>{const id=Number(v.speciesId||String(key).split("-")[0]),cardTier=v.tier||tierOf(v,id);return `<div class="owned ${cardTier.toLowerCase()} ${v.isShiny?"shiny-form":""}" data-open="${id}" data-instance-id="${esc(v.instanceId||"")}" data-shiny="${v.isShiny?"1":"0"}" style="cursor:pointer"><img loading="lazy" src="${v.isShiny?smallShinySprite(id):smallSprite(id)}" onerror="this.onerror=null;this.src='${v.isShiny?shinyFallback(id):fallbackSprite(id)}'" alt="${esc(v.name)}">${v.isShiny?'<span class="shiny-tag">✨ SHINY</span>':''}<b>${v.isShiny?'✨ ':''}${esc(v.name)}</b><small>${v.isShiny?'Shiny · ':''}Lv.${v.lv||1}${v.star?" ★"+v.star:""} · #${id} · x${v.count}</small></div>`}).join("")}</div>`:`<div class="result-note">${q?"ไม่พบการ์ดที่ค้นหา":"ยังไม่มีการ์ดระดับ "+t+" · ลองสุ่มดูนะ"}</div>`;
   return head+body;
  }).join("");
  $("collection").innerHTML=out||`<div class="result-note">${list.length?"ไม่พบการ์ดที่ค้นหา":"ยังไม่มีการ์ดในแฟ้มสะสม"}</div>`;
 }
 function drawCardCard(card,i=0){
- return `<article class="card ${card.tier.toLowerCase()}" style="--i:${Math.min(i,24)}">
+ return `<article class="card ${card.tier.toLowerCase()} ${card.isShiny?"shiny-form":""}" style="--i:${Math.min(i,24)}">
  <img loading="lazy" src="${card.isShiny?smallShinySprite(card.id):smallSprite(card.id)}" onerror="this.onerror=null;this.src='${card.isShiny?shinyFallback(card.id):fallbackSprite(card.id)}'" alt="${esc(card.name)}">
- <h3>${card.isShiny?'✨ Shiny ':''}${esc(card.name.replaceAll("-"," "))}</h3><small>National Dex #${card.id}</small>
+ ${card.isShiny?'<span class="shiny-tag">✨ SHINY</span>':''}
+  <h3>${card.isShiny?'✨ Shiny ':''}${esc(card.name.replaceAll("-"," "))}</h3><small>National Dex #${card.id}</small>
  <span class="badge ${card.tier.toLowerCase()}">${card.tier}</span><small>Lv.${(state.collection[card.id]||{}).lv||1}</small>
  ${card.isNew?'<span class="newtag">NEW!</span>':card.duplicate?`<div class="result-note">ซ้ำ · +${REFUND[card.tier]} Coins · +${DUPXP[card.tier]} XP (สูงสุด Lv.10 จากการสุ่ม)</div>`:''}
  </article>`;
@@ -3499,7 +3735,7 @@ async function pull(banner,times=1){
      const c=await loadCatalog();
      if(!c||!c.buckets||c.count!==1025||Object.values(c.buckets).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0)!==1025)throw new Error("โหลด Pokédex ไม่ครบ 1,025 ตัว จึงยกเลิกการสุ่ม");
      $("loadBar").style.width="100%";
-     $("loadMessage").textContent=`โหลดสำเร็จ: ครบ ${c.count.toLocaleString()} ตัว · `+["Common","Rare","Epic","Legend","Mystical"].map(t=>`${t} ${c.buckets[t].length}`).join(" / ");
+     $("loadMessage").textContent=`โหลดสำเร็จ: ครบ ${c.count.toLocaleString()} ตัว · `+["Common","Rare","Epic","Legend","Mystical","Celestial"].map(t=>`${t} ${c.buckets[t].length}`).join(" / ");
    }
    const registry=window.PokemonInstanceRegistry;
    if(!registry||typeof registry.create!=='function'||typeof registry.createBackup!=='function'||typeof registry.restoreBackup!=='function')throw new Error("Instance Registry ไม่พร้อม จึงไม่เริ่มธุรกรรมกาชา");
@@ -3544,7 +3780,7 @@ async function pull(banner,times=1){
    $("selectedBanner").textContent=config.name;
    $("results").innerHTML=cards.map(drawCardCard).join("");try{window.parent.pkSfx.pull(cards)}catch(_){}
    const tierCounts=cards.reduce((acc,card)=>(acc[card.tier]=(acc[card.tier]||0)+1,acc),{});
-   $("status").textContent=(tierCounts.Mystical?"✨ Mystical! ":"")+`สุ่มได้ ${amount} ใบ · `+Object.entries(tierCounts).map(([tier,count])=>`${tier} ${count}`).join(" · ")+(notes.length?" | "+notes.join(" | "):"");
+   $("status").textContent=(tierCounts.Celestial?"🌠 CELESTIAL! ":tierCounts.Mystical?"✨ Mystical! ":"")+`สุ่มได้ ${amount} ใบ · `+Object.entries(tierCounts).map(([tier,count])=>`${tier} ${count}`).join(" · ")+(notes.length?" | "+notes.join(" | "):"");
    render();showScreen("game");
  }catch(error){
    let rollbackError=null;
@@ -3575,7 +3811,7 @@ $("helpBtn").addEventListener("click",()=>window.parent.postMessage({type:"pokem
 $("openMystery").addEventListener("click",()=>window.parent.postMessage({type:"pokemon-open-mystery"},"*"));
 
 
-const MAXLV=100,capOf=()=>MAXLV,starMilestone=c=>20+16*(c.star||0),POOLCAP=10,need=lv=>40+lv*lv*3,DUPXP={Common:10,Rare:30,Epic:80,Legend:200,Mystical:500};
+const MAXLV=100,capOf=()=>MAXLV,starMilestone=c=>20+16*(c.star||0),POOLCAP=10,need=lv=>40+lv*lv*3,DUPXP={Common:10,Rare:30,Epic:80,Legend:200,Mystical:500,Celestial:1500};
 const ITEMS={candy:{n:"🍬 Rare Candy",d:"เพิ่ม 1 เลเวลทันที (สูงสุด Lv.100)",p:150,category:"level"},s:{n:"🍪 EXP Snack S",d:"เพิ่ม 100 XP",p:30,xp:100,category:"level"},m:{n:"🍖 EXP Snack M",d:"เพิ่ม 500 XP",p:120,xp:500,category:"level"},l:{n:"🍱 EXP Snack L",d:"เพิ่ม 2,500 XP",p:550,xp:2500,category:"level"},box:{n:"🎁 Mystery Box",d:"เปิดทันที สุ่ม EXP Snack หรือ Rare Candy",p:160,box:1,category:"level"},boost:{n:"⚡ Training Boost",d:"XP สนามฝึก ×2 นาน 60 นาที",p:200,category:"level"},potion:{n:"🧪 Potion",d:"ใช้ใน Battle Arena ฟื้น HP 70",p:60,category:"battle"},super:{n:"💧 Super Potion",d:"ใช้ใน Battle Arena ฟื้น HP 140",p:130,category:"battle"},xatk:{n:"💥 X Attack",d:"ใช้ใน Battle Arena เพิ่มพลังโจมตี 1 ระดับ",p:100,category:"battle"},revive:{n:"💎 Revive",d:"ใช้ใน Battle Arena ชุบโปเกม่อนที่ล้มด้วย HP 50%",p:250,category:"battle"}};
 // Evolution stones and trade-evolution items available in the shop.
 const EVO_ITEMS={firestone:{n:"🔥 Fire Stone",d:"หินวิวัฒนาการธาตุไฟ",p:700,category:"evolution"},waterstone:{n:"💧 Water Stone",d:"หินวิวัฒนาการธาตุน้ำ",p:700,category:"evolution"},thunderstone:{n:"⚡ Thunder Stone",d:"หินวิวัฒนาการธาตุไฟฟ้า",p:700,category:"evolution"},leafstone:{n:"🍃 Leaf Stone",d:"หินวิวัฒนาการธาตุหญ้า",p:700,category:"evolution"},moonstone:{n:"🌙 Moon Stone",d:"หินวิวัฒนาการ",p:700,category:"evolution"},sunstone:{n:"☀️ Sun Stone",d:"หินวิวัฒนาการ",p:700,category:"evolution"},shiny_stone:{n:"✨ Shiny Stone",d:"หินวิวัฒนาการ",p:800,category:"evolution"},dusk_stone:{n:"🌑 Dusk Stone",d:"หินวิวัฒนาการ",p:800,category:"evolution"},dawn_stone:{n:"🌅 Dawn Stone",d:"หินวิวัฒนาการ",p:800,category:"evolution"},ice_stone:{n:"🧊 Ice Stone",d:"หินวิวัฒนาการ",p:800,category:"evolution"},oval_stone:{n:"🥚 Oval Stone",d:"ไอเท็มวิวัฒนาการ",p:600,category:"evolution"},kings_rock:{n:"👑 King's Rock",d:"ไอเท็มวิวัฒนาการ",p:850,category:"evolution"},metal_coat_evo:{n:"⚙️ Metal Coat",d:"ไอเท็มวิวัฒนาการ",p:850,category:"evolution"},dragon_scale:{n:"🐉 Dragon Scale",d:"ไอเท็มวิวัฒนาการ",p:850,category:"evolution"},upgrade:{n:"💿 Upgrade",d:"ไอเท็มวิวัฒนาการ",p:850,category:"evolution"},dubious_disc:{n:"📀 Dubious Disc",d:"ไอเท็มวิวัฒนาการ",p:850,category:"evolution"},protector:{n:"🛡️ Protector",d:"ไอเท็มวิวัฒนาการ",p:850,category:"evolution"},reaper_cloth:{n:"👻 Reaper Cloth",d:"ไอเท็มวิวัฒนาการ",p:850,category:"evolution"},sachet:{n:"🌸 Sachet",d:"ไอเท็มวิวัฒนาการ",p:850,category:"evolution"},whipped_cream:{n:"🍦 Whipped Dream",d:"ไอเท็มวิวัฒนาการ",p:850,category:"evolution"}};
@@ -3675,9 +3911,9 @@ const SHOP_ITEMS={...ITEMS,...EVO_ITEMS,...HELD_ITEMS,...SKILL_ITEMS};
 // Share the exact in-game catalog with the top-level admin panel. This publishes metadata only.
 try{const items=Object.entries(SHOP_ITEMS).map(([key,v])=>({key,name:String(v?.n||key),description:String(v?.d||''),category:String(v?.category||'other'),type:String(v?.move?.t||'')}));parent.PokemonAdminItemCatalog={schemaVersion:1,complete:true,total:items.length,items};parent.dispatchEvent(new parent.Event('pokemon-admin-item-catalog-ready'));}catch(e){console.warn('[Admin catalog] publish failed',e)}
 const PLACES=[{id:1,n:"🌿 ทุ่งหญ้าฝึก",rate:6,cost:0},{id:2,n:"⛰️ ถ้ำนักสู้",rate:18,cost:600},{id:3,n:"🏯 โดโจมาสเตอร์",rate:50,cost:4000}];
-let cardId=0,cardBack="game",pickP=0,cardInstanceId=null;
-const art=id=>`<img loading="lazy" decoding="async" fetchpriority="low" width="96" height="96" src="${fallbackSprite(id)}" onerror="this.onerror=null;this.src='${sprite(id)}'" alt="">`;
-const artHD=id=>`<img loading="eager" decoding="async" fetchpriority="high" src="${sprite(id)}" onerror="this.onerror=null;this.src='${fallbackSprite(id)}'" alt="">`;
+let cardId=0,cardBack="game",pickP=0,cardInstanceId=null,cardFormShiny=false;
+const art=(id,shiny=false)=>`<img loading="lazy" decoding="async" fetchpriority="low" width="96" height="96" src="${shiny?smallShinySprite(id):fallbackSprite(id)}" onerror="this.onerror=null;this.src='${shiny?shinyFallback(id):sprite(id)}'" alt="">`;
+const artHD=(id,shiny=false)=>`<img loading="eager" decoding="async" fetchpriority="high" src="${shiny?shinySprite(id):sprite(id)}" onerror="this.onerror=null;this.src='${shiny?shinyFallback(id):fallbackSprite(id)}'" alt="">`;
 function cleanCollectionInstances(speciesId){
  const api=window.PokemonInstanceRegistry;
  if(!api?.findBySpecies)return[];
@@ -4061,21 +4297,23 @@ function performEvolution(targetId,item,branchIndex=0,detailIndex=0){
  }catch(err){window.PokemonInstanceRegistry?.cancelQueuedEvolution?.();console.error('Evolution transaction failed',err);if(evolutionPersisted){drawCard('บันทึกวิวัฒนาการสำเร็จแล้ว แต่รีเฟรชหน้าจอไม่สมบูรณ์ กรุณาเปิดการ์ดโปเกมอนอีกครั้ง');}else{state.collection=rollback.collection;state.bag=rollback.bag;cardId=rollback.cardId;let rollbackOk=true;try{if(adventureBefore===null){if(window.pokemonGameStorage.removeItem(adventureKey)===false||window.pokemonGameStorage.getItem(adventureKey)!==null)rollbackOk=false;}else{if(window.pokemonGameStorage.setItem(adventureKey,adventureBefore)===false)rollbackOk=false;if(window.pokemonGameStorage.getItem(adventureKey)!==adventureBefore)rollbackOk=false;}}catch(restoreError){rollbackOk=false;console.error('Adventure rollback failed',restoreError);}drawCard(rollbackOk?'เกิดข้อผิดพลาด ระบบคืนข้อมูลก่อนวิวัฒนาการแล้ว กรุณาลองใหม่':'เกิดข้อผิดพลาด และยังยืนยันการคืนข้อมูล Adventure ไม่ได้ กรุณาอย่าปิดหน้าเว็บจนกว่าจะตรวจสอบเซฟ');}}
  finally{evoInProgress.delete(lock);}
 }
-function openCard(id,from){cardId=id;cardBack=from;cardInstanceId=null;showScreen("cardv");drawCard("")}
+function openCard(id,from,instanceId=null,isShiny=false){cardId=Number(id);cardBack=from;cardInstanceId=instanceId?String(instanceId):null;cardFormShiny=!!isShiny;showScreen("cardv");drawCard("")}
 function drawCard(msg){
- const id=cardId,c=state.collection[id];if(!c){showScreen(cardBack);return}
+ const id=cardId,preRecords=window.PokemonInstanceRegistry?.findBySpecies?.(Number(cardId),{collectionOwned:true})||[],c=state.collection[id]||{name:preRecords[0]?.name||("Pokémon #"+id),rarity:celestialIds.has(Number(id))?"Celestial":"Common",count:0,shinyCount:0};
  const allRecords=(()=>{try{return window.PokemonInstanceRegistry?.findBySpecies?.(Number(id),{collectionOwned:true})||[]}catch(_){return[]}})();
  const cleanRecords=allRecords.filter(r=>r&&!r.legacy?.requiresProfileResolution&&!r.legacy?.legacySharedProfile);
  let selectedRecord=cleanRecords.find(r=>String(r.instanceId)===String(cardInstanceId));
  if(!selectedRecord&&cleanRecords.length===1){selectedRecord=cleanRecords[0];cardInstanceId=String(selectedRecord.instanceId)}
  if(!selectedRecord&&cardInstanceId)cardInstanceId=null;
+ if(selectedRecord)cardFormShiny=!!selectedRecord.shiny;
+ const showingShiny=!!selectedRecord?.shiny||(!selectedRecord&&cardFormShiny);
  const exactProfile=selectedRecord?.collectionProgression||null,hasExact=!!selectedRecord;
  const selectedMoves=Array.isArray(exactProfile?.learnedMoves)?exactProfile.learnedMoves:(cleanRecords.length===1&&Array.isArray(c.learnedMoves)?c.learnedMoves:[]);
- const lv=hasExact?Math.max(1,Number(exactProfile.level)||1):null,cap=MAXLV,nd=hasExact?need(lv):0,t=tierOf(c),st=hasExact?Math.max(0,Number(exactProfile.star)||0):Math.max(0,Number(c.star)||0),pct=!hasExact?0:lv>=cap?100:Math.floor((Number(exactProfile.xp)||0)/nd*100),w=Object.entries(state.train).find(([,s])=>s.id==id),starMaterials=hasExact?(window.PokemonInstanceRegistry?.findBySpecies?.(Number(id),{collectionOwned:true})||[]).filter(r=>String(r.instanceId)!==String(cardInstanceId)&&!r.adventureLinked&&!r.legacy?.requiresProfileResolution&&!r.legacy?.legacySharedProfile):[],spare=starMaterials.length,cp=st+2,co=500*(st+1),held=hasExact?(exactProfile.heldItem||""):(cleanRecords.length===1?(c.heldItem||""):""),heldMeta=HELD_ITEMS[held],canApplyXP=hasExact&&lv<MAXLV;
+ const lv=hasExact?Math.max(1,Number(exactProfile.level)||1):null,cap=MAXLV,nd=hasExact?need(lv):0,t=tierOf(c,id),st=hasExact?Math.max(0,Number(exactProfile.star)||0):Math.max(0,Number(c.star)||0),pct=!hasExact?0:lv>=cap?100:Math.floor((Number(exactProfile.xp)||0)/nd*100),w=Object.entries(state.train).find(([,s])=>s.id==id),starMaterials=hasExact?(window.PokemonInstanceRegistry?.findBySpecies?.(Number(id),{collectionOwned:true})||[]).filter(r=>String(r.instanceId)!==String(cardInstanceId)&&!r.adventureLinked&&!r.legacy?.requiresProfileResolution&&!r.legacy?.legacySharedProfile):[],spare=starMaterials.length,cp=st+2,co=500*(st+1),held=hasExact?(exactProfile.heldItem||""):(cleanRecords.length===1?(c.heldItem||""):""),heldMeta=HELD_ITEMS[held],canApplyXP=hasExact&&lv<MAXLV,normalOwned=allRecords.length?allRecords.filter(r=>!r.shiny).length:Math.max(0,Number(c.count)||0),shinyOwned=allRecords.length?allRecords.filter(r=>!!r.shiny).length:Math.max(0,Number(c.shinyCount)||0);
  const instanceOptions=cleanRecords.map(r=>{const rp=r.collectionProgression||{},rlv=Math.max(1,Number(rp.level)||1);return `<option value="${esc(r.instanceId)}" ${selectedRecord&&String(selectedRecord.instanceId)===String(r.instanceId)?'selected':''}>Instance …${esc(String(r.instanceId).slice(-6))} · Lv.${rlv}${r.shiny?' · Shiny':''}</option>`}).join("");
  const instanceNotice=hasExact?'EXP และไอเท็มเลเวลจะใช้กับ Instance ที่เลือกเท่านั้น':allRecords.length?'ข้อมูลบางตัวเป็นข้อมูลสะสมแบบเก่าที่ยังระบุเลเวลรายตัวไม่ได้':'ยังไม่พบข้อมูล Instance ที่ยืนยันตัวตนแล้ว';
  const options=Object.entries(HELD_ITEMS).filter(([k])=>(state.bag[k]||0)>0).map(([k,v])=>`<option value="${k}">${v.n} · มี ${state.bag[k]}</option>`).join("");
- $("cardBody").innerHTML=`<section class="panel" style="text-align:center">${artHD(id).replace("<img","<img style='width:150px'")}<h2 style="text-transform:capitalize">${esc(c.name.replaceAll("-"," "))}</h2><span class="badge ${t.toLowerCase()}">${t}</span> <span class="pill">#${id} · x${c.count}</span><div style="color:#ffd166;font-size:20px;margin:6px">${"★".repeat(st)}${"☆".repeat(5-st)}</div>${hasExact?`<h3>Lv.${lv} / 100${lv>=100?" (MAX)":""}</h3><div class="pitybar"><i style="width:${pct}%"></i></div><div class="note">${lv>=100?"ถึงเลเวลสูงสุดแล้ว":"XP "+(Number(exactProfile.xp)||0)+" / "+nd} · โบนัสเลเวล +${((lv-1)*0.5).toFixed(1)}% (เลเวลละ 0.5% ทุกค่าสเตตัส) · โบนัสดาว +${(st*5)}% · พลังรวม ×${((1+(lv-1)*.005)*(1+st*.05)).toFixed(2)}</div>`:`<h3>ต้องเลือก Instance เพื่อดูเลเวลรายตัว</h3><div class="note">${instanceNotice}</div>`}${msg?`<div class="note" style="color:#ffd166">${msg}</div>`:""}${w?`<div class="note">🏋️ กำลังฝึกที่ ${PLACES.find(p=>p.id==w[0]).n}</div>`:""}</section>
+ $("cardBody").innerHTML=`<section class="panel ${showingShiny?"shiny-form":""}" style="text-align:center;position:relative">${artHD(id,showingShiny).replace("<img","<img style='width:150px'")}${showingShiny?'<span class="shiny-tag">✨ SHINY FORM</span>':''}<h2 style="text-transform:capitalize">${esc(c.name.replaceAll("-"," "))}</h2><span class="badge ${t.toLowerCase()}">${t}</span> <span class="pill">#${id} · ปกติ ×${normalOwned} · ✨ Shiny ×${shinyOwned}</span><div style="color:#ffd166;font-size:20px;margin:6px">${"★".repeat(st)}${"☆".repeat(5-st)}</div>${hasExact?`<h3>Lv.${lv} / 100${lv>=100?" (MAX)":""}</h3><div class="pitybar"><i style="width:${pct}%"></i></div><div class="note">${lv>=100?"ถึงเลเวลสูงสุดแล้ว":"XP "+(Number(exactProfile.xp)||0)+" / "+nd} · โบนัสเลเวล +${((lv-1)*0.5).toFixed(1)}% (เลเวลละ 0.5% ทุกค่าสเตตัส) · โบนัสดาว +${(st*5)}% · พลังรวม ×${((1+(lv-1)*.005)*(1+st*.05)).toFixed(2)}</div>`:`<h3>ต้องเลือก Instance เพื่อดูเลเวลรายตัว</h3><div class="note">${instanceNotice}</div>`}${msg?`<div class="note" style="color:#ffd166">${msg}</div>`:""}${w?`<div class="note">🏋️ กำลังฝึกที่ ${PLACES.find(p=>p.id==w[0]).n}</div>`:""}</section>
  <section class="panel"><label for="collectionInstanceChoice" style="display:block;font-weight:700;margin-bottom:7px">🎯 เลือกโปเกมอนรายตัวสำหรับ EXP / ไอเท็มเลเวล</label><select id="collectionInstanceChoice" style="width:100%"><option value="">${cleanRecords.length?'เลือก Instance...':'ไม่มี Instance ที่พร้อมใช้งาน'}</option>${instanceOptions}</select><div class="note">${instanceNotice}${allRecords.length>cleanRecords.length?` · มีข้อมูลเก่าที่ต้องตรวจสอบ ${allRecords.length-cleanRecords.length} Instance`:''}</div></section>
  <section class="panel" id="evolutionPanel"><h3>🧬 วิวัฒนาการ</h3><div class="note">กำลังโหลดข้อมูล...</div></section>
  <section class="equip-panel"><h3>🧰 อุปกรณ์ถือของโปเกม่อน</h3><p class="note" style="text-align:left;margin:4px 0 10px">สวมใส่ได้ครั้งละ 1 ชิ้น ไอเท็มที่สวมใส่จะเพิ่มค่าสถานะหรือความแรงท่าโจมตีใน Battle Arena</p><div class="equip-row"><div>${heldMeta?`<span class="equip-badge">กำลังถือ: ${heldMeta.n}</span><small style="display:block;color:#c4d5e8">${heldMeta.d}</small>`:'<span class="pill">ยังไม่ได้สวมใส่ไอเท็ม</span>'}<select id="heldItemChoice"><option value="">เลือกไอเท็มที่มีในกระเป๋า...</option>${options}</select></div><div class="actions" style="margin:0;justify-content:flex-start"><button data-equip="1" ${hasExact&&options?"":"disabled"}>สวมใส่</button><button class="secondary" data-unequip="1" ${hasExact&&held?"":"disabled"}>ถอดออก</button></div></div><div class="note" style="text-align:left">ไอเท็มสวมใส่ในกระเป๋า: ${Object.entries(HELD_ITEMS).reduce((n,[k])=>n+(state.bag[k]||0),0)} ชิ้น · <button class="secondary" data-go="bagView" style="padding:6px 10px;font-size:12px">เปิดกระเป๋าไอเท็ม</button> <button class="secondary" data-go="shop" style="padding:6px 10px;font-size:12px">ร้านค้า</button></div></section>
@@ -4314,41 +4552,64 @@ function renderInstanceCollectionPanel(){
  const api=window.PokemonInstanceRegistry,host=$("instanceCollectionList"),summary=$("instanceCollectionSummary");
  if(!host||!summary)return;
  if(!api||typeof api.getAll!=="function"){summary.textContent="ทะเบียนรายตัวยังไม่พร้อมใช้งาน";host.innerHTML="";return;}
- const q=($("instanceCollectionSearch")?.value||"").trim().toLowerCase();
+ const q=($("instanceCollectionSearch")?.value||"").trim().toLowerCase(),tier=$("wardrobeTier")?.value||"all";
  const all=api.getAll({collectionOwned:true});
- const filtered=all.filter(x=>!q||String(x.name||"").toLowerCase().includes(q)||String(x.speciesId).includes(q)||String(x.instanceId).toLowerCase().includes(q));
+ const filtered=all.filter(x=>{
+  const id=Number(x.speciesId),v=state.collection[id]||{rarity:celestialIds.has(id)?"Celestial":"Common"},rt=tierOf(v,id);
+  const tierOK=tier==="all"||(tier==="Shiny"?!!x.shiny:rt===tier);
+  return tierOK&&(!q||String(x.name||"").toLowerCase().includes(q)||String(x.speciesId).includes(q)||String(x.instanceId).toLowerCase().includes(q));
+ });
  const report=api.validate();
- summary.textContent=`ทะเบียน ${all.length} ตัว · แสดง ${filtered.length} ตัว · ${report.legacyRecords||0} ตัวมีข้อมูลเก่าที่ต้องตรวจสอบแยกรายตัว`;
- host.innerHTML=filtered.length?filtered.map(x=>{const c=x.collectionProgression||{},moves=(c.learnedMoves||[]).filter(Boolean).length,flags=[];if(x.legacy?.requiresProfileResolution)flags.push("ข้อมูลเดิมรวมหลายตัว");if(x.adventureLinked)flags.push("เชื่อม Adventure");return `<article class="inventory-item"><b>${esc(x.shiny?"✨ ":"")}${esc(x.name||("Pokémon #"+x.speciesId))} · #${x.speciesId}</b><small>Lv.${Math.max(1,Number(c.level)||1)} · EXP ${Math.max(0,Number(c.xp)||0)} · ${"★".repeat(Math.max(0,Math.min(5,Number(c.star)||0)))}</small><small>Instance ID: ${esc(x.instanceId)}</small><small>Nature: ${esc(c.nature||"ไม่ระบุ")} · ท่าที่บันทึก: ${moves}/4 · อุปกรณ์: ${esc(c.heldItem||"ไม่มี")}</small><small>${esc(flags.join(" · ")||"ข้อมูลรายตัว")}</small></article>`}).join(""):'<div class="inventory-empty">ไม่พบโปเกม่อนในทะเบียนตามคำค้นหา</div>';
+ summary.textContent=`ทะเบียน ${all.length} ตัว · แสดง ${filtered.length} ตัว${tier==="Shiny"?" · เฉพาะ Shiny":tier!=="all"?" · "+tier:""} · ${report.legacyRecords||0} ตัวมีข้อมูลเก่าที่ต้องตรวจสอบแยกรายตัว`;
+ host.innerHTML=filtered.length?filtered.map(x=>{const c=x.collectionProgression||{},moves=(c.learnedMoves||[]).filter(Boolean).length,flags=[];if(x.legacy?.requiresProfileResolution)flags.push("ข้อมูลเดิมรวมหลายตัว");if(x.adventureLinked)flags.push("เชื่อม Adventure");return `<article class="inventory-item ${x.shiny?"shiny-form":""}">${x.shiny?'<span class="shiny-tag">✨ SHINY</span>':''}<b>${esc(x.shiny?"✨ ":"")}${esc(x.name||("Pokémon #"+x.speciesId))} · #${x.speciesId}</b><small>Lv.${Math.max(1,Number(c.level)||1)} · EXP ${Math.max(0,Number(c.xp)||0)} · ${"★".repeat(Math.max(0,Math.min(5,Number(c.star)||0)))}</small><small>Instance ID: ${esc(x.instanceId)}</small><small>Nature: ${esc(c.nature||"ไม่ระบุ")} · ท่าที่บันทึก: ${moves}/4 · อุปกรณ์: ${esc(c.heldItem||"ไม่มี")}</small><small>${esc(flags.join(" · ")||"ข้อมูลรายตัว")}</small></article>`}).join(""):'<div class="inventory-empty">ไม่พบโปเกม่อนในทะเบียนตามตัวกรองหรือคำค้นหา</div>';
 }
 async function renderCollectionView(){
  const token=++wardrobeRenderToken;
  renderInstanceCollectionPanel();
- const q=($("wardrobeSearch")?.value||"").trim().toLowerCase(),tier=$("wardrobeTier")?.value||"all";
- const list=Object.entries(state.collection).filter(([id,v])=>(tier==="all"||tierOf(v)===tier)&&(!q||String(id)===q||String(v.name||"").toLowerCase().includes(q))).sort((a,b)=>(b[1].lv||1)-(a[1].lv||1));
- $("wardrobeCount").textContent=Object.keys(state.collection).length+" ตัว";
- $("wardrobeGrid").innerHTML=list.length?list.map(([id,v])=>{return `<div class="owned ${tierOf(v).toLowerCase()}" data-manage-card="${id}">${art(id)}<b>${esc(String(v.name||"Pokémon").replaceAll("-"," "))}</b><small>#${id} · Level / ดาว / อุปกรณ์ / ท่า แสดงแยกตาม Instance</small><div class="wc-statload" data-stat-card="${id}">กำลังคำนวณสเตตัส...</div><small class="wc-growth">ค่าสถานะคำนวณจากข้อมูล Instance รายตัว</small><span class="held-note">🧰 อุปกรณ์ถือแสดงแยกตาม Instance</span><small>📜 ท่าและ PP บันทึกแยกตาม Instance</small></div>`}).join(""):'<div class="inventory-empty">ยังไม่มีโปเกม่อนในคอลเลคชั่น หรือไม่พบคำค้นหา</div>';
+ const q=($("wardrobeSearch")?.value||"").trim().toLowerCase(),tier=$("wardrobeTier")?.value||"all",api=window.PokemonInstanceRegistry;
+ let records=[];
+ try{records=api?.getAll?.({collectionOwned:true})||[]}catch(_){records=[]}
+ const bySpecies=new Map();
+ records.forEach(rec=>{const id=Number(rec?.speciesId);if(!Number.isInteger(id)||id<1)return;if(!bySpecies.has(id))bySpecies.set(id,[]);bySpecies.get(id).push(rec);});
+ const ids=new Set([...Object.keys(state.collection).map(Number),...bySpecies.keys()]);
+ const cards=[];
+ for(const id of ids){
+  if(!Number.isInteger(id)||id<1)continue;
+  const source=state.collection[id]||{},speciesRecords=bySpecies.get(id)||[];
+  const v={...source,name:source.name||speciesRecords[0]?.name||("Pokémon #"+id),rarity:source.rarity||(celestialIds.has(id)?"Celestial":"Common")};
+  const cardTier=tierOf(v,id),normals=speciesRecords.filter(rec=>!rec.shiny),shinies=speciesRecords.filter(rec=>!!rec.shiny);
+  if(speciesRecords.length){
+   if(normals.length)cards.push({id,v,tier:cardTier,isShiny:false,instanceId:null,count:normals.length,sortLevel:Math.max(1,Number(normals[0]?.collectionProgression?.level)||Number(v.lv)||1)});
+   shinies.forEach(rec=>cards.push({id,v,tier:cardTier,isShiny:true,instanceId:rec.legacy?.requiresProfileResolution||rec.legacy?.legacySharedProfile?null:String(rec.instanceId||""),count:1,sortLevel:Math.max(1,Number(rec.collectionProgression?.level)||1)}));
+  }else{
+   const normalCount=Object.prototype.hasOwnProperty.call(source,"count")?Math.max(0,Number(source.count)||0):(Number(source.shinyCount)>0?0:1),shinyCount=Math.max(0,Number(source.shinyCount)||0);
+   if(normalCount)cards.push({id,v,tier:cardTier,isShiny:false,instanceId:null,count:normalCount,sortLevel:Math.max(1,Number(v.lv)||1)});
+   if(shinyCount)cards.push({id,v,tier:cardTier,isShiny:true,instanceId:null,count:shinyCount,sortLevel:Math.max(1,Number(v.lv)||1)});
+  }
+ }
+ const list=cards.filter(card=>(tier==="all"||(tier==="Shiny"?card.isShiny:card.tier===tier))&&(!q||String(card.id)===q||String(card.v.name||"").toLowerCase().includes(q))).sort((a,b)=>b.sortLevel-a.sortLevel||a.id-b.id||Number(a.isShiny)-Number(b.isShiny));
+ $("wardrobeCount").textContent=`${cards.length} รูปแบบ`;
+ $("wardrobeGrid").innerHTML=list.length?list.map((card,index)=>{const id=card.id,v=card.v;return `<div class="owned ${card.tier.toLowerCase()} ${card.isShiny?"shiny-form":""}" data-manage-card="${id}" data-instance-id="${esc(card.instanceId||"")}" data-shiny="${card.isShiny?"1":"0"}">${art(id,card.isShiny)}${card.isShiny?'<span class="shiny-tag">✨ SHINY</span>':''}<b>${card.isShiny?"✨ ":""}${esc(String(v.name||"Pokémon").replaceAll("-"," "))}</b><small>#${id} · ${card.tier}${card.isShiny?" · SHINY":""} · x${card.count}</small><div class="wc-statload" data-stat-card="${index}">กำลังคำนวณสเตตัส...</div><small class="wc-growth">ค่าสถานะคำนวณจากข้อมูล Instance รายตัว</small><span class="held-note">🧰 อุปกรณ์ถือแสดงแยกตาม Instance</span><small>📜 ท่าและ PP บันทึกแยกตาม Instance</small></div>`}).join(""):'<div class="inventory-empty">ยังไม่มีโปเกม่อนในคอลเลคชั่น หรือไม่พบคำค้นหา</div>';
  if(!list.length)return;
- // Load the shared CSV if this saved collection is opened before the catalog is initialized.
  if(!pokemonBaseStats.size){
-   try{await loadCatalog();}
-   catch(error){
-     if(token!==wardrobeRenderToken)return;
-     $("wardrobeGrid").querySelectorAll("[data-stat-card]").forEach(el=>el.textContent="โหลดฐานข้อมูลสเตตัสไม่สำเร็จ · ตรวจอินเทอร์เน็ตแล้วลองเปิดใหม่");
-     return;
-   }
+  try{await loadCatalog();}
+  catch(error){
+   if(token!==wardrobeRenderToken)return;
+   $("wardrobeGrid").querySelectorAll("[data-stat-card]").forEach(el=>el.textContent="โหลดฐานข้อมูลสเตตัสไม่สำเร็จ · ตรวจอินเทอร์เน็ตแล้วลองเปิดใหม่");
+   return;
+  }
  }
  if(token!==wardrobeRenderToken)return;
- // The base stats are already loaded as one indexed table; no per-Pokémon API calls are needed.
- for(const [id,v] of list){
-   if(token!==wardrobeRenderToken)return;
-   const target=$("wardrobeGrid").querySelector(`[data-stat-card="${id}"]`);
-   const base=pokemonBaseStats.get(Number(id));
-   const records=window.PokemonInstanceRegistry?.findBySpecies?.(Number(id),{collectionOwned:true})||[];
-   const exact=records.length===1&&!records[0].legacy?.requiresProfileResolution&&!records[0].legacy?.legacySharedProfile;
-   if(target&&base&&exact){const prog=records[0].collectionProgression||{};target.outerHTML=statMarkup(combatStatsFromBase(base,{...v,lv:prog.level,star:prog.star,heldItem:prog.heldItem,nature:prog.nature}));}
-   else if(target&&records.length>1)target.textContent=`มี ${records.length} Instance · ดู Nature และค่าสถานะแยกรายตัวในทะเบียน Instance`;
-   else if(target)target.textContent="ไม่พบข้อมูล Instance ที่ยืนยันแล้วสำหรับคำนวณสเตตัส";
+ for(let index=0;index<list.length;index++){
+  const card=list[index],id=card.id,v=card.v;
+  if(token!==wardrobeRenderToken)return;
+  const target=$("wardrobeGrid").querySelector(`[data-stat-card="${index}"]`),base=pokemonBaseStats.get(Number(id));
+  const chosen=card.instanceId?api?.get?.(String(card.instanceId)):null;
+  const recordsForCard=chosen?[chosen]:(api?.findBySpecies?.(Number(id),{collectionOwned:true})||[]).filter(rec=>!!rec.shiny===card.isShiny);
+  const exact=recordsForCard.length===1&&!recordsForCard[0].legacy?.requiresProfileResolution&&!recordsForCard[0].legacy?.legacySharedProfile;
+  if(target&&base&&exact){const prog=recordsForCard[0].collectionProgression||{};target.outerHTML=statMarkup(combatStatsFromBase(base,{...v,lv:prog.level,star:prog.star,heldItem:prog.heldItem,nature:prog.nature}));}
+  else if(target&&recordsForCard.length>1)target.textContent=`มี ${recordsForCard.length} Instance · ดู Nature และค่าสถานะแยกรายตัวในทะเบียน Instance`;
+  else if(target)target.textContent="ไม่พบข้อมูล Instance ที่ยืนยันแล้วสำหรับคำนวณสเตตัส";
  }
 }
 function renderBagView(){
@@ -4358,13 +4619,13 @@ function renderBagView(){
  $("bagSummary").textContent=`มีไอเท็มในกระเป๋า ${total} ชิ้น · สวมใส่อยู่ ${equipped} Instance`;
  $("itemInventoryGrid").innerHTML=rows.length?rows.map(([k,v])=>{const used=equippedRecords.filter(r=>r.collectionProgression.heldItem===k).length;return `<article class="inventory-item"><b>${v.n}</b><small>${v.d}</small><div class="qty">ในกระเป๋า: ${state.bag[k]||0}${v.category==="held"?` · สวมใส่อยู่: ${used} Instance`:""}</div>${v.category==="held"?'<small>ไปที่คอลเลคชั่นโปเกม่อนเพื่อเลือก Instance สำหรับสวมใส่หรือถอดออก</small>':''}</article>`}).join(""):'<div class="inventory-empty">กระเป๋ายังว่างอยู่ ไปซื้อไอเท็มได้ที่ร้านค้า</div>';
 }
-$("wardrobeGrid").addEventListener("click",e=>{const d=e.target.closest("[data-manage-card]");if(d)openCard(+d.dataset.manageCard,"collectionView")});
+$("wardrobeGrid").addEventListener("click",e=>{const d=e.target.closest("[data-manage-card]");if(d)openCard(+d.dataset.manageCard,"collectionView",d.dataset.instanceId||null,d.dataset.shiny==="1")});
 $("instanceCollectionSearch")?.addEventListener("input",renderInstanceCollectionPanel);
-window.addEventListener("pokemonInstanceRegistryReady",renderInstanceCollectionPanel);
+window.addEventListener("pokemonInstanceRegistryReady",()=>{render();renderInstanceCollectionPanel();renderCollectionView();});
 $("wardrobeSearch").addEventListener("input",renderCollectionView);$("wardrobeTier").addEventListener("change",renderCollectionView);
 $("shopSearch").addEventListener("input",renderShop);$("shopCategory").addEventListener("change",renderShop);$("shopSkillTypeFilter")?.addEventListener("change",renderShop);$("shopSkillPokemon")?.addEventListener("change",renderShop);
 $("itemInventoryGrid").addEventListener("click",e=>{const b=e.target.closest("[data-shop]" );if(b)showScreen("shop")});
-$("collection").addEventListener("click",e=>{const d=e.target.closest("[data-open]");if(d)openCard(+d.dataset.open,"game")});
+$("collection").addEventListener("click",e=>{const d=e.target.closest("[data-open]");if(d)openCard(+d.dataset.open,"game",d.dataset.instanceId||null,d.dataset.shiny==="1")});
 document.querySelectorAll("[data-back]").forEach(x=>x.addEventListener("click",()=>showScreen(x.dataset.back||"home")));
 $("openTrain").addEventListener("click",()=>showScreen("train"));
 $("openShop").addEventListener("click",()=>showScreen("shop"));
@@ -5100,7 +5361,7 @@ if(arenaCanvas) arenaCanvas.style.display="none";
 
 </style>
 <div class="bx">
-<h2>⚔️ POKÉMON BATTLE ARENA 3v3</h2><button id="bxSty" style="margin:0 0 8px;padding:7px 12px;border-radius:9px;border:1px solid #46467a;background:#2a2a52;color:#fff;font:inherit;font-size:13px"></button>
+<h2>⚔️ POKÉMON BATTLE ARENA 3v3</h2><div style="display:flex;gap:7px;flex-wrap:wrap;margin:0 0 8px"><button id="bxSty" style="padding:7px 12px;border-radius:9px;border:1px solid #46467a;background:#2a2a52;color:#fff;font:inherit;font-size:13px"></button><button id="bx3dToggle" type="button" aria-pressed="false" style="padding:7px 12px;border-radius:9px;border:1px solid #55eaff;background:#123b50;color:#fff;font:inherit;font-size:13px">🧊 เปิดโมเดล 3D</button></div><div id="bx3dStatus" role="status" aria-live="polite" style="display:none;margin:0 0 8px;color:#b8eaff;font-size:11px"></div>
 <div class="bxp" id="bxSet">
 <b>🎴 เลือกทีมต่อสู้ (สูงสุด 3 ตัว)</b> <small style="color:#b8b8d0">· ลำดับที่แตะ = ลำดับลงสนาม · กด ⓘ ดูธาตุที่ชนะ/แพ้</small>
 <div class="bx-tools"><input id="bxQ" placeholder="ค้นหาชื่อหรือเลขโปเกมอน" type="search"/><select id="bxSort"><option value="tier">หายากก่อน</option><option value="lv">เลเวลสูงก่อน</option></select></div>
@@ -5160,7 +5421,7 @@ if(arenaCanvas) arenaCanvas.style.display="none";
 (()=>{
 const root=document.getElementById('pba-app');if(!root||root.dataset.ready)return;root.dataset.ready='1';
 const $=id=>root.querySelector('#'+id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),R=(a,b)=>a+Math.random()*(b-a);
-const SAVE='pba_arena_save_v1',GK='pokemon_gacha_cards_v3',TIERS=['Mystical','Legend','Epic','Rare','Common'];
+const SAVE='pba_arena_save_v1',GK='pokemon_gacha_cards_v3',TIERS=['Celestial','Mystical','Legend','Epic','Rare','Common'],CELESTIAL_IDS=new Set([493,800,890,1024]);
 let stats={wins:0,losses:0};try{stats={...stats,...JSON.parse(window.pokemonGameStorage.getItem(SAVE)||'{}')}}catch(e){}
 const TC={normal:'#cfcfcf',fire:'#ff6a1a',water:'#2f8cff',electric:'#ffe44d',grass:'#4caf50',ice:'#7fe3ee',fighting:'#d03a2e',poison:'#b44bc0',ground:'#b8923a',flying:'#a8b8ff',psychic:'#ff5c9a',bug:'#9bbd1c',rock:'#b5a14a',ghost:'#8458c9',dragon:'#6f45ff',dark:'#6b5560',steel:'#a9b4c4',fairy:'#ff9ad0'};
 const MV={normal:[['Quick Attack',45],['Body Slam',85],['Hyper Beam',130]],fire:[['Ember',45],['Flamethrower',90]],water:[['Water Gun',45],['Hydro Pump',110]],electric:[['Thunder Shock',45],['Thunderbolt',90]],grass:[['Vine Whip',45],['Energy Ball',90]],ice:[['Ice Shard',45],['Ice Beam',90]],fighting:[['Karate Chop',50],['Close Combat',100]],poison:[['Acid',45],['Sludge Bomb',90]],ground:[['Mud Shot',55],['Earthquake',100]],flying:[['Gust',45],['Brave Bird',100]],psychic:[['Confusion',50],['Psychic',90]],bug:[['Bug Bite',55],['Bug Buzz',90]],rock:[['Rock Throw',50],['Stone Edge',100]],ghost:[['Shadow Sneak',45],['Shadow Ball',85]],dragon:[['Dragon Breath',60],['Dragon Pulse',90]],dark:[['Bite',60],['Dark Pulse',85]],steel:[['Metal Claw',50],['Flash Cannon',85]],fairy:[['Fairy Wind',45],['Moonblast',95]]};
@@ -5212,13 +5473,20 @@ function calc(a,d,mv){const moveType=normType(mv.t)||mv.t,ph=mv.moveClass==='ก
 const PERF_LOW=window.PK_PERF_LOW===true,REDUCE_MOTION=window.PK_REDUCE_MOTION===true;
 const FX_MAX_EDGE=PERF_LOW?340:480,MAX_PARTICLES=PERF_LOW?58:90,ANIM_FRAME_MS=PERF_LOW?54:42,PUPPET_SIZE=PERF_LOW?256:360;
 const cv=$('bxFx'),cx=cv.getContext('2d'),ar=$('bxAr');let parts=[],rings=[],bolts=[],slashes=[];
-const fit=()=>{const w=Math.max(1,ar.clientWidth),h=Math.max(1,ar.clientHeight),scale=Math.min(1,FX_MAX_EDGE/Math.max(w,h));cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);cv.style.width=w+'px';cv.style.height=h+'px';cx.setTransform(scale,0,0,scale,0,0)};addEventListener('resize',fit);
-const ctr=el=>{const a=ar.getBoundingClientRect(),b=el.getBoundingClientRect();return{x:b.left-a.left+b.width/2,y:b.top-a.top+b.height/2}};
+// Keep the effect canvas locked to the visible arena, including mobile rotation and layout changes.
+const fit=()=>{const r=ar.getBoundingClientRect(),w=Math.max(1,Math.round(r.width||ar.clientWidth)),h=Math.max(1,Math.round(r.height||ar.clientHeight)),scale=Math.min(1,FX_MAX_EDGE/Math.max(w,h)),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;parts=[];rings=[];bolts=[];slashes=[];}cv.style.left='0';cv.style.top='0';cv.style.width=w+'px';cv.style.height=h+'px';cx.setTransform(scale,0,0,scale,0,0)};
+addEventListener('resize',fit,{passive:true});
+if(typeof ResizeObserver!=='undefined'){const arenaRO=new ResizeObserver(fit);arenaRO.observe(ar);}
+if(window.visualViewport)window.visualViewport.addEventListener('resize',fit,{passive:true});
+const clampFx=(v,min,max)=>Math.max(min,Math.min(max,v));
+const safeFxPoint=p=>{const w=Math.max(1,ar.clientWidth),h=Math.max(1,ar.clientHeight);return{x:clampFx(p.x,10,Math.max(10,w-10)),y:clampFx(p.y,12,Math.max(12,h-18))}};
+// Anchor attacks to the upper body instead of the image-box centre, then clamp inside the stadium.
+const ctr=el=>{const a=ar.getBoundingClientRect(),b=el.getBoundingClientRect();return safeFxPoint({x:b.left-a.left+b.width*.5,y:b.top-a.top+b.height*.42})};
 /* ---- FX v2: เอนจินเอฟเฟกต์สมจริง (glow sprite + additive blend + ฟิสิกส์อนุภาค) ---- */
 const DS='drop-shadow(0 8px 6px #0008)',spr={};
 const glow=c=>spr[c]||(spr[c]=(()=>{const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#ffffff');r.addColorStop(.22,c);r.addColorStop(1,c+'00');g.fillStyle=r;g.fillRect(0,0,64,64);return k})());
 const mk=o=>Object.assign({x:0,y:0,vx:0,vy:0,a:0,l:30,s:8,g:0,d:1,gr:0,k:'g',r:0,vr:0,cs:['#ffffff']},o);
-const add=(o,n=1)=>{const room=Math.max(0,MAX_PARTICLES-parts.length);for(let i=0;i<Math.min(n,room);i++)parts.push(mk(typeof o==='function'?o(i):o))};
+const add=(o,n=1)=>{const room=Math.max(0,MAX_PARTICLES-parts.length),w=Math.max(1,ar.clientWidth),h=Math.max(1,ar.clientHeight);for(let i=0;i<Math.min(n,room);i++){const p=mk(typeof o==='function'?o(i):o),pad=Math.min(34,Math.max(8,(Number(p.s)||8)*.9));p.x=clampFx(p.x,pad,Math.max(pad,w-pad));p.y=clampFx(p.y,pad,Math.max(pad,h-pad));parts.push(p)}};
 const jag=(a,b,o,n)=>{if(!n)return[a,b];const m={x:(a.x+b.x)/2+R(-o,o),y:(a.y+b.y)/2+R(-o,o)};return jag(a,m,o/2,n-1).concat(jag(m,b,o/2,n-1).slice(1))};
 let last=performance.now(),fxFrame=0,fxLastDraw=0;
 (function loop(now){requestAnimationFrame(loop);if(document.hidden||!ar.getClientRects().length){last=now;return}if(now-fxLastDraw<ANIM_FRAME_MS)return;fxLastDraw=now;const dt=Math.min(3,(now-last)/16.7||1);last=now;cx.clearRect(0,0,cv.width,cv.height);
@@ -5302,9 +5570,14 @@ function charge(el,A,c,ms,sg){an(el,[{scale:'1 1',translate:'0 0',filter:DS},{sc
  return tl(ms,u=>{add(()=>{const a=R(0,6.28),rd=R(50,85)*(1-u*.3);return{x:A.x+Math.cos(a)*rd,y:A.y+Math.sin(a)*rd,vx:-Math.cos(a)*rd/16,vy:-Math.sin(a)*rd/16,l:16,s:R(3,6),cs:[c,'#ffffff']}},2);add({x:A.x,y:A.y,s:8+u*24,l:3,cs:['#ffffff',c]})})}
 function mouthPoint(el,center,playerSide){
  const r=el.getBoundingClientRect(),a=ar.getBoundingClientRect();
- // ภาพฝั่งผู้เล่นหันขวา ส่วนศัตรูหันซ้าย; จุดปล่อยไฟจึงอยู่ด้านหน้าของใบหน้า
- const dir=playerSide?1:-1;
- return {x:center.x+dir*r.width*.27,y:center.y-r.height*.17};
+ // Launch from the forward upper-body area; the origin is clamped to the visible playfield.
+ const x=r.left-a.left+r.width*(playerSide?.72:.28),y=r.top-a.top+r.height*.34;
+ return safeFxPoint({x,y});
+}
+function combatVisualElement(playerSide){
+ const is3D=$('bx3dLayer')?.style.display==='block';
+ if(is3D){const model=$(playerSide?'bx3dPlayer':'bx3dEnemy');if(model&&model.getBoundingClientRect().width>0)return model;}
+ return $(playerSide?'bxPl':'bxE');
 }
 async function shoot(t,A,B,big,attacker,playerSide){
  const S=attacker?mouthPoint(attacker,A,playerSide):A; // จุดปล่อยสกิลจากด้านหน้าช่วงบนของโปเกมอน; ท่าพ่นไฟตรงปาก
@@ -5365,7 +5638,7 @@ function arenaStatusImmune(target,status){const ts=(target.types||[]).map(normTy
 function arenaStatusProc(user,target,mv,effValue){if(target.hp<=0||effValue===0)return false;const engine=window.PokemonMoveEngine,meta=engine?.resolveMeta(mv)||mv,txt=String(meta.effect||'')+' '+String(meta.description||''),effects=engine?.secondaryEffects?.(mv)||[];let applied=false;for(const item of effects.filter(x=>x.kind==='stat-change')){if(!engine.effectSucceeds(mv,txt,Math.random,'stat-change'))continue;const receiver=item.target==='user'?user:target,key=({'special-attack':'spa','special-defense':'spd',atk:'atk',def:'def',speed:'spe',accuracy:'accuracy',evasion:'evasion'})[String(item.stat||'').toLowerCase()];if(!receiver||!key)continue;receiver.stages=receiver.stages||{};const before=Number(receiver.stages[key])||0,after=Math.max(-6,Math.min(6,before+Number(item.stages||0)));if(after!==before){receiver.stages[key]=after;applied=true;}}const statusEffects=effects.filter(x=>x.kind==='status'||x.kind==='random-status');let status=null;if(statusEffects.length){if(!target.status)for(const item of statusEffects){if(!engine.effectSucceeds(mv,txt,Math.random,'status'))continue;const choices=item.statuses||[item.status];status=choices[Math.floor(Math.random()*choices.length)];break;}}else if(!target.status){status=arenaStatusFromMove(mv);const guaranteed=/\b(?:burns?|paralyzes?|poisons?|badly poisons?|freezes?|puts? .*to sleep) the target\b/i.test(txt);const roll=engine?.effectSucceeds?.(mv,txt,Math.random,'status')||false;if(!guaranteed&&!roll)status=null;}if(status&&!arenaStatusImmune(target,status)){target.status=status;target.statusTurns=status==='sleep'?2:0;applied=true;}return applied;}
 function arenaStatusTurn(mon){if(!mon||mon.hp<=0||!mon.status)return false;const s=mon.status;if(s==='flinch'){mon.status=null;mon.statusTurns=0;return true;}if(s==='sleep'){mon.statusTurns=Math.max(0,(mon.statusTurns||2)-1);if(mon.statusTurns===0){mon.status=null;return false;}return true;}if(s==='freeze'){if(Math.random()<.2){mon.status=null;return false;}return true;}if(s==='paralysis'&&Math.random()<.25)return true;return false;}
 function arenaStatusResidual(mon){if(!mon||mon.hp<=0)return 0;const s=mon.status;if(s==='burn'||s==='poison'||s==='badly-poisoned'){const n=Math.max(1,Math.floor(mon.max/16));mon.hp=Math.max(0,mon.hp-n);return n;}return 0;}
-async function use(a,d,mv,ip){const as=$(ip?'bxPl':'bxE'),ds=$(ip?'bxE':'bxPl'),big=mv.p>=110,t=mv.t,c=TC[t]||'#ffffff';if(arenaStatusTurn(a)){say(`<b>${esc(a.n)}</b> ไม่สามารถขยับได้จากสถานะ ${esc(a.status)}!`);await sleep(500);return}if(Number(mv.pp)<=0){say(esc(mv.n)+' ไม่มี PP เหลือแล้ว');return}const moveMeta=window.PokemonMoveEngine?.resolveMeta(mv)||mv,accuracyInfo=window.PokemonMoveEngine?.accuracy(mv,{weather:window.__pbaWeather||''})||{value:null,guaranteedHit:false},rawAccuracy=moveMeta?.accuracy??mv.accuracy,moveAccuracy=accuracyInfo.value??((rawAccuracy==null||rawAccuracy===''||rawAccuracy==='ไม่มีข้อมูล'||rawAccuracy==='—')?null:Number(rawAccuracy)),guaranteedHit=!!accuracyInfo.guaranteedHit;if(!(Number.isFinite(Number(mv.p))&&Number(mv.p)>0)){say(esc(mv.n)+' ไม่มีข้อมูล Power ที่รองรับ จึงไม่คำนวณความเสียหายแบบเดาสุ่ม');await sleep(650);return}if(!guaranteedHit&&(!Number.isFinite(moveAccuracy)||moveAccuracy<0||moveAccuracy>100)){say(`${ip?'':'ศัตรู '}<b>${esc(a.n)}</b> ใช้ <b>${esc(mv.n)}</b> ไม่ได้ เนื่องจากไม่มีข้อมูล Accuracy ที่ถูกต้อง`);await sleep(650);return}mv.pp--;if(ip&&a.instanceId&&mv.masterId){const rec=window.PokemonInstanceRegistry?.get?.(String(a.instanceId)),savedMoves=rec?.collectionProgression?.learnedMoves||[];const nextMoves=savedMoves.map(x=>x&&(String(x.masterId||x.id)===String(mv.masterId)?{...x,remainingPP:Math.max(0,mv.pp)}:x));window.PokemonInstanceRegistry?.setInstanceMoves?.(String(a.instanceId),nextMoves);}
+async function use(a,d,mv,ip){const as=combatVisualElement(!!ip),ds=combatVisualElement(!ip),big=mv.p>=110,t=mv.t,c=TC[t]||'#ffffff';if(arenaStatusTurn(a)){say(`<b>${esc(a.n)}</b> ไม่สามารถขยับได้จากสถานะ ${esc(a.status)}!`);await sleep(500);return}if(Number(mv.pp)<=0){say(esc(mv.n)+' ไม่มี PP เหลือแล้ว');return}const moveMeta=window.PokemonMoveEngine?.resolveMeta(mv)||mv,accuracyInfo=window.PokemonMoveEngine?.accuracy(mv,{weather:window.__pbaWeather||''})||{value:null,guaranteedHit:false},rawAccuracy=moveMeta?.accuracy??mv.accuracy,moveAccuracy=accuracyInfo.value??((rawAccuracy==null||rawAccuracy===''||rawAccuracy==='ไม่มีข้อมูล'||rawAccuracy==='—')?null:Number(rawAccuracy)),guaranteedHit=!!accuracyInfo.guaranteedHit;if(!(Number.isFinite(Number(mv.p))&&Number(mv.p)>0)){say(esc(mv.n)+' ไม่มีข้อมูล Power ที่รองรับ จึงไม่คำนวณความเสียหายแบบเดาสุ่ม');await sleep(650);return}if(!guaranteedHit&&(!Number.isFinite(moveAccuracy)||moveAccuracy<0||moveAccuracy>100)){say(`${ip?'':'ศัตรู '}<b>${esc(a.n)}</b> ใช้ <b>${esc(mv.n)}</b> ไม่ได้ เนื่องจากไม่มีข้อมูล Accuracy ที่ถูกต้อง`);await sleep(650);return}mv.pp--;if(ip&&a.instanceId&&mv.masterId){const rec=window.PokemonInstanceRegistry?.get?.(String(a.instanceId)),savedMoves=rec?.collectionProgression?.learnedMoves||[];const nextMoves=savedMoves.map(x=>x&&(String(x.masterId||x.id)===String(mv.masterId)?{...x,remainingPP:Math.max(0,mv.pp)}:x));window.PokemonInstanceRegistry?.setInstanceMoves?.(String(a.instanceId),nextMoves);}
  if(!guaranteedHit&&Number.isFinite(moveAccuracy)&&Math.random()*100>=moveAccuracy){const crash=window.PokemonMoveEngine?.missRecoilFraction?.(mv)||0;if(crash>0){const recoil=Math.max(1,Math.round(a.max*crash));a.hp=Math.max(0,a.hp-recoil);ui();say(`${esc(mv.n)} พลาดเป้า! ผู้ใช้ได้รับความเสียหายสะท้อน ${recoil} HP`);}else say(`${ip?'':'ศัตรู '}<b>${esc(a.n)}</b> ใช้ <b>${esc(mv.n)}</b> แต่โจมตีพลาด!`);await sleep(650);return}
  say(`${ip?'':'ศัตรู '}<b>${esc(a.n)}</b> ใช้ <b>${esc(mv.n)}</b>!`);if(mv.p>=90)banner(mv.n.toUpperCase(),c);
  const r=calc(a,d,mv),A=ctr(as),B=ctr(ds),ang=Math.atan2(B.y-A.y,B.x-A.x),sg=B.x>=A.x?1:-1,pow=Math.min(1,r.d/d.max*2.5+(r.cr?.25:0));
@@ -5381,7 +5654,7 @@ async function use(a,d,mv,ip){const as=$(ip?'bxPl':'bxE'),ds=$(ip?'bxE':'bxPl'),
  const n=document.createElement('div');n.className='bxdm';n.textContent='-'+r.d;n.style.left=B.x-20+'px';n.style.top=B.y-50+'px';if(r.cr||r.e>1){n.style.fontSize='34px';n.style.color=r.e>1?'#ffd76b':'#fff'}ar.appendChild(n);setTimeout(()=>n.remove(),1100);
  await sleep(big?150:90);await back();kick(as,-sg,.6);
  say(`${r.cr?'🎯 โจมตีจุดสำคัญ! ':''}${r.e>1?'🔥 ได้ผลดีมาก! ':r.e<1?'💧 ได้ผลน้อย... ':''}<b>${effLabel(r.e)}</b> · ทำดาเมจ <b>${r.d}</b>${statusApplied?(d.status?' · เป้าหมายติดสถานะ '+esc(d.status):' · มีผลต่อค่าสเตตัส'):''}`);await sleep(950)}
-async function faint(ip){const m=ip?P[pi]:E[ei],s=$(ip?'bxPl':'bxE'),sg=ip?-1:1;say(`<b>${esc(m.n)}</b> ล้มลงแล้ว!`);window.pkSfx&&pkSfx.faint();
+async function faint(ip){const m=ip?P[pi]:E[ei],s=combatVisualElement(!!ip),sg=ip?-1:1;say(`<b>${esc(m.n)}</b> ล้มลงแล้ว!`);window.pkSfx&&pkSfx.faint();
  const o=s.animate([{translate:'0 0',rotate:'0deg',scale:'1 1',opacity:1,filter:DS},{translate:'0 8px',rotate:`${sg*6}deg`,scale:'1.05 .9',opacity:1,filter:`brightness(2.5) ${DS}`,offset:.2},{translate:'0 46px',rotate:`${sg*22}deg`,scale:'.8 .55',opacity:0,filter:`brightness(.4) grayscale(1) ${DS}`}],{duration:900,easing:'ease-in',fill:'forwards'});
  add(()=>({x:ctr(s).x+R(-30,30),y:ctr(s).y+R(10,40),vy:R(-1.2,-.3),l:45,s:R(14,24),gr:1,k:'m',cs:['#d8cfb8']}),8);
  await o.finished.catch(()=>{});s.style.transition='none';s.classList.add('bxf');o.cancel();await sleep(250);s.classList.remove('bxf');void s.offsetWidth;s.style.transition=''}
@@ -5427,7 +5700,7 @@ function owned(){
    const id=Number(rec.speciesId),v=collection[id]||{},p=rec.collectionProgression||{};
    const copies=records.filter(x=>Number(x.speciesId)===id).length,single=copies===1;
    const moves=Array.isArray(p.learnedMoves)?p.learnedMoves:(single&&Array.isArray(v.learnedMoves)?v.learnedMoves:[]);
-   return {instanceId:String(rec.instanceId),id,name:rec.name||v.name||('Pokémon #'+id),shiny:!!rec.shiny,tier:TIERS.includes(v.rarity)?v.rarity:({Legendary:'Legend',Mythical:'Mystical'}[v.rarity]||'Common'),lv:Math.max(1,Number(p.level)||1),star:Math.max(0,Number(p.star??(single?v.star:0))||0),nature:p.nature||null,item:p.heldItem??(single?v.heldItem||'':''),learnedMoves:moves,skillCount:moves.filter(Boolean).length};
+   return {instanceId:String(rec.instanceId),id,name:rec.name||v.name||('Pokémon #'+id),shiny:!!rec.shiny,tier:CELESTIAL_IDS.has(id)?'Celestial':TIERS.includes(v.rarity)?v.rarity:({Legendary:'Legend',Mythical:'Mystical'}[v.rarity]||'Common'),lv:Math.max(1,Number(p.level)||1),star:Math.max(0,Number(p.star??(single?v.star:0))||0),nature:p.nature||null,item:p.heldItem??(single?v.heldItem||'':''),learnedMoves:moves,skillCount:moves.filter(Boolean).length};
   }).sort((a,b)=>TIERS.indexOf(a.tier)-TIERS.indexOf(b.tier)||a.id-b.id||a.instanceId.localeCompare(b.instanceId));
  }catch(e){console.warn('[Battle Arena] Instance picker could not load',e);return[]}
 }
@@ -6645,7 +6918,7 @@ return{url,identity}})();
 (()=>{
 const S=window.pokemonGameStorage,ME=window.__pokemonLoadedUser||'guest',GK='pokemon_gacha_cards_v3',EK='pmc_complete_v4';
 const KEYS=[EK,'pmc_daily_v4','ptc_collection_v1','ptc_free_pack_date','pba_arena_save_v1',GK,'pokemon_expeditions_v1','pokemon_adventure_kanto_v1','pmg_beginner_v1','pgx_daily_v1'];
-const RS={Common:1,Rare:2,Epic:3,Legend:4,Mystical:5};
+const RS={Common:1,Rare:2,Epic:3,Legend:4,Mystical:5,Celestial:6};
 const $=i=>document.getElementById(i),P=$('ol-p');
 const rd=k=>{try{return JSON.parse(S.getItem(k)||'{}')||{}}catch(e){return{}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6741,7 +7014,7 @@ async fight(silent=false){
     if(list.length<4){for(const m of (catalog?.moves||[])){if(Number(m.power)>0&&Number(m.accuracy)>0&&!list.some(x=>x.id===m.id))list.push(m);if(list.length>=4)break;}}
     return list.slice(0,4).map(m=>({id:Number(m.id),name:String(m.name||'Move'),type:String(m.type||'ปกติ'),kind:String(m.class||'กายภาพ'),power:Math.max(10,Math.min(250,Number(m.power)||40)),accuracy:Math.max(1,Math.min(100,Number(m.accuracy)||100))}));
   };
-  const makeTeam=ids=>ids.map(id=>{const rec=owned.find(x=>String(x.instanceId)===String(id));if(!rec)return null;const level=Math.max(1,Math.min(100,Number(rec.collectionProgression?.level)||1)),star=Math.max(0,Math.min(5,Number(rec.collectionProgression?.star)||0)),rarity=String(collection[String(rec.speciesId)]?.rarity||'Common'),tierBonus=({Common:0,Rare:5,Epic:10,Legend:16,Mystical:22,Legendary:16,Mythical:22}[rarity]||0);const maxHp=Math.floor(48+level*2.6+star*7+tierBonus);return{instanceId:String(rec.instanceId),speciesId:Number(rec.speciesId),name:String(rec.name||'Pokémon'),shiny:!!rec.shiny,level,star,maxHp,atk:Math.floor(22+level*1.55+star*3+tierBonus),def:Math.floor(22+level*1.25+star*3+tierBonus),spa:Math.floor(22+level*1.5+star*3+tierBonus),spd:Math.floor(22+level*1.25+star*3+tierBonus),spe:Math.floor(20+level*1.45+star*2+tierBonus),moves:movesFor(rec)};}).filter(Boolean);
+  const makeTeam=ids=>ids.map(id=>{const rec=owned.find(x=>String(x.instanceId)===String(id));if(!rec)return null;const level=Math.max(1,Math.min(100,Number(rec.collectionProgression?.level)||1)),star=Math.max(0,Math.min(5,Number(rec.collectionProgression?.star)||0)),rarity=CELESTIAL_IDS.has(Number(rec.speciesId))?'Celestial':String(collection[String(rec.speciesId)]?.rarity||'Common'),tierBonus=({Common:0,Rare:5,Epic:10,Legend:16,Mystical:22,Celestial:28,Legendary:16,Mythical:22}[rarity]||0);const maxHp=Math.floor(48+level*2.6+star*7+tierBonus);return{instanceId:String(rec.instanceId),speciesId:Number(rec.speciesId),name:String(rec.name||'Pokémon'),shiny:!!rec.shiny,level,star,maxHp,atk:Math.floor(22+level*1.55+star*3+tierBonus),def:Math.floor(22+level*1.25+star*3+tierBonus),spa:Math.floor(22+level*1.5+star*3+tierBonus),spd:Math.floor(22+level*1.25+star*3+tierBonus),spe:Math.floor(20+level*1.45+star*2+tierBonus),moves:movesFor(rec)};}).filter(Boolean);
   const teamPicker=(id='bt-team')=>{
     if(!owned.length)return '<p class="ol-r">คุณยังไม่มี Pokémon Instance ใน Collection ต้องเปิดคลังโปเกมอนและมีโปเกมอนอย่างน้อย 1 ตัวก่อน</p>';
     const opts=owned.map((x,i)=>`<option value="${escV(x.instanceId)}" ${i<Math.min(3,owned.length)?'selected':''}>${escV(x.name)} · Lv.${Number(x.collectionProgression?.level)||1}${x.shiny?' ✨':''}</option>`).join('');
@@ -6827,7 +7100,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
   const ITEM_CATEGORY_LABELS={level:'ฝึกและเพิ่มเลเวล',battle:'ยาและไอเท็มต่อสู้',evolution:'ไอเท็มวิวัฒนาการ',held:'อุปกรณ์ถือ',skills:'คัมภีร์สกิลทุกธาตุ',other:'ไอเท็มอื่น ๆ'};
   function refreshItemCatalog(){let catalog=window.PokemonAdminItemCatalog;if(!catalog?.complete||!Array.isArray(catalog.items)){const frame=document.getElementById('gacha-frame');try{catalog=frame?.contentWindow?.PokemonAdminItemCatalog||catalog;}catch(_){}}if(catalog?.complete&&Array.isArray(catalog.items)){for(const key of Object.keys(ITEMS))delete ITEMS[key];for(const key of Object.keys(ITEM_META))delete ITEM_META[key];for(const entry of catalog.items){if(!entry||typeof entry.key!=='string'||!/^[a-z0-9_]{1,90}$/i.test(entry.key))continue;const category=ITEM_CATEGORY_LABELS[entry.category]?entry.category:'other',name=String(entry.name||entry.key).slice(0,160);ITEMS[entry.key]=name;ITEM_META[entry.key]={category,name,type:String(entry.type||''),description:String(entry.description||'').slice(0,500)};}}else{const moves=window.PokemonMasterMoveCatalog?.moves;if(Array.isArray(moves)){for(const move of moves){const key='master_tm_'+Number(move.id);if(!/^master_tm_\d+$/.test(key))continue;const name='📜 TM · '+String(move.name||('Move '+move.id));ITEMS[key]=name;ITEM_META[key]={category:'skills',name,type:String(move.type||''),description:String(move.effect||'')};}}}return catalog?.complete===true&&Array.isArray(catalog.items)?{complete:true,total:catalog.total||catalog.items.length,count:catalog.items.length}:{complete:false,total:0,count:Object.keys(ITEMS).length};}
   function ensureItemCatalog(){const result=refreshItemCatalog();if(!result.complete){const frame=document.getElementById('gacha-frame');if(frame)frame.loading='eager';}return result;}
-  const RARS = ["Common", "Rare", "Epic", "Legend", "Mystical"];
+  const RARS = ["Common", "Rare", "Epic", "Legend", "Mystical", "Celestial"];
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const $ = id => document.getElementById(id);
   const scrim = $("adm-scrim"), card = $("adm-card");
@@ -7143,7 +7416,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
     setTimeout(() => { const c = $("adm-code"); if (c) c.focus(); }, 50);
   }
 
-  const rarOpts = '<option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option>';
+  const rarOpts = '<option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option><option>Celestial</option>';
   const itemOpts = (search='',category='all') => {refreshItemCatalog();const q=String(search||'').trim().toLowerCase(),groups={};for(const [id,n] of Object.entries(ITEMS)){const meta=ITEM_META[id]||{category:'other',name:n},cat=meta.category||'other';if(category!=='all'&&category!==cat)continue;if(q&&!([id,meta.name||n,meta.description||'',meta.type||''].join(' ').toLowerCase().includes(q)))continue;(groups[cat] ||= []).push([id,meta.name||n]);}return Object.entries(ITEM_CATEGORY_LABELS).map(([cat,label])=>groups[cat]?.length?`<optgroup label="${label} (${groups[cat].length})">${groups[cat].sort((a,b)=>a[1].localeCompare(b[1],'th')).map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join('')}</optgroup>`:'').join('');};
   function renderAdminItemOptions(){const sel=$('adm-item');if(!sel)return;const previous=sel.value;sel.innerHTML=itemOpts($('adm-item-search')?.value||'',$('adm-item-cat')?.value||'all');if([...sel.options].some(o=>o.value===previous))sel.value=previous;const catalog=ensureItemCatalog(),count=$('adm-item-count');if(count)count.textContent=catalog.complete?`${catalog.count}/${catalog.total} ไอเท็มจากร้านค้า`:`กำลังโหลดคลังเต็ม · รายการชั่วคราว ${Object.keys(ITEMS).length} ชิ้น`;}
   window.addEventListener('pokemon-admin-item-catalog-ready',()=>{refreshItemCatalog();renderAdminItemOptions();if(typeof claimGifts==='function')claimGifts();});
@@ -8155,4 +8428,55 @@ html.cf-perf-low #pmc-app::before,html.cf-perf-low #pokedex::before,
 html.cf-perf-low #pba-app::before,html.cf-perf-low #expedition-hub::before,
 html.cf-perf-low #adventure::before{animation-duration:11s!important}
 @media(prefers-reduced-motion:reduce){body::after{animation:none!important;will-change:auto!important}#pmc-app::before,#pokedex::before,#pba-app::before,#expedition-hub::before,#adventure::before{animation:none!important}}
-</style>\n
+</style>\n\n<script id="pokemon-master-3d-loader">
+// Optional 3D Arena models. If WebGL, network access, or an individual model fails,
+// the original animated 2D artwork remains visible and battles continue normally.
+(()=>{
+ const $=id=>document.getElementById(id);
+ const toggle=$('bx3dToggle'),layer=$('bx3dLayer'),status=$('bx3dStatus');
+ if(!toggle||!layer)return;
+ let enabled=false,requestToken=0,loadedPlayer=null,loadedEnemy=null;
+ const modelUrls=id=>[
+  `https://cdn.jsdelivr.net/gh/Pokemon-3D-api/assets@main/models/opt/regular/${Number(id)}.glb`,
+  `https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/${Number(id)}.glb`
+ ];
+ const setStatus=(msg,show=true)=>{if(status){status.textContent=msg;status.style.display=show?'block':'none'}};
+ const showSprites=()=>{layer.style.display='none';['bxE','bxPl'].forEach(id=>$(id)?.classList.remove('bx3d-hidden'))};
+ const loadOne=(viewer,id,token)=>new Promise(resolve=>{
+  if(!viewer||!Number.isInteger(Number(id))||Number(id)<1){resolve(false);return;}
+  let settled=false,attempt=0,timer=null;
+  const finish=ok=>{if(settled)return;settled=true;if(timer)clearTimeout(timer);viewer.removeEventListener('load',onLoad);viewer.removeEventListener('error',onError);resolve(ok)};
+  const onLoad=()=>finish(true);
+  const onError=()=>{if(token!==requestToken){finish(false);return;}if(attempt<2){if(timer)clearTimeout(timer);viewer.src=modelUrls(id)[attempt++];timer=setTimeout(()=>finish(false),14000);}else finish(false);};
+  viewer.addEventListener('load',onLoad);viewer.addEventListener('error',onError);
+  viewer.setAttribute('camera-controls','');viewer.setAttribute('auto-rotate','');viewer.setAttribute('interaction-prompt','none');
+  viewer.setAttribute('camera-orbit','0deg 75deg 2.8m');viewer.setAttribute('shadow-intensity','1');viewer.setAttribute('exposure','1.05');
+  viewer.src=modelUrls(id)[attempt++];timer=setTimeout(()=>finish(false),14000);
+ });
+ async function sync(player,enemy){
+  if(!enabled||!player||!enemy)return;
+  const pId=Number(player.id),eId=Number(enemy.id);
+  if(loadedPlayer===pId&&loadedEnemy===eId&&$('bx3dPlayer')?.loaded&&$('bx3dEnemy')?.loaded){layer.style.display='block';$('bxE')?.classList.add('bx3d-hidden');$('bxPl')?.classList.add('bx3d-hidden');return;}
+  const token=++requestToken;loadedPlayer=null;loadedEnemy=null;setStatus('กำลังโหลดโมเดล 3D…');
+  try{
+   if(window.customElements?.whenDefined)await Promise.race([customElements.whenDefined('model-viewer'),new Promise(r=>setTimeout(r,8000))]);
+   if(token!==requestToken||!enabled)return;
+   const a=loadOne($('bx3dPlayer'),pId,token),b=loadOne($('bx3dEnemy'),eId,token);
+   const results=await Promise.all([a,b]);
+   if(token!==requestToken||!enabled)return;
+   if(results.every(Boolean)){
+    loadedPlayer=pId;loadedEnemy=eId;layer.style.display='block';$('bxE')?.classList.add('bx3d-hidden');$('bxPl')?.classList.add('bx3d-hidden');
+    setStatus('โมเดล 3D พร้อมใช้งาน · ลากเพื่อหมุน / ใช้นิ้วซูม');
+   }else{showSprites();setStatus('โมเดลบางตัวโหลดไม่ได้ จึงกลับไปใช้ภาพโปเกมอนปกติ');}
+  }catch(_){showSprites();setStatus('โหลดโมเดล 3D ไม่สำเร็จ จะแสดงภาพปกติแทน');}
+ }
+ toggle.addEventListener('click',()=>{
+  enabled=!enabled;toggle.setAttribute('aria-pressed',String(enabled));toggle.textContent=enabled?'🖼️ กลับไปใช้ภาพปกติ':'🧊 เปิดโมเดล 3D';
+  if(!enabled){requestToken++;loadedPlayer=null;loadedEnemy=null;showSprites();setStatus('',false);return;}
+  const p=window.__pbaCurrentPlayer,e=window.__pbaCurrentEnemy;
+  if(p&&e)sync(p,e);else setStatus('เลือกทีมและเริ่มการต่อสู้ก่อน เพื่อโหลดโมเดล 3D');
+ });
+ window.pbaSync3D=sync;
+})();
+</script>
+
