@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <!-- Ultimate Production: level cap 100, instance-safe Pokémon sale, Pokédex, online trade/rank, quests, backup/restore, PvP 6v6. -->
 
-<!-- Pokémon Master v68: Arena enemy star bonus is capped at ×1.0 of your team's average (fixes Diamond/Master where more stars made you lose more); carries forward v67: Arena Rank ladder (Bronze→Master) — higher rank = smarter AI loadout, fewer blunders, more items, stronger star bonuses; carries forward v66: Arena AI gets team-average star bonuses, picks its own held item + nature from the full pool by analysing your team, uses Potion/Super Potion/X Attack, and pauses to think each turn; carries forward v65:  Pokédex starts instantly (embedded species list, no click needed), local generation filter, cached gacha catalog, sharp full-resolution 3D models with a lazy-loaded viewer; carries forward v64 smooth Arena sprite idle motion; carries forward v63 Arena level balance and tactical AI, v62 fair per-slot Arena level scaling, legacy Instance resolution, and unified 5-slot star rendering. -->
+<!-- Pokémon Master Arena v74: sequential low-memory 3D loading + per-side HD fallback. <!-- Previous: facing+detail update v73:  Arena enemy star bonus is capped at ×1.0 of your team's average (fixes Diamond/Master where more stars made you lose more); carries forward v67: Arena Rank ladder (Bronze→Master) — higher rank = smarter AI loadout, fewer blunders, more items, stronger star bonuses; carries forward v66: Arena AI gets team-average star bonuses, picks its own held item + nature from the full pool by analysing your team, uses Potion/Super Potion/X Attack, and pauses to think each turn; carries forward v65:  Pokédex starts instantly (embedded species list, no click needed), local generation filter, cached gacha catalog, sharp full-resolution 3D models with a lazy-loaded viewer; carries forward v64 smooth Arena sprite idle motion; carries forward v63 Arena level balance and tactical AI, v62 fair per-slot Arena level scaling, legacy Instance resolution, and unified 5-slot star rendering. -->
 <html lang="th">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="#15152a" name="theme-color"/>
-<meta name="app-version" content="72"/>
+<meta name="app-version" content="78"/>
 <link href="https://cdn.jsdelivr.net" rel="dns-prefetch"/>
 <link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
 <link href="https://raw.githubusercontent.com" rel="dns-prefetch"/>
@@ -3503,13 +3503,13 @@ input{border-color:#4b6792;box-shadow:0 1px 0 #ffffff0c inset}
 </section>
 <section id="shop" class="screen">
   <div class="section-title" style="margin:8px 0 14px"><button class="secondary" data-back>← กลับ</button><span class="pill">🪙 <b id="shopCoins">0</b></span></div>
-  <section class="panel"><h2 style="margin:0">🛒 ร้านค้าไอเท็ม</h2><p class="note">ซื้อและขายไอเท็มได้ · คัมภีร์สกิลกรองตามธาตุได้ และเลือกโปเกมอนเพื่อดูโบนัส STAB ก่อนซื้อ · กด 🤝 ต่อรองได้ · ซื้อ ×5 ลด 5%</p><div id="shopMsg" class="note" style="color:#ffd166"></div><div class="shop-tools"><input id="shopSearch" type="search" placeholder="ค้นหาไอเท็ม..."><select id="shopCategory"><option value="all">ทุกหมวดหมู่</option><option value="held">อุปกรณ์สวมใส่</option><option value="mega">🔮 หินเมก้า (ทุกเมก้า)</option><option value="level">ฝึกและเพิ่มเลเวล</option><option value="battle">ยาและไอเท็มต่อสู้</option><option value="skills">📜 คัมภีร์สกิล</option></select></div><div id="skillShopFilters" class="skill-shop-filters" hidden style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:10px"><select id="shopSkillTypeFilter" aria-label="กรองคัมภีร์ตามธาตุ"><option value="all">ทุกธาตุของคัมภีร์</option></select><select id="shopSkillPokemon" aria-label="เลือกโปเกมอนเพื่อตรวจโบนัส STAB"><option value="">เลือกโปเกมอนเพื่อดูโบนัส STAB...</option></select><div id="shopSkillHint" class="note" style="grid-column:1/-1">ทุกโปเกมอนเรียนคัมภีร์ได้ · โบนัส STAB ×1.5 เมื่อธาตุท่าตรงกับธาตุโปเกมอน</div></div></section>
-  <section class="panel" id="dailyBox"></section>
-  <div id="shopBody" class="banners"></div><section class="panel" style="margin-top:12px"><h3 style="margin:0 0 6px">💰 ขายไอเท็มให้ร้านค้า</h3><p class="note">ขายได้ในราคามาตรฐาน 50% ของราคาหน้าร้าน · กด 🤝 ต่อรอง แล้วพิมพ์ราคาที่อยากได้ ร้านยอมจ่ายไม่เท่ากันทุกครั้ง</p><div id="shopSellBody" class="banners"></div></section>
+  <section class="panel"><h2 style="margin:0">🛒 ร้านค้าไอเท็ม</h2><p class="note">ซื้อและขายไอเท็มได้ · คัมภีร์สกิลกรองตามธาตุได้ และเลือกโปเกมอนเพื่อดูโบนัส STAB ก่อนซื้อ · กด 🤝 ต่อรองได้ · ซื้อ ×5 ลด 5%</p><div id="shopMsg" class="note" style="color:#ffd166"></div><button type="button" class="pm-section-toggle" data-pm-toggle="shop-filters" aria-expanded="true">ซ่อน/แสดงตัวกรองร้านค้า ▾</button><div id="shop-filters" class="shop-tools"><input id="shopSearch" type="search" placeholder="ค้นหาไอเท็ม..."><select id="shopCategory"><option value="all">ทุกหมวดหมู่</option><option value="held">อุปกรณ์สวมใส่</option><option value="mega">🔮 หินเมก้า (ทุกเมก้า)</option><option value="level">ฝึกและเพิ่มเลเวล</option><option value="battle">ยาและไอเท็มต่อสู้</option><option value="skills">📜 คัมภีร์สกิล</option></select><div id="skillShopFilters" class="skill-shop-filters" hidden style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:10px"><select id="shopSkillTypeFilter" aria-label="กรองคัมภีร์ตามธาตุ"><option value="all">ทุกธาตุของคัมภีร์</option></select><select id="shopSkillPokemon" aria-label="เลือกโปเกมอนเพื่อตรวจโบนัส STAB"><option value="">เลือกโปเกมอนเพื่อดูโบนัส STAB...</option></select><div id="shopSkillHint" class="note" style="grid-column:1/-1">ทุกโปเกมอนเรียนคัมภีร์ได้ · โบนัส STAB ×1.5 เมื่อธาตุท่าตรงกับธาตุโปเกมอน</div></div></div></section>
+  <button type="button" class="pm-section-toggle" data-pm-toggle="dailyBox" aria-expanded="true">ซ่อน/แสดงภารกิจประจำวัน ▾</button><section class="panel" id="dailyBox"></section>
+  <button type="button" class="pm-section-toggle" data-pm-toggle="shop-catalog" aria-expanded="true">ซ่อน/แสดงรายการสินค้า ▾</button><div id="shop-catalog"><div id="shopBody" class="banners"></div></div><section class="panel" style="margin-top:12px"><button type="button" class="pm-section-toggle" data-pm-toggle="shop-sell-items" aria-expanded="false">เปิดรายการขายไอเท็ม ▸</button><div id="shop-sell-items" hidden><h3 style="margin:0 0 6px">💰 ขายไอเท็มให้ร้านค้า</h3><p class="note">ขายได้ในราคามาตรฐาน 50% ของราคาหน้าร้าน · กด 🤝 ต่อรอง แล้วพิมพ์ราคาที่อยากได้ ร้านยอมจ่ายไม่เท่ากันทุกครั้ง</p><div id="shopSellBody" class="banners"></div></div></section>
 </section>
 <section id="collectionView" class="screen">
   <div class="section-title" style="margin:8px 0 14px"><button class="secondary" data-back>← กลับหน้าหลัก</button><span class="pill" id="wardrobeCount">0 ตัว</span></div>
-  <section class="panel"><h2 style="margin:0">📚 คอลเลคชั่นโปเกม่อน & อุปกรณ์</h2><p class="note">เลือกโปเกม่อนเพื่อดูรายละเอียด สวมใส่หรือถอดอุปกรณ์ถือได้ทันที</p><div class="shop-tools"><input id="wardrobeSearch" type="search" placeholder="ค้นหาชื่อหรือหมายเลขโปเกม่อน..."><select id="wardrobeTier"><option value="all">ทุกระดับ</option><option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option><option>Celestial</option><option value="Shiny">✨ Shiny</option></select></div></section>
+  <section class="panel"><h2 style="margin:0">📚 คอลเลคชั่นโปเกม่อน & อุปกรณ์</h2><p class="note">เลือกโปเกม่อนเพื่อดูรายละเอียด สวมใส่หรือถอดอุปกรณ์ถือได้ทันที · แสดง Base Stats ครบ 1,025 ตัวเมื่อโหลดฐานข้อมูลสำเร็จ</p><div class="shop-tools"><input id="wardrobeSearch" type="search" placeholder="ค้นหาชื่อหรือหมายเลขโปเกม่อน..."><select id="wardrobeTier"><option value="all">ทุกระดับ</option><option>Common</option><option>Rare</option><option>Epic</option><option>Legend</option><option>Mystical</option><option>Celestial</option><option value="Shiny">✨ Shiny</option></select></div></section>
   <div id="wardrobeGrid" class="collection"></div>
   <section class="panel" id="instanceCollectionPanel" style="margin-top:14px"><h3 style="margin:0 0 6px">🧬 ทะเบียนโปเกม่อนรายตัว</h3><p class="note">แสดงข้อมูลจาก Instance Registry โดยตรง รายการนี้เป็นมุมมองตรวจสอบ ยังไม่แก้ไขเลเวล ท่า หรืออุปกรณ์แทนระบบเดิม</p><input id="instanceCollectionSearch" type="search" placeholder="ค้นหาชื่อ หมายเลข หรือ Instance ID…"><div id="instanceCollectionSummary" class="note" style="margin-top:8px"></div><div id="instanceCollectionList" class="banners" style="margin-top:8px"></div></section>
 </section>
@@ -3605,11 +3605,20 @@ function parseCSV(text){
 async function csvCached(name,url){
  const key="pk_csv_v65_"+name;
  try{const c=JSON.parse(localStorage.getItem(key)||"null");if(c&&typeof c.d==="string"&&c.d.length>1000&&Date.now()-c.t<30*864e5)return c.d;}catch(_){}
- const res=await fetch(url);
- if(!res.ok)throw new Error("ไม่สามารถโหลดฐานข้อมูลได้");
- const d=await res.text();
- try{localStorage.setItem(key,JSON.stringify({t:Date.now(),d}));}catch(_){}
- return d;
+ const urls=[url,
+  url.replace('https://cdn.jsdelivr.net/gh/PokeAPI/pokeapi@master/','https://raw.githubusercontent.com/PokeAPI/pokeapi/master/')];
+ let lastError=null;
+ for(const endpoint of [...new Set(urls)]){
+  try{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+   let res;try{res=await fetch(endpoint,{signal:controller.signal,cache:'force-cache'});}finally{clearTimeout(timer)}
+   if(!res.ok)throw new Error('HTTP '+res.status);
+   const d=await res.text();if(!d||d.length<1000)throw new Error('ฐานข้อมูลว่างหรือไม่สมบูรณ์');
+   try{localStorage.setItem(key,JSON.stringify({t:Date.now(),d}));}catch(_){}
+   return d;
+  }catch(error){lastError=error;}
+ }
+ throw new Error('โหลดฐานข้อมูล '+name+' ไม่สำเร็จ: '+(lastError?.message||'network error'));
 }
 async function loadCatalog(){
  if(catalog)return catalog;
@@ -3632,7 +3641,10 @@ async function loadCatalog(){
  }
  // Keep only complete six-stat rows, keyed by National Pokédex number.
  pokemonBaseStats=new Map([...baseStatsByPokemon].filter(([,v])=>["hp","atk","def","spa","spd","spe"].every(k=>Number.isFinite(v[k]))));
+ const missingBaseStats=[];for(let id=1;id<=MAX_ID;id++)if(!pokemonBaseStats.has(id))missingBaseStats.push(id);
+ if(missingBaseStats.length)try{localStorage.removeItem('pk_csv_v65_stats')}catch(_){};throw new Error('ฐานข้อมูล Base Stats ไม่ครบ '+(MAX_ID-missingBaseStats.length)+'/'+MAX_ID+' ตัว · ขาด #'+missingBaseStats.slice(0,12).join(', #'));
  window.PokemonMasterBaseStats=pokemonBaseStats;
+ try{if(parent!==window)parent.PokemonMasterBaseStats=pokemonBaseStats;}catch(_){}
  const children=new Map();
  for(const row of species.values()){
    const parent=Number(row.evolves_from_species_id||0);
@@ -3676,6 +3688,7 @@ async function loadCatalog(){
  return catalog;
 }
 window.PokemonMasterLoadCatalog=loadCatalog;
+try{if(parent!==window){parent.PokemonMasterLoadCatalog=loadCatalog;parent.PokemonMasterBaseStats=pokemonBaseStats;}}catch(_){}
 function weightedTier(weights,min=0){
  const ts=TIER_ORDER.slice(min),total=ts.reduce((x,t)=>x+weights[t],0);let roll=Math.random()*total;
  for(const t of ts){roll-=weights[t];if(roll<0)return t;}
@@ -4695,6 +4708,7 @@ const clampStat=(n,a,b)=>Math.max(a,Math.min(b,Number(n)||0));
 const statLevelMultiplier=lv=>{const n=Math.max(1,Math.min(Number.MAX_SAFE_INTEGER,Number(lv)||1))-1;return 1+Math.log1p(n)*.34+Math.sqrt(n)*.07};
 const statFactorFromProfile=(profile,key)=>{const roll=clampStat(profile?.statRolls?.[key]??1,.75,1.3),bonus=clampStat(profile?.starBonuses?.[key]??0,0,2);return roll*(1+bonus)};
 window.PokemonInstanceStatMath={keys:STAT_KEYS.slice(),levelMultiplier:statLevelMultiplier,statFactor:statFactorFromProfile,actualStats:(base,profile)=>{const lv=clampStat(profile?.level,1,100)||1,lev=statLevelMultiplier(lv),out={};for(const k of STAT_KEYS){const raw=Number(base?.[k])||1;out[k]=Math.max(1,Math.round((k==='hp'?raw*2+110:raw+5)*lev*statFactorFromProfile(profile,k)));}return out}};
+try{if(parent!==window)parent.PokemonInstanceStatMath=window.PokemonInstanceStatMath;}catch(_){}
 function statMultiplier(c){return statLevelMultiplier(c.lv||1)}
 function combatStatsFromBase(source,c){
  const base={hp:Number(source.hp)||1,atk:Number(source.atk)||1,def:Number(source.def)||1,spa:Number(source.spa)||1,spd:Number(source.spd)||1,spe:Number(source.spe)||1};
@@ -4763,8 +4777,8 @@ async function renderCollectionView(){
   const recordsForCard=chosen?[chosen]:(api?.findBySpecies?.(Number(id),{collectionOwned:true})||[]).filter(rec=>!!rec.shiny===card.isShiny);
   const exact=recordsForCard.length===1&&!recordsForCard[0].legacy?.requiresProfileResolution&&!recordsForCard[0].legacy?.legacySharedProfile;
   if(target&&base&&exact){const prog=recordsForCard[0].collectionProgression||{};target.outerHTML=statMarkup(combatStatsFromBase(base,{...v,lv:prog.level,star:prog.star,heldItem:prog.heldItem,nature:prog.nature}));}
-  else if(target&&recordsForCard.length>1)target.textContent=`มี ${recordsForCard.length} Instance · ดู Nature และค่าสถานะแยกรายตัวในทะเบียน Instance`;
-  else if(target)target.textContent="ไม่พบข้อมูล Instance ที่ยืนยันแล้วสำหรับคำนวณสเตตัส";
+  else if(target&&base){const names=[['hp','HP'],['atk','Attack'],['def','Defense'],['spa','Sp. Atk'],['spd','Sp. Def'],['spe','Speed']];target.outerHTML=`<div class="wc-stats">${names.map(([k,n])=>`<span><small>${n}</small><b>${Number(base[k]).toLocaleString('en-US')}</b><i>พื้นฐาน</i></span>`).join('')}</div><small class="wc-growth">แสดง Base Stats จริง · ค่าสถานะรายตัวต้องมี Instance ที่ยืนยันแล้ว</small>`;}
+  else if(target)target.textContent="ยังโหลดข้อมูล Base Stats ไม่สำเร็จ · ตรวจอินเทอร์เน็ตแล้วลองเปิดคอลเลคชั่นอีกครั้ง";
  }
 }
 function renderBagView(){
@@ -5705,7 +5719,7 @@ function starPipMarkup(value,compact=false){
  #pba-app #bxAr{height:clamp(480px,68svh,600px);min-height:480px}
  #pba-app #bxE{left:73%;top:49%;right:auto;bottom:auto;width:42%;height:27%;max-width:44%;max-height:30%;transform:translate(-50%,-50%)}
  #pba-app #bxPl{left:27%;top:88%;right:auto;bottom:auto;width:46%;height:32%;max-width:48%;max-height:35%;transform:translate(-50%,-50%) scaleX(-1)}
- #pba-app .bxbox{min-width:0;max-width:54%;font-size:12px;padding:6px 8px}
+ #pba-app .bxbox{min-width:0;max-width:57%;font-size:12px;padding:6px 8px}
  #pba-app #bxEb{left:6px;top:6px}
  #pba-app #bxPb{right:6px;bottom:6px}
 }
@@ -5745,13 +5759,18 @@ function starPipMarkup(value,compact=false){
 </div>
 <div class="bxbox" id="bxEb"></div><div class="bxbox" id="bxPb"></div>
 <canvas id="bxFx"></canvas><div id="bxFl"></div><div id="bxBn"></div></div>
-<div id="bxRoster"></div><div id="bxLog"></div><div id="bxMenu"></div>
+<div id="bxRoster"></div><div id="bxTurnStatus" role="status" aria-live="polite" hidden><b id="bxTurnLabel">กำลังคิด...</b><span id="bxTurnClock">30</span><small id="bxTurnHint">เวลาตัดสินใจ</small></div><div id="bxLog"></div><div id="bxMenu"></div>
 <div class="bxp" id="bxEnd" style="display:none;text-align:center"><h2 id="bxEt"></h2><button id="bxAgain">🎴 เลือกทีมใหม่</button></div>
 </div>
 </div>
 <style>
+#pba-app #bxTurnStatus{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:10px 12px;border:1px solid rgba(255,215,107,.55);border-radius:12px;background:linear-gradient(100deg,rgba(55,39,91,.96),rgba(25,43,69,.96));color:#fff;box-shadow:0 4px 16px #0004;font-size:13px}#pba-app #bxTurnStatus[hidden]{display:none}#pba-app #bxTurnLabel{color:#ffe08a}#pba-app #bxTurnClock{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;border-radius:50%;background:#ffd76b;color:#241b35;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}#pba-app #bxTurnHint{margin-left:auto;color:#cbd5e1;font-size:11px}#pba-app #bxTurnStatus.urgent{border-color:#ff6b6b;background:linear-gradient(100deg,#552b3c,#40233a)}#pba-app #bxTurnStatus.urgent #bxTurnClock{background:#ff7373;color:#fff}#pba-app #bxTurnStatus.thinking #bxTurnClock{background:#7dd3fc;color:#10243a}
 #pba-app .bx-match{font-size:11px;line-height:1.65;text-align:left;margin-top:6px;padding:7px 8px;border-radius:9px;background:rgba(0,0,0,.22);color:#dbe7f5;overflow-wrap:anywhere}
 #pba-app .bx-match b{color:#fff}
+#pba-app .bxbox .bx-detail{display:grid;gap:2px;margin-top:4px;font-size:10px;line-height:1.35;color:#dbe7f5;letter-spacing:0}
+#pba-app .bxbox .bx-detail b{font-size:11px;color:#fff}
+#pba-app .bxbox .bx-status{color:#ffd76b;font-size:10px}
+@media(max-width:520px){#pba-app .bxbox .bx-detail{font-size:9px}#pba-app .bxbox .bx-detail b{font-size:10px}}
 #pba-app .bx-type{display:inline-block;border:1px solid #ffffff35;border-radius:5px;padding:0 4px;margin:1px;font-size:9px;font-weight:800;letter-spacing:.2px;color:#fff;background:#526078}
 #pba-app .bx-none{opacity:.55}
 #pba-app #bxPick .c{min-width:0}
@@ -5840,11 +5859,32 @@ function arenaStageFactor(stage){const n=Math.max(-6,Math.min(6,Number(stage)||0
 function calc(a,d,mv){const moveType=normType(mv.t)||mv.t,ph=mv.moveClass==='กายภาพ'?true:mv.moveClass==='พิเศษ'?false:a.atk>=a.spa,engine=window.PokemonMoveEngine,as=a.stages||{},ds=d.stages||{},A=(ph?a.atk*arenaStageFactor(as.atk):a.spa*arenaStageFactor(as.spa))*(1+(a.stg||0)*.4),D=Math.max(1,ph?d.def*arenaStageFactor(ds.def):d.spd*arenaStageFactor(ds.spd)),e=eff(moveType,d.types),critChance=engine?.criticalChance?engine.criticalChance(mv,Number(a.criticalStageBoost)||0,!!a.nextAttackCritical):1/24,rawPower=engine?.powerMultiplier?engine.powerMultiplier(mv,{user:a,target:d},Math.random):1,powerFactor=rawPower==null?1:(Number.isFinite(Number(rawPower))?Math.max(0,Math.min(4,Number(rawPower))):1),cr=Math.random()<critChance,heldType=normType(a.itemType)||a.itemType,stab=(a.types||[]).map(normType).includes(moveType)?1.5:1,heldFactor=(a.itemDamage||1)*(heldType===moveType?(a.itemTypeDamage||1):1)*(e>1?(a.itemSuperEffective||1):1);if(a.nextAttackCritical)a.nextAttackCritical=false;
  return{e,cr,critChance,powerFactor,d:e===0?0:Math.max(1,Math.floor((22*mv.p*powerFactor*A/D/50+2)*e*stab*(cr?1.5:1)*heldFactor*R(.85,1)))}}
 /* ---- fx ---- */
-const PERF_LOW=window.PK_PERF_LOW===true || ((navigator.deviceMemory||8)<=3) || ((navigator.hardwareConcurrency||8)<=4),REDUCE_MOTION=window.PK_REDUCE_MOTION===true || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-const FX_MAX_EDGE=PERF_LOW?820:1280,MAX_PARTICLES=PERF_LOW?46:76,FX_FRAME_MS=PERF_LOW?45:24,PUPPET_FRAME_MS=PERF_LOW?30:16,PUPPET_SIZE=PERF_LOW?416:640;
+const SYSTEM_REDUCE_MOTION=window.PK_REDUCE_MOTION===true || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+let PERF_LOW=window.PK_PERF_LOW===true || ((navigator.deviceMemory||8)<=3) || ((navigator.hardwareConcurrency||8)<=4);
+let REDUCE_MOTION=SYSTEM_REDUCE_MOTION;
+let FX_MAX_EDGE=PERF_LOW?820:1280,FX_MAX_DPR=PERF_LOW?1.1:2;
+let MAX_PARTICLES=PERF_LOW?36:76,MAX_RINGS=PERF_LOW?6:20,MAX_BOLTS=PERF_LOW?3:12,MAX_SLASHES=PERF_LOW?6:24;
+let FX_FRAME_MS=PERF_LOW?45:24,PUPPET_FRAME_MS=PERF_LOW?30:16,PUPPET_SIZE=PERF_LOW?416:640,PUPPET_SLICES=PERF_LOW?16:28;
 const cv=$('bxFx'),cx=cv.getContext('2d'),ar=$('bxAr');let parts=[],rings=[],bolts=[],slashes=[];
 // Keep the effect canvas locked to the visible arena, including mobile rotation and layout changes.
-const fit=()=>{const r=ar.getBoundingClientRect(),w=Math.max(1,Math.round(r.width||ar.clientWidth)),h=Math.max(1,Math.round(r.height||ar.clientHeight)),deviceScale=Math.max(1,Math.min(PERF_LOW?1.35:2,Number(window.devicePixelRatio)||1)),scale=Math.min(deviceScale,FX_MAX_EDGE/Math.max(w,h)),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;parts=[];rings=[];bolts=[];slashes=[];}cv.style.left='0';cv.style.top='0';cv.style.width=w+'px';cv.style.height=h+'px';cx.setTransform(scale,0,0,scale,0,0)};
+const fit=()=>{const r=ar.getBoundingClientRect(),w=Math.max(1,Math.round(r.width||ar.clientWidth)),h=Math.max(1,Math.round(r.height||ar.clientHeight)),deviceScale=Math.max(.75,Math.min(FX_MAX_DPR,Number(window.devicePixelRatio)||1)),scale=Math.min(deviceScale,FX_MAX_EDGE/Math.max(w,h)),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;parts=[];rings=[];bolts=[];slashes=[];}cv.style.left='0';cv.style.top='0';cv.style.width=w+'px';cv.style.height=h+'px';cx.setTransform(scale,0,0,scale,0,0)};
+// The graphics menu updates only battle-rendering budgets. Pokémon artwork, game UI,
+// rules, account data and save data are intentionally not modified.
+window.PMGraphicsRuntimeApply=function(cfg){
+ if(!cfg)return;
+ PERF_LOW=!!cfg.low;REDUCE_MOTION=SYSTEM_REDUCE_MOTION||!!cfg.reducePuppetMotion;
+ FX_MAX_EDGE=Math.max(360,Number(cfg.maxEdge)||960);FX_MAX_DPR=Math.max(.75,Number(cfg.maxDpr)||1);
+ MAX_PARTICLES=Math.max(6,Number(cfg.maxParticles)||36);MAX_RINGS=Math.max(2,Number(cfg.maxRings)||6);
+ MAX_BOLTS=Math.max(1,Number(cfg.maxBolts)||3);MAX_SLASHES=Math.max(2,Number(cfg.maxSlashes)||6);
+ FX_FRAME_MS=Math.max(16,Number(cfg.frameMs)||33);PUPPET_FRAME_MS=Math.max(16,Number(cfg.puppetFrameMs)||33);
+ PUPPET_SIZE=Math.max(192,Number(cfg.puppetSize)||416);PUPPET_SLICES=Math.max(8,Number(cfg.puppetSlices)||18);
+ if(parts.length>MAX_PARTICLES)parts.splice(0,parts.length-MAX_PARTICLES);
+ if(rings.length>MAX_RINGS)rings.splice(0,rings.length-MAX_RINGS);
+ if(bolts.length>MAX_BOLTS)bolts.splice(0,bolts.length-MAX_BOLTS);
+ if(slashes.length>MAX_SLASHES)slashes.splice(0,slashes.length-MAX_SLASHES);
+ try{window.PK_PERF_LOW=PERF_LOW;}catch(_){}
+ fit();
+};
 addEventListener('resize',fit,{passive:true});
 if(typeof ResizeObserver!=='undefined'){const arenaRO=new ResizeObserver(fit);arenaRO.observe(ar);}
 if(window.visualViewport)window.visualViewport.addEventListener('resize',fit,{passive:true});
@@ -5870,11 +5910,14 @@ let last=performance.now(),fxFrame=0,fxLastDraw=0;
    cx.fill();cx.restore()}
   return true});
  cx.globalCompositeOperation='lighter';
+ if(rings.length>MAX_RINGS)rings.splice(0,rings.length-MAX_RINGS);
  rings=rings.filter(q=>{q.a+=dt;if(q.a<0)return true;const t=q.a/q.l;if(t>=1)return false;const r=q.r0+(q.r1-q.r0)*(1-Math.pow(1-t,3));
   cx.globalAlpha=1-t;cx.strokeStyle=q.c;cx.lineWidth=q.w*(1-t)+1;cx.beginPath();cx.ellipse(q.x,q.y,Math.abs(r),Math.abs(r)*(q.sq||1),0,0,7);cx.stroke();return true});
+ if(slashes.length>MAX_SLASHES)slashes.splice(0,slashes.length-MAX_SLASHES);
  slashes=slashes.filter(q=>{q.a+=dt;if(q.a<0)return true;const t=q.a/q.l;if(t>=1)return false;const pg=Math.min(1,t*3),ex=-q.len+2*q.len*pg,mx=(ex-q.len)/2;
   cx.save();cx.translate(q.x,q.y);cx.rotate(q.ang);cx.globalAlpha=t<.35?1:(1-t)/.65;cx.shadowColor=q.c;cx.shadowBlur=18;cx.fillStyle='#ffffff';
   cx.beginPath();cx.moveTo(-q.len,0);cx.quadraticCurveTo(mx,-q.len*.45*pg,ex,0);cx.quadraticCurveTo(mx,-q.len*.12*pg,-q.len,0);cx.fill();cx.restore();return true});
+ if(bolts.length>MAX_BOLTS)bolts.splice(0,bolts.length-MAX_BOLTS);
  bolts=bolts.filter(b=>{b.l-=dt;if(b.l<=0)return false;const pts=jag(b.a,b.b,Math.hypot(b.b.x-b.a.x,b.b.y-b.a.y)*.09,5);
   [[b.w*3,b.c,.45],[b.w,'#ffffff',1]].forEach(([w,c,al])=>{cx.globalAlpha=al*Math.min(1,b.l/4);cx.strokeStyle=c;cx.lineWidth=w;cx.shadowColor=b.c;cx.shadowBlur=20;cx.lineJoin='round';cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.stroke()});cx.shadowBlur=0;return true});
  cx.globalAlpha=1;cx.globalCompositeOperation='source-over'})(last);
@@ -5923,7 +5966,7 @@ const setImg=(el,id,ty=[])=>{
 const styB=$('bxSty'),styL=()=>{styB.textContent=gifOn?'🎞️ สไตล์: GIF พิกเซล (กดเปลี่ยน)':'🖼️ สไตล์: ภาพคมชัด HD (กดเปลี่ยน)'};styL();
 styB.onclick=()=>{gifOn=!gifOn;try{window.pokemonGameStorage.setItem('pba_style',gifOn?'gif':'art')}catch(e){}styL();['bxE','bxPl'].forEach(k=>{const e=$(k);if(e)e._id=null});if($('bxBt').style.display!=='none')ui()};
 function drawP(el,T){const im=el._im,[x0,y0,x1,y1]=el._bb,W=el.width,H=el.height,mc=el.getContext('2d'),c=el._gh?(el._bf||(el._bf=Object.assign(document.createElement('canvas'),{width:el.width,height:el.height}))).getContext('2d'):mc,p=el._pf,ph=el._ph,pn=el._pn,
- s=Math.min(W/im.width,H/im.height),ox=(W-im.width*s)/2,oy=(H-im.height*s)/2,bh=y1-y0,N=PERF_LOW?20:28,w=T*p.sp*2.8+ph,br=Math.sin(w),
+ s=Math.min(W/im.width,H/im.height),ox=(W-im.width*s)/2,oy=(H-im.height*s)/2,bh=y1-y0,N=PUPPET_SLICES,w=T*p.sp*2.8+ph,br=Math.sin(w),
  bob=(pn==='float'||pn==='swim')?Math.sin(w*.55)*p.bob*H:pn==='stomp'?-Math.pow(Math.max(0,Math.sin(w*1.2)),6)*.035*H:0,sy=1+p.br*br,sx=1-p.br*.5*br,by=oy+y1*s,cxm=ox+(x0+x1)/2*s,dh=bh/N*s*sy,dw=(x1-x0)*s*sx;
  let kk=0,ks=0;if(el._k){const dt=(performance.now()-el._k.t)/1000;if(dt>1.6)el._k=null;else{kk=el._k.a*Math.exp(-3.6*dt)*Math.sin(dt*24);ks=el._k.s}}
  const tw=el._el&&((T+ph)%3.1<.16)?R(-.01,.01)*W:0,sh=Math.sin(w*.37)*(pn==='stomp'?.03:.008)*W+tw;
@@ -6002,6 +6045,11 @@ function recoil(el,sg,ang,pow){kick(el,sg,.5+pow*1.2);const m=14+pow*40,ox=Math.
 function flash(c){const f=$('bxFl');f.style.background=c;f.style.transition='none';f.style.opacity=.75;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0})}
 function banner(t,c){const b=$('bxBn');b.textContent=t;b.style.setProperty('--c',c);b.classList.remove('bxban');void b.offsetWidth;b.classList.add('bxban')}
 const say=t=>$('bxLog').innerHTML=t,esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let arenaTurnInterval=null,arenaTurnDeadline=0,arenaTurnMode='';
+function stopArenaTurnClock(){if(arenaTurnInterval!==null)clearInterval(arenaTurnInterval);arenaTurnInterval=null;arenaTurnDeadline=0;arenaTurnMode='';const box=$('bxTurnStatus');if(box){box.hidden=true;box.classList.remove('urgent','thinking')}}
+function showArenaTurnClock(label,seconds,mode,hint){const box=$('bxTurnStatus');if(!box)return;if(arenaTurnInterval!==null)clearInterval(arenaTurnInterval);arenaTurnMode=mode;arenaTurnDeadline=Date.now()+seconds*1000;box.hidden=false;box.classList.toggle('thinking',mode==='ai');box.classList.remove('urgent');$('bxTurnLabel').textContent=label;$('bxTurnHint').textContent=hint||'เวลาที่เหลือ';const tick=()=>{const left=Math.max(0,Math.ceil((arenaTurnDeadline-Date.now())/1000));$('bxTurnClock').textContent=String(left);box.classList.toggle('urgent',left<=5);if(left<=0){clearInterval(arenaTurnInterval);arenaTurnInterval=null;if(mode==='player')autoArenaTurn();else stopArenaTurnClock()}};tick();arenaTurnInterval=setInterval(tick,250)}
+function autoArenaTurn(){const m=$('bxMenu')?.dataset.m;if(!busy&&P?.[pi]?.hp>0){say('⏰ หมดเวลา 30 วินาที · ระบบเลือกคำสั่งให้อัตโนมัติ');if(m==='sw'){const i=P.findIndex((x,j)=>j!==pi&&x.hp>0);if(i>=0){stopArenaTurnClock();swap(i,true);return}}const p=P[pi],valid=(p?.mvs||[]).filter(v=>Number(v.pp)>0&&Number(v.p)>0);const best=valid.sort((a,b)=>{const da=aiExpectedDamage(p,E[ei],b),db=aiExpectedDamage(p,E[ei],a);return (db.valid?db.expected:0)-(da.valid?da.expected:0)})[0];stopArenaTurnClock();if(best)round(best);else round({n:'Struggle',p:40,t:'normal',pp:1,max:1,accuracy:100,moveClass:'กายภาพ'})}else stopArenaTurnClock()}
+
 const cls=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),520)};
 /* ---- state ---- */
 let P,E,pi,ei,bag,busy,aiBag={},aiTier=0,sel=[],own=[],typeCache={};let megaUsed=false,fainting=0;
@@ -6080,7 +6128,7 @@ async function doMega(p,f){
  }catch(err){console.error('[Mega]',err);say('เมก้าวิวัฒนาการไม่สำเร็จ: '+esc(err?.message||err))}
  busy=false;menu('mv')}
 function ui(){const p=P[pi],e=E[ei];const chip=t=>`<span class="bx-type" style="background:${TC[t]}33;border-color:${TC[t]}">${t.toUpperCase()}</span>`;
- const box=(m,me)=>`<div class="bxt"><span class="bxlv${me?'':' foe'}">${me?'':'ศัตรู '}Lv.${m.lv}</span><b>${esc(m.n)}</b>${m.stg>0?'⬆️'.repeat(m.stg):''}</div><div class="bx-ty" style="justify-content:flex-start">${m.types.map(chip).join('')}</div><div class="bxhp"><i style="width:${Math.max(0,m.hp/m.max*100)}%;background:${hpc(m.hp/m.max)}"></i></div>${me?`<span>${Math.max(0,m.hp)}/${m.max}</span>`:''}<div class="bxd">${(me?P:E).map(x=>x.hp>0?'●':'○').join(' ')}</div>`;
+ const box=(m,me)=>`<div class="bxt"><span class="bxlv${me?'':' foe'}">${me?'':'ศัตรู '}Lv.${m.lv}</span><b>${esc(m.n)}</b>${m.stg>0?'⬆️'.repeat(m.stg):''}</div><div class="bx-ty" style="justify-content:flex-start">${m.types.map(chip).join('')}</div><div class="bxhp"><i style="width:${Math.max(0,m.hp/m.max*100)}%;background:${hpc(m.hp/m.max)}"></i></div><div class="bx-detail"><b>HP ${Math.max(0,m.hp).toLocaleString('en-US')}/${Number(m.max).toLocaleString('en-US')}</b><span>ATK ${Number(m.atk||0).toLocaleString('en-US')} · DEF ${Number(m.def||0).toLocaleString('en-US')}</span><span>SpA ${Number(m.spa||0).toLocaleString('en-US')} · SpD ${Number(m.spd||0).toLocaleString('en-US')} · SPD ${Number(m.spe||0).toLocaleString('en-US')}</span>${m.status?`<strong class="bx-status">สถานะ: ${esc(m.status)}</strong>`:''}</div><div class="bxd">${(me?P:E).map(x=>x.hp>0?'●':'○').join(' ')}</div>`;
  $('bxEb').innerHTML=box(e,0);$('bxPb').innerHTML=box(p,1);
  $('bxRoster').innerHTML='<span>🔴 ทีมศัตรู</span>'+E.map((m,i)=>`<span class="bxrc ${m.hp<=0?'dead':i===ei?'now':''}">${esc(m.n)} <b>Lv.${m.lv}</b></span>`).join('');
  setImg($('bxE'),e.id,e.types);setImg($('bxPl'),p.id,p.types);window.__pbaCurrentPlayer=p;window.__pbaCurrentEnemy=e;window.pbaSync3D&&window.pbaSync3D(p,e)}
@@ -6195,7 +6243,7 @@ function aiMove(){
  e.aiLastDecision={move:chosen.move.n,reason:chosen.reason,expectedDamage:Math.round(chosen.expected)};
  return chosen.move;
 }
-async function round(pm){if(busy)return;busy=true;menu('');try{say('🤖 AI กำลังวิเคราะห์...');await sleep(650);const p=P[pi],e=E[ei],ai=aiItem(e,p),em=ai?null:aiMove(),acts=[];if(ai)await aiUse(ai,e);if(pm)acts.push([p,e,pm,1]);if(em)acts.push([e,p,em,0]);
+async function round(pm){if(busy)return;stopArenaTurnClock();busy=true;menu('');try{showArenaTurnClock('🤖 AI กำลังคิด...',30,'ai','AI กำลังวิเคราะห์และเลือกท่า');say('🤖 AI กำลังคิดและวิเคราะห์สถานการณ์...');await sleep(900);const p=P[pi],e=E[ei],ai=aiItem(e,p),em=ai?null:aiMove(),acts=[];stopArenaTurnClock();if(ai)await aiUse(ai,e);if(pm)acts.push([p,e,pm,1]);if(em)acts.push([e,p,em,0]);
  const priority=mv=>{try{const meta=window.PokemonMoveEngine?.resolveMeta(mv)||mv,n=Number(meta?.priority??mv?.priority??0);return Number.isFinite(n)?n:0}catch(_){return 0}};
  const pp=pm?priority(pm):0,ep=priority(em),pSpeed=p.spe*arenaStageFactor(p.stages?.spe),eSpeed=e.spe*arenaStageFactor(e.stages?.spe);
  const enemyFirst=ep!==pp?ep>pp:eSpeed!==pSpeed?eSpeed>pSpeed:Math.random()<.5;
@@ -6238,7 +6286,7 @@ function swLabel(x,r,isCur){
  if(r)h+=`<span class="bx-swm ${r.kind}">${SW_TAG[r.kind]}</span><small class="bx-swd">โจมตี ×${swMult(r.off)} · โดนโจมตี ×${swMult(r.inc)}</small>`;
  if(r&&r.gap>=SW_LV_GAP)h+=`<small class="bx-swlw">🔻 เลเวลต่ำกว่าศัตรู (Lv.${x.lv} เทียบ Lv.${r.flv})</small>`;
  return h}
-function menu(m,forced){const el=$('bxMenu');el.innerHTML='';el.dataset.m=m||'';if(!m)return;const p=P[pi];
+function menu(m,forced){const el=$('bxMenu');el.innerHTML='';el.dataset.m=m||'';if(!m){stopArenaTurnClock();return}const p=P[pi];if(m==='main'||(m==='sw'&&forced)){if(arenaTurnMode!=='player'||!arenaTurnInterval)showArenaTurnClock('⏳ ถึงตาคุณเลือกคำสั่ง',30,'player', 'หมดเวลาแล้วระบบจะเลือกให้อัตโนมัติ')}
  const b=(h,f,d,c)=>{const x=document.createElement('button');x.innerHTML=h;if(c)x.className=c;x.disabled=!!d;x.onclick=f;el.appendChild(x)};
  if(m==='main'){say(`จะให้ <b>${esc(p.n)}</b> ทำอะไร?`);b('⚔️ ต่อสู้',()=>menu('mv'));b('🎒 กระเป๋า',()=>menu('bag'));b('🔄 เปลี่ยนตัว',()=>menu('sw'));b('🏳️ ยอมแพ้',()=>end(0))}
  if(m==='mv'){p.mvs.forEach(v=>{const x=eff(v.t,E[ei].types);b(`${esc(v.n)}<small>${v.t.toUpperCase()} · ${effLabel(x)} · พลังพื้นฐาน ${v.p} · โบนัสพลัง ×${(p.growth||1).toFixed(2)} · PP ${v.pp}/${v.max}</small>`,()=>round(v),v.pp<=0||x===0)});megaButtons(p,b);b('← กลับ',()=>menu('main'),0,'bk')}
@@ -6976,7 +7024,7 @@ picker();
     st.forEach(x => { if (x.done && !data.notified[x.id]) { data.notified[x.id] = true; save(); toast(`✅ ภารกิจสำเร็จ: ${x.title.replace(/^\S+\s/, "")} · กด 🎓 เพื่อรับรางวัล`); } });
     if (!$("pg-panel").hidden && tab === "missions" && !document.activeElement.closest("#pg-body input")) body();
   }
-  setInterval(refresh, 3000); window.addEventListener("focus", refresh); window.addEventListener("storage", refresh);
+  setInterval(() => { if (!document.hidden) refresh(); }, 3000); window.addEventListener("focus", refresh); window.addEventListener("storage", refresh);
   /* first-time tour */
   const SL = [["👋","ยินดีต้อนรับ Trainer!","เกมนี้คือการ <b>สะสมโปเกมอน</b> แล้วเอามา <b>ต่อสู้</b> ไม่ต้องรู้จักโปเกมอนมาก่อนก็เล่นได้ เราจะพาทำทีละขั้น"],
     ["🪙","Coins คือเงินในเกม","ได้จากการสุ่มฟรีรายวัน ชนะ Battle เล่นเกมปริศนา และทำภารกิจ เอาไปสุ่มการ์ดที่หายากขึ้น"],
@@ -7133,7 +7181,7 @@ picker();
       if(!claimReward(reward,()=>{st.claimed[id]=true}))return;render();return}
     if(b.dataset.m){const n=+b.dataset.m,m=MILES.find(x=>x[0]===n);if(!m||st.claimedMiles[n]||owned().size<n)return;if(!claimReward(m[1],()=>{st.claimedMiles[n]=true}))return;render()}});
   scrim.addEventListener("click",e=>{if(e.target===scrim)scrim.classList.remove("on")});
-  setInterval(()=>{if(scrim.classList.contains("on"))render()},3000);
+  setInterval(()=>{if(!document.hidden && scrim.classList.contains("on"))render()},3000);
   const nav=document.querySelector("nav.site-nav");
   if(nav){const a=document.createElement("a");a.href="#";a.textContent="🎯 ภารกิจ/Pokédex";a.addEventListener("click",e=>{e.preventDefault();tab="q";render();scrim.classList.add("on")});nav.appendChild(a)}
   rollDay();
@@ -7152,7 +7200,7 @@ picker();
 <div class="adv-card"><div class="adv-badge">CHAPTER <span id="adv-chapter">1</span></div><h3 id="adv-story-title">จุดเริ่มต้นของการเดินทาง</h3><p id="adv-story-text">ยินดีต้อนรับสู่ภูมิภาคคันโต! ก่อนออกเดินทาง คุณต้องเลือกคู่หูโปเกมอนตัวแรก</p><div id="adv-story-extra"></div><div class="adv-actions" id="adv-story-actions"></div></div>
 <div class="adv-card" style="margin-top:10px"><h3>📖 บันทึกการเดินทาง</h3><div class="adv-log" id="adv-story-log">การผจญภัยของคุณกำลังจะเริ่มต้น…</div></div>
 </div>
-<div class="adv-view" id="adv-map"><div class="adv-card"><div class="adv-world-head"><div><h3>🗺️ ออกเดินทางในภูมิภาคคันโต</h3><p class="adv-muted">เดินสำรวจด้วยปุ่มลูกศร / WASD หรือปุ่มควบคุมบนจอ เข้าใกล้ตัวละครแล้วกดคุย</p></div><span class="adv-badge" id="adv-world-location">เมืองมาซาระ</span></div><div class="adv-world-wrap"><canvas aria-label="แผนที่ผจญภัย ใช้ปุ่มลูกศรหรือ WASD เพื่อเดิน" height="448" id="adv-world" width="768"></canvas><div class="adv-world-hud" id="adv-world-hud">เดินทางได้เลย Trainer!</div></div><div class="adv-walk-layout"><div aria-label="ปุ่มเดิน" class="adv-dpad"><button data-walk="up" type="button">▲</button><div><button data-walk="left" type="button">◀</button><button data-walk="down" type="button">▼</button><button data-walk="right" type="button">▶</button></div></div><div class="adv-walk-tools"><button class="adv-btn primary" id="adv-interact" type="button">💬 คุย / สำรวจ (E)</button><p class="adv-muted">เดินผ่านหญ้าสูงอาจพบโปเกมอนป่า • เดินไปสุดทางเพื่อเข้าสู่พื้นที่ถัดไป</p></div></div><p class="adv-note">พื้นที่ที่ยังล็อกอยู่จะปลดล็อกตามเนื้อเรื่อง • การเดินและความคืบหน้าบันทึกอัตโนมัติ</p></div><div class="adv-card" style="margin-top:10px"><h3 id="adv-area-title">เมืองมาซาระ</h3><p class="adv-muted" id="adv-area-desc">เมืองเริ่มต้นอันเงียบสงบ</p><div class="adv-actions" id="adv-area-actions"></div><details style="margin-top:12px"><summary style="cursor:pointer;color:#bcd2f0">🗺️ แผนที่พื้นที่ที่ปลดล็อก (เดินทางด่วน)</summary><div class="adv-grid" id="adv-zones" style="margin-top:10px"></div></details></div></div>
+<div class="adv-view" id="adv-map"><div class="adv-card"><div class="adv-world-head"><div><h3>🗺️ ออกเดินทางในภูมิภาคคันโต</h3><p class="adv-muted">เดินสำรวจด้วยปุ่มลูกศร / WASD หรือปุ่มควบคุมบนจอ เข้าใกล้ตัวละครแล้วกดคุย</p></div><span class="adv-badge" id="adv-world-location">เมืองมาซาระ</span></div><div class="adv-world-wrap"><canvas aria-label="แผนที่ผจญภัย ใช้ปุ่มลูกศรหรือ WASD เพื่อเดิน" height="448" id="adv-world" width="768"></canvas><div class="adv-world-hud" id="adv-world-hud">เดินทางได้เลย Trainer!</div></div><div class="adv-walk-layout"><div aria-label="ปุ่มเดิน" class="adv-dpad"><button data-walk="up" type="button">▲</button><div><button data-walk="left" type="button">◀</button><button data-walk="down" type="button">▼</button><button data-walk="right" type="button">▶</button></div></div><div class="adv-walk-tools"><button class="adv-btn primary" id="adv-interact" type="button">💬 คุย / สำรวจ (E)</button><p class="adv-muted">พงหญ้าสูงมีโอกาสพบโปเกมอนป่า • ถนนเชื่อมไปยังพื้นที่ถัดไป</p></div></div><p class="adv-note">พื้นที่ที่ยังล็อกอยู่จะปลดล็อกตามเนื้อเรื่อง • การเดินและความคืบหน้าบันทึกอัตโนมัติ</p></div><div class="adv-card" style="margin-top:10px"><h3 id="adv-area-title">เมืองมาซาระ</h3><p class="adv-muted" id="adv-area-desc">เมืองเริ่มต้นอันเงียบสงบ</p><div class="adv-actions" id="adv-area-actions"></div><details style="margin-top:12px"><summary style="cursor:pointer;color:#bcd2f0">🗺️ แผนที่พื้นที่ที่ปลดล็อก (เดินทางด่วน)</summary><div class="adv-grid" id="adv-zones" style="margin-top:10px"></div></details></div></div>
 <div class="adv-view" id="adv-team"><div class="adv-card"><h3>⚡ ทีมโปเกมอนของฉัน</h3><p class="adv-muted">จัดทีมได้สูงสุด 3 ตัว โปเกมอนที่จับได้จะถูกเพิ่มในคอลเลกชันกาชาด้วย</p><div class="adv-grid" id="adv-party"></div><div class="adv-actions"><button class="adv-btn" data-import-owned="1">📥 เรียกโปเกมอนจาก Collection เดิม</button></div></div><div class="adv-card" style="margin-top:10px"><h3>🎒 กระเป๋า</h3><div id="adv-bag"></div></div></div>
 <div class="adv-view" id="adv-quests"><div class="adv-card"><h3>🎯 ภารกิจการผจญภัย</h3><div id="adv-quest-list"></div></div></div>
 <div class="adv-card" hidden="" id="adv-battle" style="margin-top:12px"><h3 id="adv-battle-title">⚔️ การต่อสู้</h3><div class="adv-grid"><div class="adv-card"><div id="adv-player-mon"></div></div><div class="adv-card"><div id="adv-enemy-mon"></div></div></div><div class="adv-actions" id="adv-battle-actions"></div><div class="adv-log" id="adv-battle-log" style="margin-top:10px">การต่อสู้เริ่มแล้ว!</div></div>
@@ -7274,8 +7322,10 @@ function renderStory(){if(!d.started){starterUI();return}$('story-extra').innerH
 function renderMap(){$('zones').innerHTML=areas.map(a=>{const ok=d.unlocked.includes(a.id);return `<button class="adv-zone ${d.area===a.id?'selected':''}" data-area="${a.id}" ${ok?'':'disabled'}><span class="emoji">${a.icon}</span><span><b>${a.name}</b><small>${ok?a.desc:'🔒 ต้องดำเนินเนื้อเรื่องก่อน'}</small></span></button>`}).join('');const a=areas[d.area]||areas[0];$('area-title').textContent=a.name;$('area-desc').textContent=a.desc;$('world-location').textContent=a.name;$('area-actions').innerHTML=`<button class="adv-btn" data-explore="1">🔍 สำรวจพื้นที่ (เดินครบ 8 ก้าว)</button><button class="adv-btn" data-wild="1">🌱 ค้นหาโปเกมอนป่า</button>`+(()=>{const gymArea=[2,4,6,9,10,11,12,13],i=d.badges.length;return i<8&&gymArea[i]===d.area?`<button class="adv-btn" data-gym="${i}">🏅 ท้าทายยิม ${gyms[i].name}</button>`:''})()+(()=>{let h='<button class="adv-btn" data-healteam="1">🏥 พักฟื้นทีม (50 Coins)</button>';if(d.area===8&&d.badges.length===8){if(d.e4<4){const m=league.e4[d.e4];h+=`<button class="adv-btn primary" data-e4="${d.e4}">⚔️ Elite Four ${d.e4+1}/4: ${m.name} (${m.type})</button>`}else if(!d.champ){h+=`<button class="adv-btn primary" data-champ="1">👑 ท้าชิงแชมป์ ${league.champ.name}</button>`}else{h+='<span class="adv-badge">🏆 แชมป์ Pokémon League</span>'}}if(d.area===14){h+=d.mew?'<span class="adv-badge">🌀 เอาชนะ Mewtwo แล้ว</span>':'<button class="adv-btn primary" data-mew="1">🌀 ท้า Mewtwo (Lv.60 บอสลับ)</button>'}return h})();drawWorld();}
 const worldCanvas=$('world'),worldCtx=worldCanvas?.getContext('2d');
 const worldW=24,worldH=14,TILE=32;
-function worldBlocked(x,y){if(x<0||y<0||x>=worldW||y>=worldH)return false;/* Keep the visible main road and the professor's plaza walkable. */if(y===6||y===7||(x>=10&&x<=14&&y>=4&&y<=9))return false;const seed=(x*17+y*31+d.area*13)%29;return ((x===0||x===23||y===0||y===13)&&!(x===23&&y===7)&&!(x===0&&y===7))||((seed===0||seed===7));}
-function drawWorld(){if(!worldCtx)return;const c=worldCtx;c.clearRect(0,0,worldCanvas.width,worldCanvas.height);const area=areas[d.area]||areas[0];for(let y=0;y<worldH;y++)for(let x=0;x<worldW;x++){const xx=x*TILE,yy=y*TILE;let col=(x+y)%2?'#4b9b58':'#459150';if(d.area===5||d.area===7)col=(x+y)%2?'#777b83':'#686d77';if(d.area===12)col=(x+y)%2?'#9a6545':'#89583e';c.fillStyle=col;c.fillRect(xx,yy,TILE,TILE);c.strokeStyle='#ffffff0b';c.strokeRect(xx,yy,TILE,TILE);const seed=(x*17+y*31+d.area*13)%29;if(seed===0||seed===7){c.fillStyle=d.area===5?'#454954':'#23633d';c.beginPath();c.arc(xx+16,yy+15,12,0,Math.PI*2);c.fill();c.fillStyle=d.area===5?'#858a94':'#39864b';c.beginPath();c.arc(xx+13,yy+11,8,0,Math.PI*2);c.fill();}if((x===2&&y===2)||(x===20&&y===3)){c.fillStyle='#b95f4e';c.fillRect(xx+4,yy+12,24,17);c.fillStyle='#e8d4a5';c.beginPath();c.moveTo(xx+2,yy+13);c.lineTo(xx+16,yy+2);c.lineTo(xx+30,yy+13);c.fill();c.fillStyle='#543c32';c.fillRect(xx+13,yy+19,7,10);}}
+function tileSeed(x,y){return (x*17+y*31+d.area*13)%29;}
+function isTallGrass(x,y){if(x<1||y<1||x>=worldW-1||y>=worldH-1||y===6||y===7||(x>=10&&x<=14&&y>=4&&y<=9))return false;const seed=tileSeed(x,y);return seed>=3&&seed<=6||seed===9||seed===10;}
+function worldBlocked(x,y){if(x<0||y<0||x>=worldW||y>=worldH)return false;/* Keep the visible main road and the professor's plaza walkable. */if(y===6||y===7||(x>=10&&x<=14&&y>=4&&y<=9))return false;const seed=tileSeed(x,y);return ((x===0||x===23||y===0||y===13)&&!(x===23&&y===7)&&!(x===0&&y===7))||((seed===0||seed===7));}
+function drawWorld(){if(!worldCtx)return;const c=worldCtx;c.clearRect(0,0,worldCanvas.width,worldCanvas.height);const area=areas[d.area]||areas[0];for(let y=0;y<worldH;y++)for(let x=0;x<worldW;x++){const xx=x*TILE,yy=y*TILE;let col=(x+y)%2?'#4b9b58':'#459150';if(d.area===5||d.area===7)col=(x+y)%2?'#777b83':'#686d77';if(d.area===12)col=(x+y)%2?'#9a6545':'#89583e';c.fillStyle=col;c.fillRect(xx,yy,TILE,TILE);c.strokeStyle='#ffffff0b';c.strokeRect(xx,yy,TILE,TILE);const seed=(x*17+y*31+d.area*13)%29;if(seed===0||seed===7){c.fillStyle=d.area===5?'#454954':'#23633d';c.beginPath();c.arc(xx+16,yy+15,12,0,Math.PI*2);c.fill();c.fillStyle=d.area===5?'#858a94':'#39864b';c.beginPath();c.arc(xx+13,yy+11,8,0,Math.PI*2);c.fill();}if(isTallGrass(x,y)){c.fillStyle=d.area===5?'#929b78':d.area===12?'#b78a50':'#2c713e';c.fillRect(xx+3,yy+19,26,10);c.strokeStyle=d.area===5?'#c1c89b':'#75bd58';c.lineWidth=2;for(let blade=0;blade<5;blade++){const bx=xx+5+blade*5;c.beginPath();c.moveTo(bx,yy+27);c.lineTo(bx+(blade%2?2:-2),yy+13+(blade%3)*2);c.stroke();}c.lineWidth=1;}if((x===2&&y===2)||(x===20&&y===3)){c.fillStyle='#b95f4e';c.fillRect(xx+4,yy+12,24,17);c.fillStyle='#e8d4a5';c.beginPath();c.moveTo(xx+2,yy+13);c.lineTo(xx+16,yy+2);c.lineTo(xx+30,yy+13);c.fill();c.fillStyle='#543c32';c.fillRect(xx+13,yy+19,7,10);}}
 // Path across the map
 c.fillStyle='#c7b68b';for(let x=0;x<worldW;x++){c.fillRect(x*TILE,6*TILE,TILE,TILE);c.fillRect(x*TILE,7*TILE,TILE,TILE);}c.fillStyle='#d8c69a';c.fillRect(10*TILE,4*TILE,4*TILE,5*TILE);
 // NPC / professor
@@ -7285,7 +7335,7 @@ const px=(d.pos?.x??3)*TILE+16,py=(d.pos?.y??7)*TILE+16;c.fillStyle='#17243a';c.
 // Location label
 c.fillStyle='#fff';c.font='bold 13px sans-serif';c.fillText(area.name,12,20);}
 function worldMessage(msg){$('world-hud').textContent=msg;}
-function movePlayer(dir){if(!d.started){worldMessage('เลือกคู่หูโปเกมอนก่อนออกเดินทาง');return}const delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!delta)return;let x=(d.pos?.x??3)+delta[0],y=(d.pos?.y??7)+delta[1];if(x<0||x>=worldW){const target=d.area+(x>=worldW?1:-1);if(d.unlocked.includes(target)){d.area=target;x=x>=worldW?1:worldW-2;y=7;d.pos={x,y};addLog('เดินทางเข้าสู่ '+areas[target].name);renderMap();save();worldMessage('เข้าสู่ '+areas[target].name+' แล้ว!');return}else{worldMessage('เส้นทางนี้ยังถูกปิด ต้องดำเนินเนื้อเรื่องก่อน');return}}if(y<1||y>12||worldBlocked(x,y)){worldMessage('มีสิ่งกีดขวาง ลองเดินอีกทาง');return}d.pos={x,y};d.steps=(d.steps||0)+1;drawWorld();if(Math.abs(x-12)+Math.abs(y-5)<=1)worldMessage('ศาสตราจารย์โอ๊ก: โลกกว้างใหญ่รอให้เธอออกไปค้นพบ! กด E เพื่อคุย');else if(y===6||y===7)worldMessage('กำลังเดินสำรวจ '+areas[d.area].name+'…');else worldMessage('เดินทางต่อไปได้เลย!');if(d.steps%8===0){d.seen.count=(d.seen.count||0)+1;reward(5,0);renderQuests();if(Math.random()<.22){worldMessage('มีบางอย่างเคลื่อนไหวอยู่ในพงหญ้า!');setTimeout(()=>{if(!battle)wildEncounter()},450)}}save();}
+function movePlayer(dir){if(!d.started){worldMessage('เลือกคู่หูโปเกมอนก่อนออกเดินทาง');return}const delta={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(!delta)return;let x=(d.pos?.x??3)+delta[0],y=(d.pos?.y??7)+delta[1];if(x<0||x>=worldW){const target=d.area+(x>=worldW?1:-1);if(d.unlocked.includes(target)){d.area=target;x=x>=worldW?1:worldW-2;y=7;d.pos={x,y};addLog('เดินทางเข้าสู่ '+areas[target].name);renderMap();save();worldMessage('เข้าสู่ '+areas[target].name+' แล้ว!');return}else{worldMessage('เส้นทางนี้ยังถูกปิด ต้องดำเนินเนื้อเรื่องก่อน');return}}if(y<1||y>12||worldBlocked(x,y)){worldMessage('มีสิ่งกีดขวาง ลองเดินอีกทาง');return}d.pos={x,y};d.steps=(d.steps||0)+1;drawWorld();if(Math.abs(x-12)+Math.abs(y-5)<=1)worldMessage('ศาสตราจารย์โอ๊ก: โลกกว้างใหญ่รอให้เธอออกไปค้นพบ! กด E เพื่อคุย');else if(isTallGrass(x,y)){worldMessage('🌿 คุณกำลังเดินผ่านพงหญ้าสูง… อาจมีโปเกมอนซ่อนอยู่!');if(!battle&&Math.random()<.20)setTimeout(()=>{if(!battle&&d.pos?.x===x&&d.pos?.y===y)wildEncounter()},280);}else if(y===6||y===7)worldMessage('กำลังเดินสำรวจ '+areas[d.area].name+'…');else worldMessage('เดินทางต่อไปได้เลย!');if(d.steps%8===0){d.seen.count=(d.seen.count||0)+1;reward(5,0);renderQuests();}save();}
 function interactWorld(){const x=d.pos?.x??3,y=d.pos?.y??7;if(Math.abs(x-12)+Math.abs(y-5)<=1){worldMessage('ศาสตราจารย์โอ๊ก: ดูแลคู่หูของเธอให้ดี และอย่าลืมสำรวจทุกเส้นทางนะ!');addLog('พูดคุยกับศาสตราจารย์โอ๊ก');}else{worldMessage('คุณสำรวจบริเวณรอบตัวแล้ว');d.seen.count=(d.seen.count||0)+1;reward(2,0);renderQuests();}save();}
 /* Mobile D-pad: tap once or hold to keep walking. */
 let walkHold=null,walkDelay=null;
@@ -7484,7 +7534,7 @@ if(b.dataset.gym!==undefined){gymBattle(+b.dataset.gym);return}
 if(b.dataset.e4!==undefined){leagueFight('e4',+b.dataset.e4);return}
 if(b.dataset.champ){leagueFight('champ',0);return}
 if(b.dataset.mew){leagueFight('mew',0);return}
-if(b.dataset.healteam){if(!window.pokemonWallet||!window.pokemonWallet.spend(500)){alert('Coins ไม่เพียงพอ (ต้องใช้ 500 Coins)');return}d.party.forEach(x=>{x.hp=x.maxHp});addLog('พักฟื้นทีมเต็มพลังแล้ว');save();renderTeam();renderStats();return}
+if(b.dataset.healteam){if(!window.pokemonWallet||!window.pokemonWallet.spend(50)){alert('Coins ไม่เพียงพอ (ต้องใช้ 50 Coins)');return}d.party.forEach(x=>{x.hp=x.maxHp});addLog('พักฟื้นทีมเต็มพลังแล้ว');save();renderTeam();renderStats();return}
 if(b.dataset.active!==undefined){d.active=+b.dataset.active;save();renderTeam();return}
 if(b.dataset.importOwned){if(d.party.length>=3){alert('ทีมเต็มแล้ว (สูงสุด 3 ตัว)');return}const registry=window.PokemonInstanceRegistry,eligible=(registry?.getAll?.({collectionOwned:true})||[]).filter(r=>r&&!r.adventureLinked&&!r.legacy?.requiresProfileResolution&&!r.legacy?.legacySharedProfile&&!d.party.some(p=>Number(p.id)===Number(r.speciesId)));const registryPick=eligible[0];if(!registryPick){alert('ไม่พบ Instance ใน Collection ที่ยืนยันตัวตนแล้วและยังไม่อยู่ในทีม Adventure');return}const id=Number(registryPick.speciesId),profile=registryPick.collectionProgression||{},level=Math.max(1,Math.min(100,Number(profile.level)||1)),m=mon(id,level,!!registryPick.shiny);m.name=registryPick.name||m.name;m.instanceId=String(registryPick.instanceId);m.xp=Math.max(0,Number(profile.xp)||0);m.star=Math.max(0,Number(profile.star)||0);m.nature=profile.nature||null;m.heldItem=profile.heldItem||null;m.learnedMoves=Array.isArray(profile.learnedMoves)?JSON.parse(JSON.stringify(profile.learnedMoves)):[];d.party.push(m);addLog('เรียก '+m.name+(m.shiny?' ✨':'')+' จาก Instance ที่เลือกใน Collection เข้าทีม');save();renderTeam();return}
 if(b.dataset.buy){const cost=b.dataset.buy==='potion'?450:300;if(!window.pokemonWallet||!window.pokemonWallet.spend(cost)){alert('Coins ไม่เพียงพอ');return}if(b.dataset.buy==='potion')d.potions++;else d.balls++;save();renderTeam();renderStats();return}
@@ -7628,7 +7678,8 @@ async function render(){
 }
 const say=m=>{msg=m;const e=$('ol-msg');if(e)e.textContent=m};
 const key=encodeURIComponent(ME);
-let battlePoll=null,battleFingerprint='',battlePollToken=0;
+let battlePoll=null,battleClock=null,battleFingerprint='',battlePollToken=0;
+const stopBattleClock=()=>{if(battleClock){clearInterval(battleClock);battleClock=null;}};
 const views={
 async save(){const c=$('ol-c');let t='ยังไม่มีเซฟบนคลาวด์';try{const d=await api('saves/'+key);if(d&&d.t)t='เซฟล่าสุดบนคลาวด์: '+new Date(d.t).toLocaleString('th-TH')}catch(e){t='เชื่อมต่อไม่ได้: '+e.message}
   c.innerHTML=`<p>${esc(t)}</p><button class="ol-b" id="up">⬆️ อัปโหลดเซฟ</button><button class="ol-b g" id="dn">⬇️ ดาวน์โหลดเซฟ</button><p class="ol-m">ดาวน์โหลดจะเขียนทับเซฟในเครื่องนี้ และรีโหลดเกม · ระบบอัปโหลดอัตโนมัติทุก 2 นาที</p>`;
@@ -7644,12 +7695,13 @@ async chat(){const c=$('ol-c');if(!c)return;try{const d=await api('chat?orderBy=
 async trade(){const c=$('ol-c');c.innerHTML=`<div class="ol-r"><b>🔒 ระบบแลกเปลี่ยนถูกพักไว้ชั่วคราว</b></div><p class="ol-m">ตรวจพบว่าระบบเดิมใช้จำนวนการ์ดแบบรวม ไม่ได้โอน Pokémon Instance พร้อมข้อมูลประจำตัว และการเปลี่ยนสถานะข้อเสนอไม่ใช่ธุรกรรมแบบป้องกันการรับซ้ำ จึงอาจทำให้การ์ดหายหรือถูกสร้างซ้ำได้</p><p>จะเปิดใช้อีกครั้งเมื่อมีระบบแลกเปลี่ยนที่ตรวจสอบผู้เล่น ล็อกข้อเสนอ และยืนยันการโอนทั้งสองฝ่ายได้อย่างปลอดภัย</p>`;},
 async fight(silent=false){
   const c=$('ol-c'); if(!c)return;
-  if(battlePoll){clearInterval(battlePoll);battlePoll=null;}battlePollToken++;
+  if(battlePoll){clearInterval(battlePoll);battlePoll=null;}stopBattleClock();battlePollToken++;
   if(ME==='guest'){c.innerHTML='<p>กรุณาเข้าสู่ระบบ Trainer ก่อนใช้ PvP</p>';return;}
   let players={},rooms={};
   try{[players,rooms]=await Promise.all([api('players'),api('battleRooms?orderBy="createdAt"&limitToLast=60')]);players=players||{};rooms=rooms||{};}
   catch(e){if(!silent){say('โหลด PvP ไม่สำเร็จ: '+e.message);c.textContent='เชื่อมต่อ Firebase ไม่ได้: '+e.message;}return;}
   const now=Date.now(),registry=window.PokemonInstanceRegistry,catalog=window.PokemonMasterMoveCatalog;
+  let pvpBaseStats;try{pvpBaseStats=await loadPvpBaseStats();}catch(error){pvpBaseStats=new Map();if(!silent)say('⚠️ โหลดค่าสถานะโปเกมอนไม่ครบ: '+error.message+' · ยังเปิดดูห้องได้ แต่ยังเริ่มแมตช์ใหม่ไม่ได้');}
   const owned=registry?.getAll?registry.getAll({collectionOwned:true}).filter(x=>!x.legacy?.requiresProfileResolution&&!x.legacy?.legacySharedProfile):[];
   const game=(()=>{try{return JSON.parse(window.pokemonGameStorage.getItem('pokemon_gacha_cards_v3')||'{}')}catch(_){return {}}})();
   const collection=game.collection||{};
@@ -7666,19 +7718,9 @@ async fight(silent=false){
       else if(item&&typeof item==='object')m=catalog?.getById?.(Number(item.masterId??item.id))||catalog?.getByName?.(item.name,item.class);
       if(m&&Number(m.power)>0&&!list.some(x=>x.id===m.id))list.push(m);
     }
-    if(list.length<4){
-      for(const m of (catalog?.moves||[])){
-        if(Number(m.power)>0&&Number(m.accuracy)>0&&!list.some(x=>x.id===m.id))list.push(m);
-        if(list.length>=4)break;
-      }
-    }
-    const fallbacks=[
-      {id:-1,name:'Tackle',type:'ปกติ',class:'กายภาพ',power:40,accuracy:100},
-      {id:-2,name:'Quick Attack',type:'ปกติ',class:'กายภาพ',power:40,accuracy:100},
-      {id:-3,name:'Swift',type:'ปกติ',class:'พิเศษ',power:60,accuracy:100},
-      {id:-4,name:'Body Slam',type:'ปกติ',class:'กายภาพ',power:85,accuracy:100}
-    ];
-    for(const m of fallbacks){if(list.length>=4)break;if(!list.some(x=>x.id===m.id))list.push(m);}
+    // Do not silently teach unrelated catalogue moves. Only use this Instance's
+    // recorded skills; if none are available, expose one clearly-labelled basic attack.
+    if(!list.length)list.push({id:-1,name:'โจมตีพื้นฐาน',type:'ปกติ',class:'กายภาพ',power:40,accuracy:100});
     return list.slice(0,4).map(m=>({id:Number(m.id),name:String(m.name||'Move'),type:String(m.type||'ปกติ'),kind:String(m.class||'กายภาพ'),power:Math.max(1,Math.min(250,Number(m.power)||40)),accuracy:Math.max(1,Math.min(100,Number(m.accuracy)||100))}));
   };
   const makeTeam=ids=>{
@@ -7691,17 +7733,14 @@ async fight(silent=false){
       const star=Math.max(0,Math.min(20,Number(cp.star)||0));
       const rarity=CELESTIAL_IDS.has(Number(rec.speciesId))?'Celestial':String(collection[String(rec.speciesId)]?.rarity||'Common');
       const tierBonus=({Common:0,Rare:5,Epic:10,Legend:16,Mystical:22,Celestial:28,Legendary:16,Mythical:22}[rarity]||0);
-      const lev=window.PokemonInstanceStatMath?.levelMultiplier(level)||1;
-      const mod=k=>window.PokemonInstanceStatMath?.statFactor(cp,k)||1;
-      const seed=Number(rec.speciesId)%37;
-      const maxHp=safeStat((48+seed+level*2.6+tierBonus)*lev*mod('hp'));
+      const base=pvpBaseStats.get(Number(rec.speciesId));if(!base)return null;
+      const lev=1+Math.log1p(level-1)*.34+Math.sqrt(level-1)*.07;
+      const factor=k=>{const roll=Number(cp.statRolls?.[k]??1),bonus=Number(cp.starBonuses?.[k]??0);return Math.max(.75,Math.min(1.3,Number.isFinite(roll)?roll:1))*(1+Math.max(0,Math.min(2,Number.isFinite(bonus)?bonus:0)));};
+      const nature=k=>registry?.natureMultiplier?.(cp.nature,k)||1;
+      const actual={hp:safeStat((base.hp*2+110)*lev*factor('hp')),atk:safeStat((base.atk+5)*lev*factor('atk')*nature('atk')),def:safeStat((base.def+5)*lev*factor('def')*nature('def')),spa:safeStat((base.spa+5)*lev*factor('spa')*nature('spa')),spd:safeStat((base.spd+5)*lev*factor('spd')*nature('spd')),spe:safeStat((base.spe+5)*lev*factor('spe')*nature('spe'))};
       return{
-        instanceId:String(rec.instanceId),speciesId:Number(rec.speciesId),name:String(rec.name||'Pokémon'),shiny:!!rec.shiny,level,star,maxHp,
-        atk:safeStat((22+level*1.55+tierBonus)*lev*mod('atk')),
-        def:safeStat((22+level*1.25+tierBonus)*lev*mod('def')),
-        spa:safeStat((22+level*1.5+tierBonus)*lev*mod('spa')),
-        spd:safeStat((22+level*1.25+tierBonus)*lev*mod('spd')),
-        spe:safeStat((20+level*1.45+tierBonus)*lev*mod('spe')),
+        instanceId:String(rec.instanceId),speciesId:Number(rec.speciesId),name:String(rec.name||'Pokémon'),shiny:!!rec.shiny,level,star,maxHp:actual.hp,
+        atk:actual.atk,def:actual.def,spa:actual.spa,spd:actual.spd,spe:actual.spe,baseStats:base,
         moves:movesFor(rec)
       };
     }).filter(Boolean);
@@ -7733,24 +7772,33 @@ async fight(silent=false){
     const logs=(st.logs||[]).slice(-12).map(t=>`<div>• ${escV(t)}</div>`).join('');
     const moves=(Array.isArray(myMon.moves)?myMon.moves:[]).map(m=>`<button class="ol-b" data-bmove="${m.id}" ${!myTurn||Number(myHp[myIndex])<=0?'disabled':''}>${escV(m.name)} · ${m.power} POW · ${m.accuracy}%</button>`).join('');
     const switches=myTeam.map((m,i)=>i!==myIndex&&Number(myHp[i])>0?`<button class="ol-b g" data-bswitch="${i}" ${!myTurn?'disabled':''}>สลับเป็น ${escV(m.name)} · HP ${myHp[i]}</button>`:'').join('');
-    const controls=st.status==='active'?`<div class="ol-r"><b>เลือกท่าโจมตี</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px">${moves}</div><hr><b>เปลี่ยนโปเกมอน</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${switches||'<span class="ol-m">ไม่มีตัวสำรองที่ยังมี HP</span>'}</div></div>`:`<div class="ol-r">${st.status==='finished'?'การแข่งขันสิ้นสุดแล้ว':'กำลังรอผู้เล่นเข้าร่วม'}</div>`;
-    c.innerHTML=`<div data-battle-live="1"><div class="ol-r"><b>⚔️ Pokémon Battle · ห้อง ${escV(id)}</b><div class="ol-m">${escV(myTrainer)} vs ${escV(enemyTrainer)} · เทิร์น ${Number(st.turnNo)||0}</div><h3 style="margin:8px 0;color:#ffd76b">${st.status==='finished'?'จบการต่อสู้ · ผู้ชนะ '+escV(st.winner||'เสมอ'):myTurn?'ถึงตาคุณเลือกคำสั่ง':'รอ '+escV(st.turn)+' เดินเกม'}</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${monCard(enemyMon,enemyHp[enemyIndex]||0,'enemy')}${monCard(myMon,myHp[myIndex]||0,'mine')}</div></div>${controls}<div class="ol-r"><b>บันทึกการต่อสู้</b><div style="max-height:180px;overflow:auto;line-height:1.8">${logs||'เริ่มการต่อสู้แล้ว'}</div></div><button class="ol-b g" id="bt-refresh">รีเฟรชสนาม</button></div>`;
+    const deadline=Number(st.deadlineAt)||((Number(st.lastAction?.at)||Number(st.updatedAt)||Date.now())+30000);
+    const remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    const controls=st.status==='active'?`<section class="bt-arena-controls"><b>⚔️ เลือกคำสั่ง</b><div class="bt-arena-moves">${moves}</div><hr><b>🔄 เปลี่ยนโปเกมอน</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${switches||'<span class="ol-m">ไม่มีตัวสำรองที่ยังมี HP</span>'}</div></section>`:`<div class="ol-r">${st.status==='finished'?'การแข่งขันสิ้นสุดแล้ว':'กำลังรอผู้เล่นเข้าร่วม'}</div>`;
+    c.innerHTML=`<div data-battle-live="1" class="bt-arena"><header class="bt-arena-head"><b>⚔️ BATTLE ARENA · FRIEND MATCH</b><div class="ol-m">ห้อง ${escV(id)} · ${escV(myTrainer)} vs ${escV(enemyTrainer)} · เทิร์น ${Number(st.turnNo)||0}</div></header><div class="bt-arena-status" id="bt-turn-status">${st.status==='finished'?'🏁 จบการต่อสู้ · ผู้ชนะ '+escV(st.winner||'เสมอ'):myTurn?'⏳ ถึงตาคุณเลือกคำสั่ง':'⌛ คู่แข่งกำลังเลือกคำสั่ง...'}</div>${st.status==='active'?`<div class="bt-arena-clock"><div><b id="bt-clock-label">${myTurn?'เวลาของคุณ':'เวลาของคู่แข่ง'}</b><strong><span id="bt-clock">${remaining}</span> วินาที</strong></div><div class="bt-clock-track"><i id="bt-clock-bar" style="width:${remaining/30*100}%"></i></div></div>`:''}<div class="bt-arena-field"><div class="bt-arena-side enemy"><small>OPPONENT · ${escV(enemyTrainer)}</small>${monCard(enemyMon,enemyHp[enemyIndex]||0,'enemy')}</div><div class="bt-arena-vs">VS</div><div class="bt-arena-side mine"><small>YOU · ${escV(myTrainer)}</small>${monCard(myMon,myHp[myIndex]||0,'mine')}</div></div>${controls}<div class="bt-arena-log"><b>📜 บันทึกการต่อสู้</b><div style="max-height:180px;overflow:auto;line-height:1.8">${logs||'เริ่มการต่อสู้แล้ว'}</div></div><button class="ol-b g" id="bt-refresh">รีเฟรชสนาม</button></div>`;
+    if(st.status==='active'){
+      stopBattleClock();
+      const tick=()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000)),num=$('bt-clock'),barEl=$('bt-clock-bar'),label=$('bt-clock-label');if(num)num.textContent=String(left);if(barEl){barEl.style.width=(left/30*100)+'%';barEl.style.background=left<=5?'#ff6565':'#55d99a';}if(label)label.textContent=left<=5?'⚠️ เหลือเวลา':'เวลาของ '+(myTurn?'คุณ':'คู่แข่ง');if(left<=0&&!actionBusyTimeout){actionBusyTimeout=true;const timed=JSON.parse(JSON.stringify(st));timed.logs=[...(timed.logs||[]),`${st.turn} หมดเวลา 30 วินาที · ข้ามเทิร์นอัตโนมัติ`].slice(-40);timed.lastAction={type:'timeout'};commit(timed,{timeout:true}).finally(()=>{actionBusyTimeout=false;});}};
+      let actionBusyTimeout=false;tick();battleClock=setInterval(tick,250);
+    }
     $('bt-refresh').onclick=()=>views.fight();
     let actionBusy=false;
-    const commit=async(next)=>{
+    const commit=async(next,options={})=>{
       if(actionBusy)return;
-      if(!myTurn)return say('ยังไม่ใช่เทิร์นของคุณ');
+      if(!options.timeout&&!myTurn)return say('ยังไม่ใช่เทิร์นของคุณ');
       actionBusy=true;c.querySelectorAll('[data-bmove],[data-bswitch]').forEach(b=>b.disabled=true);
       try{
         const result=await conditionalPut('battleRooms/'+encodeURIComponent(id)+'/state',current=>{
-          if(!current||current.status!=='active'||current.turn!==ME||Number(current.turnNo)!==Number(st.turnNo))return null;
+          const expectedTurn=st.turn,nowAt=Date.now(),liveDeadline=Number(current?.deadlineAt)||((Number(current?.lastAction?.at)||Number(current?.updatedAt)||0)+30000);
+          if(!current||current.status!=='active'||current.turn!==expectedTurn||Number(current.turnNo)!==Number(st.turnNo))return null;
+          if(options.timeout?nowAt<liveDeadline:nowAt>liveDeadline)return null;
           const turnNo=(Number(current.turnNo)||0)+1;
-          const updated={...next,turnNo,updatedAt:Date.now(),lastAction:{by:ME,type:next.lastAction?.type||'action',turnNo,at:Date.now()}};
-          if(updated.status!=='finished')updated.turn=enemyTrainer;
+          const updated={...next,turnNo,updatedAt:nowAt,deadlineAt:nowAt+30000,lastAction:{by:options.timeout?'system':ME,type:options.timeout?'timeout':(next.lastAction?.type||'action'),turnNo,at:nowAt}};
+          if(updated.status!=='finished')updated.turn=options.timeout?(expectedTurn===ME?enemyTrainer:ME):enemyTrainer;
           return updated;
         });
         if(result.conflict||result.stale){say('⚠️ มีการเปลี่ยนเทิร์นจากอีกเครื่องแล้ว กำลังโหลดสถานะล่าสุด');await views.fight(true);return;}
-        say('บันทึกเทิร์นสำเร็จ');await views.fight();
+        say(options.timeout?'หมดเวลา · ข้ามเทิร์นอัตโนมัติ':'บันทึกเทิร์นสำเร็จ');await views.fight();
       }catch(e){say('ส่งคำสั่งไม่สำเร็จ: '+e.message);try{await views.fight(true)}catch(_){}}
       finally{actionBusy=false;}
     };
@@ -7768,7 +7816,8 @@ async fight(silent=false){
       if(!opponent)return say('เลือกเพื่อนก่อน');
       if(!ids.length||ids.length>MAX_TEAM)return say('เลือกโปเกมอน 1–6 ตัว');
       const target=players[opponent];if(!target||now-Number(target.seen)>=60000)return say('เพื่อนออฟไลน์แล้ว');
-      const hostTeam=makeTeam(ids);if(hostTeam.length!==ids.length)return say('สร้างทีมไม่ครบ กรุณาเลือกโปเกมอนใหม่');
+      if(pvpBaseStats.size!==1025)return say('ยังเริ่มแมตช์ไม่ได้: ฐานข้อมูล Base Stats ยังโหลดไม่ครบ 1,025 ตัว กรุณากดรีเฟรชสนามแล้วลองใหม่');
+      const hostTeam=makeTeam(ids);if(hostTeam.length!==ids.length)return say('สร้างทีมไม่ครบหรือโปเกมอนบางตัวไม่มี Base Stats กรุณาเลือกใหม่หลังโหลดฐานข้อมูลสำเร็จ');
       challenge.disabled=true;
       try{
         const room={host:ME,to:opponent,guest:'',createdAt:Date.now(),hostTeam,guestTeam:null,state:{status:'pending',turn:ME,turnNo:0,active:{host:0,guest:0},hp:{host:hostTeam.map(x=>x.maxHp)},logs:[ME+' ส่งคำท้าต่อสู้ให้ '+opponent],winner:null,updatedAt:Date.now(),lastAction:{by:ME,type:'challenge',turnNo:0}}};
@@ -7783,8 +7832,9 @@ async fight(silent=false){
     if(!room||room.to!==ME||room.state?.status!=='pending')return say('คำท้านี้ไม่อยู่ในสถานะรอรับ');
     const ids=selectedTeam('bt-team');
     if(!ids.length||ids.length>MAX_TEAM)return say('เลือกโปเกมอน 1–6 ตัวในทีมก่อนรับคำท้า');
+    if(pvpBaseStats.size!==1025)return say('ยังรับคำท้าไม่ได้: ฐานข้อมูล Base Stats ยังโหลดไม่ครบ 1,025 ตัว กรุณารีเฟรชสนามแล้วลองใหม่');
     const guestTeam=makeTeam(ids);
-    if(guestTeam.length!==ids.length)return say('สร้างทีมไม่ครบ กรุณาเลือกโปเกมอนใหม่');
+    if(guestTeam.length!==ids.length)return say('สร้างทีมไม่ครบหรือโปเกมอนบางตัวไม่มี Base Stats กรุณาเลือกใหม่หลังโหลดฐานข้อมูลสำเร็จ');
     if(!Array.isArray(room.hostTeam)||room.hostTeam.length<1||room.hostTeam.length>MAX_TEAM)return say('ทีมของคู่ต่อสู้ไม่ถูกต้อง');
     btn.disabled=true;
     try{
@@ -7800,7 +7850,7 @@ async fight(silent=false){
       if(teamWrite.conflict||teamWrite.stale)throw new Error('ช่องทีมผู้เล่นถูกใช้ไปแล้ว กรุณารีเฟรชรายชื่อห้อง');
       const result=await conditionalPut(base+'/state',current=>{
         if(!current||current.status!=='pending'||Number(current.turnNo)!==0)return null;
-        return{...current,status:'active',turn:room.host,turnNo:0,active:{host:0,guest:0},hp:{host:room.hostTeam.map(x=>Number(x.maxHp)||1),guest:guestTeam.map(x=>Number(x.maxHp)||1)},logs:[...(current.logs||[]),ME+' รับคำท้าและส่งทีมลงสนาม'].slice(-40),winner:null,updatedAt:Date.now(),lastAction:{by:ME,type:'accept',turnNo:0,at:Date.now()}};
+        const startedAt=Date.now();return{...current,status:'active',turn:room.host,turnNo:0,deadlineAt:startedAt+30000,active:{host:0,guest:0},hp:{host:room.hostTeam.map(x=>Number(x.maxHp)||1),guest:guestTeam.map(x=>Number(x.maxHp)||1)},logs:[...(current.logs||[]),ME+' รับคำท้าและส่งทีมลงสนาม'].slice(-40),winner:null,updatedAt:startedAt,lastAction:{by:ME,type:'accept',turnNo:0,at:startedAt}};
       });
       if(result.conflict||result.stale)throw new Error('ห้องถูกเปลี่ยนสถานะแล้ว กรุณารีเฟรชรายชื่อห้อง');
       say('รับคำท้าแล้ว! เริ่มต่อสู้');await views.fight();
@@ -7823,12 +7873,26 @@ async fight(silent=false){
   c.querySelectorAll('[data-bopen]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.bopen,entry=relevant.find(([k])=>k===id);if(entry)renderBattle(id,entry[1]);});
   // Poll only when the Firebase room list changes; do not interrupt an in-progress selection.
   battleFingerprint=JSON.stringify(relevant.map(([id,x])=>[id,x.state?.updatedAt,x.state?.status,x.state?.turnNo]));
-  const pollToken=++battlePollToken;let pollBusy=false;battlePoll=setInterval(async()=>{if(pollToken!==battlePollToken||pollBusy||P?.hidden||!document.body.contains(c))return;pollBusy=true;try{const latest=await api('battleRooms?orderBy="createdAt"&limitToLast=60')||{};if(pollToken!==battlePollToken)return;const list=Object.entries(latest).filter(([,x])=>x&&(x.host===ME||x.to===ME||x.guest===ME)).sort((a,b)=>(Number(b[1].createdAt)||0)-(Number(a[1].createdAt)||0));const fp=JSON.stringify(list.map(([id,x])=>[id,x.state?.updatedAt,x.state?.status,x.state?.turnNo]));if(fp!==battleFingerprint){battleFingerprint=fp;await views.fight(true);}}catch(_){ }finally{pollBusy=false;}},3000);
+  const pollToken=++battlePollToken;let pollBusy=false;battlePoll=setInterval(async()=>{if(pollToken!==battlePollToken||pollBusy||P?.hidden||!document.body.contains(c))return;pollBusy=true;try{const latest=await api('battleRooms?orderBy="createdAt"&limitToLast=60')||{};if(pollToken!==battlePollToken)return;const list=Object.entries(latest).filter(([,x])=>x&&(x.host===ME||x.to===ME||x.guest===ME)).sort((a,b)=>(Number(b[1].createdAt)||0)-(Number(a[1].createdAt)||0));const fp=JSON.stringify(list.map(([id,x])=>[id,x.state?.updatedAt,x.state?.status,x.state?.turnNo]));if(fp!==battleFingerprint){battleFingerprint=fp;await views.fight(true);}}catch(_){ }finally{pollBusy=false;}},5000);
 }
 };
+let pvpBaseStatsCache=null,pvpBaseStatsPending=null;
+async function loadPvpBaseStats(){
+ if(pvpBaseStatsCache&&pvpBaseStatsCache.size>=1025)return pvpBaseStatsCache;
+ if(pvpBaseStatsPending)return pvpBaseStatsPending;
+ pvpBaseStatsPending=(async()=>{
+  const validMap=raw=>{const m=new Map();if(!raw||typeof raw!=='object')return m;for(const [id,v] of Object.entries(raw)){const n=Number(id);if(n>=1&&n<=1025&&v&&['hp','atk','def','spa','spd','spe'].every(k=>Number.isFinite(Number(v[k]))))m.set(n,{hp:Number(v.hp),atk:Number(v.atk),def:Number(v.def),spa:Number(v.spa),spd:Number(v.spd),spe:Number(v.spe)});}return m;};
+  try{const saved=JSON.parse(localStorage.getItem('pokemon_base_stats_v1')||'null');const cached=validMap(saved?.data);if(cached.size===1025&&Date.now()-Number(saved?.time||0)<30*864e5){pvpBaseStatsCache=cached;return cached;}}catch(_){}
+  try{if(window.PokemonMasterBaseStats?.size>=1025){pvpBaseStatsCache=validMap(Object.fromEntries(window.PokemonMasterBaseStats));if(pvpBaseStatsCache.size===1025)return pvpBaseStatsCache;}}catch(_){}
+  const urls=['https://cdn.jsdelivr.net/gh/PokeAPI/pokeapi@master/data/v2/csv/pokemon_stats.csv','https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_stats.csv'];let last=null;
+  for(const url of urls){try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);let response;try{response=await fetch(url,{signal:controller.signal,cache:'force-cache'});}finally{clearTimeout(timer)}if(!response.ok)throw new Error('HTTP '+response.status);const csv=await response.text(),lines=csv.trim().split(/\r?\n/),headers=lines.shift().split(','),ix=Object.fromEntries(headers.map((x,i)=>[x,i])),keys={1:'hp',2:'atk',3:'def',4:'spa',5:'spd',6:'spe'},raw={};for(const line of lines){const c=line.split(','),id=Number(c[ix.pokemon_id]),stat=keys[Number(c[ix.stat_id])],value=Number(c[ix.base_stat]);if(id>=1&&id<=1025&&stat&&Number.isFinite(value)){raw[id]=raw[id]||{};raw[id][stat]=value;}}const map=validMap(raw);if(map.size!==1025)throw new Error('Base Stats ไม่ครบ '+map.size+'/1025');pvpBaseStatsCache=map;try{localStorage.setItem('pokemon_base_stats_v1',JSON.stringify({time:Date.now(),data:Object.fromEntries(map)}));}catch(_){};return map;}catch(e){last=e;}}
+  throw new Error('โหลดค่าสถานะโปเกมอนทั้ง 1,025 ตัวไม่สำเร็จ: '+(last?.message||'network error'));
+ })().finally(()=>{pvpBaseStatsPending=null;});
+ return pvpBaseStatsPending;
+}
 const SYNC='pk_cloud_t__'+ME;
 async function upload(ev){if(!URL_||ME==='guest'||syncBusy)return;syncBusy=true;const keys={};try{for(const k of accountKeys()){const v=S.getItem(k);if(v!==null){if(typeof v!=='string')throw new Error('ชนิดข้อมูลเซฟไม่ถูกต้อง: '+k);if(/^[\[{"]/.test(v)){try{JSON.parse(v)}catch(e){throw new Error('ข้อมูลเซฟเสียหาย: '+k)}}keys[k]=v}}if(!Object.keys(keys).length)return;let bytes=0;for(const [k,v] of Object.entries(keys)){bytes+=k.length+v.length;if(bytes>8*1024*1024)throw new Error('ขนาดเซฟเกินขีดจำกัด 8 MB')}const ct=await api('saves/'+key+'/t');if(ct&&String(ct)!==localStorage.getItem(SYNC)){if(!(ev&&ev.type==='click'&&confirm('บนคลาวด์มีเซฟที่เครื่องนี้ยังไม่ได้ซิงก์ ต้องการเขียนทับด้วยเซฟในเครื่องนี้หรือไม่')))return say('⏸️ หยุดอัปโหลด: พบเซฟอีกเวอร์ชันบนคลาวด์ กรุณาตรวจสอบก่อนเขียนทับ')}const t=Date.now();await api('saves/'+key,'PUT',{schema:2,owner:ME,keys,t});const verify=await api('saves/'+key);validateCloudPayload(verify);if(Number(verify.t)!==t)throw new Error('ตรวจสอบเซฟหลังอัปโหลดไม่ผ่าน');localStorage.setItem(SYNC,String(t));say('✅ อัปโหลดและตรวจสอบเซฟแล้ว')}catch(e){say('อัปโหลดไม่สำเร็จ: '+e.message)}finally{syncBusy=false}}
-$('ol-btn').onclick=()=>{P.hidden=!P.hidden;if(!P.hidden)render();else{clearInterval(timer);if(battlePoll){clearInterval(battlePoll);battlePoll=null;}battlePollToken++;}};
+$('ol-btn').onclick=()=>{P.hidden=!P.hidden;if(!P.hidden)render();else{clearInterval(timer);stopBattleClock();if(battlePoll){clearInterval(battlePoll);battlePoll=null;}battlePollToken++;}};
 heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
 })();
 </script>
@@ -8913,6 +8977,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
     cur = { name, gain: g, step: 0, next: t + 0.12 };
   }
   function pump() {
+    if (document.hidden) return;
     if (!cur || !ctx || ctx.state !== "running") return;
     const T = TR[cur.name], sp = 60 / T.bpm / 4;
     if (cur.next < ctx.currentTime - 0.5) cur.next = ctx.currentTime + 0.1;
@@ -8931,6 +8996,7 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
     return "home";
   }
   function poll() {
+    if (document.hidden) return;
     if (!ensure()) return;
     const m = mode();
     if (m !== prev) { if (m === "battle") api.battleStart(); prev = m; startTrack(m); }
@@ -9071,27 +9137,35 @@ heartbeat();setInterval(heartbeat,30000);setInterval(upload,120000);
 })();
 </script>
 <script>
-/* update notice: change the number in <meta name="app-version"> every time you upload a new file */
+/* Version check: no forced reload, no logout or storage deletion. */
 (() => {
-  const mine = (document.querySelector('meta[name="app-version"]') || {}).content;
+  const mine = document.querySelector('meta[name="app-version"]')?.content;
   if (!mine || !/^https?:$/.test(location.protocol)) return;
-  let shown = false;
+  let shown = false, busy = false, last = 0;
   async function check() {
-    if (shown) return;
+    if (shown || busy || document.hidden || !navigator.onLine || Date.now()-last < 60000) return;
+    busy = true; last = Date.now();
     try {
-      const html = await (await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" })).text();
+      // Request only the HTML header when the host supports byte ranges.
+      const r = await fetch(location.pathname + '?check=' + Date.now(), {cache:'no-store', headers:{Range:'bytes=0-4095'}});
+      if (!r.ok) return;
+      const html = await r.text();
       const m = html.match(/<meta name="app-version" content="([\w.-]+)"/);
       if (!m || m[1] === mine) return;
       shown = true;
-      const b = document.createElement("button");
-      b.type = "button"; b.textContent = "🔄 มีเวอร์ชันใหม่ แตะเพื่ออัปเดต";
-      b.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:100002;padding:14px;border:0;border-radius:14px;background:#ffd76b;color:#211b31;font-weight:800;font-size:15px";
-      b.onclick = () => location.replace(location.pathname + "?v=" + m[1] + location.hash);
+      const b = document.createElement('button');
+      b.type='button'; b.textContent='🔄 มีอัปเดตใหม่';
+      b.style.cssText='position:fixed;right:12px;bottom:72px;z-index:100002;padding:10px 14px;border:0;border-radius:14px;background:#ffd76b;color:#211b31;font-weight:800;font-size:14px';
+      b.onclick=()=>{
+        if (!confirm('อัปเดตเวอร์ชันใหม่โดยโหลดหน้าเกมอีกครั้ง? กรุณาจบการต่อสู้และตรวจสอบว่าเซฟแล้วก่อน')) return;
+        const u=new URL(location.href); u.searchParams.set('v',m[1]); u.searchParams.delete('check'); location.replace(u.href);
+      };
       document.body.appendChild(b);
-    } catch (_) {}
+    } catch (_) {} finally { busy=false; }
   }
-  check(); setInterval(check, 300000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+  check(); setInterval(check,300000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+  window.addEventListener('online',check);
 })();
 </script>
 <script>
@@ -9217,9 +9291,9 @@ html.cf-perf-low #adventure::before{animation-duration:11s!important}
    return viewerLibPromise;
   };
  const showSprites=()=>{layer.style.display='none';['bxE','bxPl'].forEach(id=>$(id)?.classList.remove('bx3d-hidden'))};
- const prepareViewer=viewer=>{
-  viewer.setAttribute('camera-controls','');viewer.setAttribute('auto-rotate','');
-  viewer.setAttribute('rotation-per-second','14deg');viewer.setAttribute('interaction-prompt','none');
+ const prepareViewer=(viewer,isPlayer)=>{
+  viewer.setAttribute('camera-controls','');viewer.removeAttribute('auto-rotate');
+  viewer.removeAttribute('rotation-per-second');viewer.setAttribute('orientation',isPlayer?'0deg 180deg 0deg':'0deg 0deg 0deg');viewer.setAttribute('interaction-prompt','none');
   viewer.setAttribute('camera-orbit','0deg 75deg auto');viewer.setAttribute('camera-target','auto auto auto');
   viewer.setAttribute('field-of-view','28deg');viewer.setAttribute('min-camera-orbit','auto 45deg auto');
   viewer.setAttribute('max-camera-orbit','auto 95deg auto');viewer.setAttribute('shadow-intensity','0.75');
@@ -9241,35 +9315,44 @@ html.cf-perf-low #adventure::before{animation-duration:11s!important}
   };
   const onLoad=()=>{
    if(token!==requestToken||!enabled){finish(false);return;}
-   try{viewer.cameraOrbit='0deg 75deg auto';viewer.cameraTarget='auto auto auto';viewer.fieldOfView='38deg';viewer.jumpCameraToGoal?.()}catch(_){ }
+   try{viewer.cameraOrbit='0deg 75deg auto';viewer.cameraTarget='auto auto auto';viewer.fieldOfView='38deg';viewer.orientation=viewer.id==='bx3dPlayer'?'0deg 180deg 0deg':'0deg 0deg 0deg';viewer.jumpCameraToGoal?.()}catch(_){ }
    finish(true);
   };
   const onError=()=>tryNext();
   viewer.addEventListener('load',onLoad);viewer.addEventListener('error',onError);
-  prepareViewer(viewer);tryNext();
+  prepareViewer(viewer,viewer.id==='bx3dPlayer');tryNext();
  });
  async function sync(player,enemy){
   if(!enabled||!player||!enemy)return;
   const pId=Number(player.id),eId=Number(enemy.id);
   if(!Number.isSafeInteger(pId)||!Number.isSafeInteger(eId)||pId<1||eId<1){showSprites();setStatus('โปเกมอนร่างนี้ไม่มีโมเดล 3D ที่รองรับ · ใช้ภาพปกติแทน');return;}
   if(loadedPlayer===pId&&loadedEnemy===eId&&$('bx3dPlayer')?.loaded&&$('bx3dEnemy')?.loaded){layer.style.display='block';$('bxE')?.classList.add('bx3d-hidden');$('bxPl')?.classList.add('bx3d-hidden');return;}
-  const token=++requestToken;loadedPlayer=null;loadedEnemy=null;showSprites();setStatus('กำลังโหลดโมเดล 3D · การต่อสู้ยังเล่นได้ตามปกติ…');
+  const token=++requestToken;loadedPlayer=null;loadedEnemy=null;
+  const pv=$('bx3dPlayer'),ev=$('bx3dEnemy');if(pv)pv.style.display='block';if(ev)ev.style.display='block';
+  showSprites();setStatus('กำลังโหลดโมเดล 3D ทีละตัวเพื่อลดภาระเครื่อง · การต่อสู้ยังเล่นได้ตามปกติ…');
   try{
    await ensureViewerLib();lockSharpRender();
    if(token!==requestToken||!enabled)return;
-   const [pOk,eOk]=await Promise.all([loadOne($('bx3dPlayer'),pId,token),loadOne($('bx3dEnemy'),eId,token)]);
+   /* v74: load one model at a time to reduce peak memory on Android; keep a successful model even if the opponent model fails. */
+   const pOk=await loadOne($('bx3dPlayer'),pId,token);
    if(token!==requestToken||!enabled)return;
-   if(pOk&&eOk){
-    loadedPlayer=pId;loadedEnemy=eId;layer.style.display='block';
-    $('bxE')?.classList.add('bx3d-hidden');$('bxPl')?.classList.add('bx3d-hidden');
-    setStatus('โมเดล 3D พร้อม · ภาพคมชัด · ปรับมุมกล้องอัตโนมัติแล้ว');
-   }else{showSprites();setStatus('โมเดล 3D ของโปเกมอนบางตัวไม่มีหรือโหลดไม่สำเร็จ · เปลี่ยนเป็นภาพ HD อัตโนมัติ');}
+   const eOk=await loadOne($('bx3dEnemy'),eId,token);
+   if(token!==requestToken||!enabled)return;
+   const playerViewer=$('bx3dPlayer'),enemyViewer=$('bx3dEnemy');
+   if(playerViewer)playerViewer.style.display=pOk?'block':'none';
+   if(enemyViewer)enemyViewer.style.display=eOk?'block':'none';
+   if(pOk||eOk){
+    loadedPlayer=pOk?pId:null;loadedEnemy=eOk?eId:null;layer.style.display='block';
+    $('bxPl')?.classList.toggle('bx3d-hidden',pOk);
+    $('bxE')?.classList.toggle('bx3d-hidden',eOk);
+    setStatus(pOk&&eOk?'โมเดล 3D พร้อมทั้งสองฝั่ง · หันเข้าหาคู่ต่อสู้':pOk?'โมเดลผู้เล่นพร้อม · ฝั่งศัตรูใช้ภาพสำรอง HD': 'โมเดลศัตรูพร้อม · ฝั่งผู้เล่นใช้ภาพสำรอง HD');
+   }else{showSprites();setStatus('โมเดล 3D โหลดไม่สำเร็จ · ใช้ภาพสำรอง HD ทั้งสองฝั่ง โดยเกมยังเล่นต่อได้');}
   }catch(err){if(token===requestToken){showSprites();setStatus('ไม่สามารถเปิดโมเดล 3D ได้ · ใช้ภาพ HD แทนโดยไม่กระทบ Arena');} }
  }
  toggle.addEventListener('click',()=>{
   enabled=!enabled;toggle.setAttribute('aria-pressed',String(enabled));
   toggle.textContent=enabled?'🖼️ กลับไปใช้ภาพปกติ':'🧊 เปิดโมเดล 3D';
-  if(!enabled){requestToken++;loadedPlayer=null;loadedEnemy=null;showSprites();setStatus('',false);return;}
+  if(!enabled){requestToken++;loadedPlayer=null;loadedEnemy=null;const pv=$('bx3dPlayer'),ev=$('bx3dEnemy');if(pv)pv.style.display='block';if(ev)ev.style.display='block';showSprites();setStatus('',false);return;}
   ensureViewerLib().catch(()=>{});const p=window.__pbaCurrentPlayer,e=window.__pbaCurrentEnemy;
   if(p&&e)sync(p,e);else setStatus('เปิด 3D ไว้แล้ว · เลือกทีมและเริ่มต่อสู้เพื่อแสดงโมเดล');
  });
@@ -9325,7 +9408,9 @@ html.cf-perf-low #adventure::before{animation-duration:11s!important}
 #pba-app #bxAr #bxE{left:73%!important;top:49%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important}
 #pba-app #bxAr #bxPl{left:27%!important;top:88%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%) scaleX(-1)!important}
 #pba-app #bx3dLayer #bx3dEnemy{left:73%!important;top:49%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important}
-#pba-app #bx3dLayer #bx3dPlayer{left:27%!important;top:88%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important}
+/* Player faces right toward the enemy; enemy faces left toward the player. */
+#pba-app #bxAr #bxPl{transform:translate(-50%,-50%) scaleX(-1)!important}
+#pba-app #bx3dLayer #bx3dPlayer{left:27%!important;top:88%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%) scaleX(-1)!important}
 @media(max-width:520px){#pba-app #bxAr .bxs{max-width:48%!important;max-height:36%!important}}
 </style>
 <script id="v61-arena-resize-fit">
@@ -9381,66 +9466,236 @@ html.cf-perf-low #adventure::before{animation-duration:11s!important}
 #pba-app #bxMenu button.mega{background:linear-gradient(135deg,#ffe27a,#ff9ad5)!important;color:#211b31!important;border-color:#fff3b0!important;font-weight:800}
 #pba-app #bxMenu button.mega small{color:#3a2d4d!important}
 </style>
-<script id="v73-shop-pokemon-sale">
+<style id="pm-shop-collapse-style">
+.pm-section-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;margin:8px 0;padding:10px 13px;border:1px solid #65749a;border-radius:11px;background:linear-gradient(135deg,#283653,#20243d);color:#fff;font-weight:800;text-align:left;cursor:pointer}
+.pm-section-toggle:focus-visible{outline:3px solid #ffd76b;outline-offset:2px}
+#shop-catalog[hidden],#shop-filters[hidden],#shop-sell-items[hidden],#dailyBox[hidden],#pm-market-list[hidden]{display:none!important}
+</style>
+<script id="pm-shop-collapse-engine">
+(()=>{
+ const init=()=>{
+  document.querySelectorAll('[data-pm-toggle]').forEach(btn=>{if(btn.dataset.pmReady)return;btn.dataset.pmReady='1';btn.addEventListener('click',()=>{const target=document.getElementById(btn.dataset.pmToggle);if(!target)return;const opening=target.hidden;target.hidden=!opening;btn.setAttribute('aria-expanded',String(opening));const base=btn.dataset.pmLabel||(btn.dataset.pmLabel=btn.textContent.replace(/^(ซ่อน|แสดง|เปิด|ปิด)\/?(แสดง|รายการ)?\s*/,'' ).replace(/[▾▸].*$/,'').trim());btn.textContent=(opening?'ซ่อน ':'เปิด ')+base+(opening?' ▾':' ▸');});});
+  const market=document.getElementById('pm-pokemon-market');if(market&&!market.querySelector('[data-pm-market-toggle]')){const list=market.querySelector('#pm-market-list');const b=document.createElement('button');b.type='button';b.className='pm-close';b.dataset.pmMarketToggle='1';b.textContent='ซ่อนรายการโปเกมอน ▾';list?.parentNode?.insertBefore(b,list);b.addEventListener('click',()=>{list.hidden=!list.hidden;b.textContent=list.hidden?'แสดงรายการโปเกมอน ▸':'ซ่อนรายการโปเกมอน ▾';});}
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+<script id="v72-production-level100-pokemon-market">
 (()=>{
  'use strict';
- function start(){
-  const shop=document.getElementById('shop'), reg=window.PokemonInstanceRegistry, wallet=window.pokemonWallet;
-  if(!shop||!reg||!wallet||document.getElementById('pm-pokemon-market'))return;
-  const style=document.createElement('style');
-  style.textContent=`#pm-pokemon-market{margin:12px 0;border:1px solid var(--line,#424264);border-radius:16px;padding:14px;background:var(--panel,#1c1c32);color:var(--text,#fff)}#pm-pokemon-market .pm-head,#pm-pokemon-market .pm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#pm-pokemon-market h3{margin:0}#pm-pokemon-market button{border:1px solid var(--line,#555);border-radius:9px;padding:9px 12px;background:#343454;color:white;font-weight:700;cursor:pointer}#pm-pokemon-market .pm-sell{background:#167347}#pm-pokemon-market .pm-row{padding:10px 0;border-bottom:1px solid #8884}#pm-pokemon-market input{width:100%;margin:10px 0}#pm-pokemon-market [hidden]{display:none!important}#pm-pokemon-market .pm-pages{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}#pm-pokemon-market button:disabled{opacity:.45;cursor:default}`;
-  document.head.appendChild(style);
-  const root=document.createElement('section');root.id='pm-pokemon-market';root.className='panel';
-  root.innerHTML='<div class="pm-head"><h3>💰 ขายโปเกมอน</h3><button type="button" id="pm-market-toggle" aria-expanded="false" aria-controls="pm-market-content">เปิดรายการขาย</button></div><div id="pm-market-content" hidden><p class="note">เลือกขายทีละตัว · ตัวที่อยู่ในทีม Adventure หรือมีข้อมูลเดิมที่ต้องตรวจสอบจะขายไม่ได้</p><p>Coins: <b id="pm-market-coins">0</b></p><input id="pm-market-search" type="search" placeholder="ค้นหาชื่อหรือเลขโปเกมอน" aria-label="ค้นหาโปเกมอนที่ต้องการขาย"><div id="pm-market-list"></div><div class="pm-pages"><button type="button" data-page="-1">ก่อนหน้า</button><span id="pm-page"></span><button type="button" data-page="1">ถัดไป</button></div><p class="note">ราคาพื้นฐาน 100 Coins + 50 Coins ต่อดาว และ Shiny เพิ่ม 500 Coins</p><p id="pm-market-msg" role="status"></p></div>';
-  const sellItems=shop.querySelector('#shopSellBody');
-  const anchor=sellItems?.closest('section');
-  if(anchor)anchor.insertAdjacentElement('afterend',root);else shop.appendChild(root);
-  const $=id=>root.querySelector('#'+id), content=$('pm-market-content'), toggle=$('pm-market-toggle');
-  let page=0, busy=false, visible=[];
-  const size=20, price=r=>100+Math.max(0,Number(r.collectionProgression?.star)||0)*50+(r.shiny?500:0);
-  const name=r=>String(r.name||('Pokémon #'+r.speciesId));
-  function render(){
-   if(content.hidden)return;
-   const q=$('pm-market-search').value.trim().toLowerCase();
-   visible=reg.getAll({collectionOwned:true}).filter(r=>!r.adventureLinked&&!r.legacy?.requiresProfileResolution&&!r.legacy?.legacySharedProfile&&(!q||name(r).toLowerCase().includes(q)||String(r.speciesId).includes(q)));
-   const pages=Math.max(1,Math.ceil(visible.length/size));page=Math.min(page,pages-1);
-   $('pm-market-coins').textContent=wallet.getBalance().toLocaleString('en-US');
-   const list=$('pm-market-list');list.replaceChildren();
-   if(!visible.length){const p=document.createElement('p');p.textContent='ไม่มีโปเกมอนที่สามารถขายได้';list.appendChild(p);}
-   for(const r of visible.slice(page*size,(page+1)*size)){
-    const row=document.createElement('div');row.className='pm-row';
-    const info=document.createElement('div'), title=document.createElement('b'), sub=document.createElement('div');
-    title.textContent=(r.shiny?'✨ ':'')+name(r)+' #'+r.speciesId;
-    sub.textContent='Lv.'+Math.min(100,Math.max(1,Number(r.collectionProgression?.level)||1))+' · '+(Number(r.collectionProgression?.star)||0)+'★ · '+price(r).toLocaleString('en-US')+' Coins';
-    info.append(title,sub);const b=document.createElement('button');b.type='button';b.className='pm-sell';b.textContent='ขาย';b.dataset.sell=String(r.instanceId);row.append(info,b);list.appendChild(row);
-   }
-   $('pm-page').textContent=(page+1)+' / '+pages;
-   root.querySelector('[data-page="-1"]').disabled=page===0;
-   root.querySelector('[data-page="1"]').disabled=page>=pages-1;
-  }
-  toggle.addEventListener('click',()=>{content.hidden=!content.hidden;toggle.setAttribute('aria-expanded',String(!content.hidden));toggle.textContent=content.hidden?'เปิดรายการขาย':'ปิดรายการขาย';if(!content.hidden)render();});
-  $('pm-market-search').addEventListener('input',()=>{page=0;render();});
-  root.addEventListener('click',e=>{
-   const nav=e.target.closest('[data-page]');if(nav){page+=Number(nav.dataset.page);render();return;}
-   const b=e.target.closest('[data-sell]');if(!b||busy)return;
-   const id=b.dataset.sell,r=reg.get(id);if(!r||!r.collectionOwned){render();return;}
-   const amount=price(r);
-   if(!confirm('ยืนยันขาย '+name(r)+' ราคา '+amount.toLocaleString('en-US')+' Coins?'))return;
-   busy=true;const before=wallet.getBalance();let sold=false;
-   try{
-    const credited=wallet.add(amount);
-    if(credited!==before+amount||wallet.getBalance()!==before+amount)throw new Error('บันทึก Coins ไม่สำเร็จ');
-    const result=reg.sellInstance(id);
-    if(!result.ok)throw new Error(result.reason==='in-adventure-team'||result.reason==='in-adventure-party'?'โปเกมอนอยู่ในทีม Adventure จึงขายไม่ได้':'ขายไม่สำเร็จ: '+result.reason);
-    sold=true;$('pm-market-msg').textContent='ขายสำเร็จ ได้รับ '+amount.toLocaleString('en-US')+' Coins';
-   }catch(err){
-    if(!sold&&wallet.getBalance()!==before){try{wallet.setBalance(before);}catch(_){$('pm-market-msg').textContent='กรุณาตรวจสอบยอด Coins ก่อนทำรายการอีกครั้ง';return;}}
-    $('pm-market-msg').textContent=err.message||'ขายไม่สำเร็จ';
-   }finally{busy=false;render();const coins=document.getElementById('shopCoins');if(coins)coins.textContent=wallet.getBalance().toLocaleString('en-US');}
-  });
- }
+ const start=()=>{
+  if(document.getElementById('pm-pokemon-market'))return;
+  const reg=window.PokemonInstanceRegistry,wallet=window.pokemonWallet;if(!reg||!wallet)return;
+  const style=document.createElement('style');style.textContent=`#pm-market-launch{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:8px 0 10px;border:1px solid #b99cff;border-radius:12px;padding:10px 15px;background:linear-gradient(135deg,#7c3aed,#5630a8);color:#fff;font-weight:800;box-shadow:0 4px 14px #0004;cursor:pointer}#pm-market-launch:active{transform:translateY(1px)}#pm-pokemon-market{position:fixed;inset:0;z-index:99999;background:#0009;display:none;align-items:center;justify-content:center;padding:12px;font:14px system-ui}#pm-pokemon-market .pm-box{width:min(620px,100%);max-height:85vh;overflow:auto;background:#151827;color:#fff;border:1px solid #555;border-radius:16px;padding:16px}#pm-pokemon-market h3{margin:0 0 8px}#pm-pokemon-market .pm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px;border-bottom:1px solid #ffffff22}#pm-pokemon-market button{border:0;border-radius:9px;padding:8px 11px;font-weight:700}#pm-pokemon-market .pm-sell{background:#16a34a;color:white}#pm-pokemon-market .pm-close{background:#374151;color:white}#pm-pokemon-market input{width:100%;padding:10px;border-radius:8px;border:1px solid #777;background:#202638;color:white;margin:8px 0}`;document.head.appendChild(style);
+  const launch=document.createElement('button');launch.id='pm-market-launch';launch.type='button';launch.textContent='💰 ขายโปเกมอน';launch.setAttribute('aria-label','เปิดตลาดขายโปเกมอน');const shopPanel=document.querySelector('#shop .panel');const shopTools=document.querySelector('#shop .shop-tools');if(shopPanel&&shopTools)shopPanel.insertBefore(launch,shopTools);else if(shopPanel)shopPanel.appendChild(launch);else document.body.appendChild(launch);
+  const modal=document.createElement('div');modal.id='pm-pokemon-market';modal.innerHTML='<div class="pm-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>💰 ตลาดขายโปเกมอน</h3><button class="pm-close" data-close>ปิด</button></div><p>Coins: <b id="pm-market-coins">0</b> · โปเกมอนที่อยู่ในทีม Adventure จะขายไม่ได้</p><input id="pm-market-search" placeholder="ค้นหาชื่อโปเกมอน..."><div id="pm-market-list"></div><p style="font-size:12px;opacity:.75">ราคาขาย: พื้นฐาน 100 Coins + ดาว 50 Coins/ดาว · Shiny ได้เพิ่ม 500 Coins</p></div>';document.body.appendChild(modal);
+  const marketList=modal.querySelector('#pm-market-list');const marketToggle=document.createElement('button');marketToggle.type='button';marketToggle.className='pm-close';marketToggle.dataset.pmMarketToggle='1';marketToggle.textContent='ซ่อนรายการโปเกมอน ▾';marketList.parentNode.insertBefore(marketToggle,marketList);marketToggle.addEventListener('click',()=>{marketList.hidden=!marketList.hidden;marketToggle.textContent=marketList.hidden?'แสดงรายการโปเกมอน ▸':'ซ่อนรายการโปเกมอน ▾';});
+  const price=r=>Math.max(50,100+Math.max(0,Number(r.collectionProgression?.star)||0)*50+(r.shiny?500:0));
+  const render=()=>{const q=(modal.querySelector('#pm-market-search').value||'').trim().toLowerCase(),rows=reg.getAll({collectionOwned:true}).filter(r=>!r.adventureLinked&&!r.legacy?.requiresProfileResolution&&!r.legacy?.legacySharedProfile&&(!q||String(r.name||'').toLowerCase().includes(q)||String(r.speciesId).includes(q)));modal.querySelector('#pm-market-coins').textContent=wallet.getBalance().toLocaleString('en-US');modal.querySelector('#pm-market-list').innerHTML=rows.length?rows.map(r=>`<div class="pm-row"><div><b>${r.shiny?'✨ ':''}${String(r.name||('Pokémon #'+r.speciesId)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</b><div style="opacity:.75">Lv.${Math.min(100,Math.max(1,Number(r.collectionProgression?.level)||1))} · ${Number(r.collectionProgression?.star)||0}★ · ${price(r).toLocaleString('en-US')} Coins</div></div><button class="pm-sell" data-sell="${String(r.instanceId).replace(/[^a-zA-Z0-9_-]/g,'')}">ขาย</button></div>`).join(''):'<p>ไม่มีโปเกมอนที่สามารถขายได้</p>';};
+  launch.addEventListener('click',()=>{modal.style.display='flex';render()});modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-close]'))modal.style.display='none';const b=e.target.closest('[data-sell]');if(!b)return;const id=b.dataset.sell,r=reg.get(id);if(!r)return;const amount=price(r);if(!confirm(`ยืนยันขาย ${r.shiny?'Shiny ':''}${r.name||('Pokémon #'+r.speciesId)} ในราคา ${amount.toLocaleString('en-US')} Coins?`))return;const before=wallet.getBalance();try{const credited=wallet.add(amount);if(credited!==before+amount||wallet.getBalance()!==before+amount)throw new Error('Coins บันทึกไม่สำเร็จ');const sold=reg.sellInstance(id);if(!sold.ok){wallet.setBalance(before);throw new Error(sold.reason==='in-adventure-team'||sold.reason==='in-adventure-party'?'โปเกมอนอยู่ในทีม Adventure จึงขายไม่ได้':'ขายไม่สำเร็จ: '+sold.reason);}render();alert('ขายโปเกมอนสำเร็จ ได้รับ '+amount.toLocaleString('en-US')+' Coins');}catch(err){if(wallet.getBalance()!==before)try{wallet.setBalance(before)}catch(_){}alert(err.message||'ขายไม่สำเร็จ');}});modal.querySelector('#pm-market-search').addEventListener('input',render);
+ };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
  window.addEventListener('pokemonInstanceRegistryReady',start,{once:true});
+})();
+</script>
+
+<style id="friend-battle-arena-unified">
+#ol-p .bt-arena{background:linear-gradient(155deg,#171b34,#252044 60%,#171b34);border:1px solid #65558f;border-radius:16px;padding:12px;margin:8px 0;box-shadow:0 10px 30px #0005}
+#ol-p .bt-arena-head{display:flex;flex-direction:column;gap:4px;padding-bottom:8px;border-bottom:1px solid #ffffff20}
+#ol-p .bt-arena-head>b{color:#ffd76b;letter-spacing:.04em}
+#ol-p .bt-arena-status{text-align:center;font-weight:900;color:#ffe08a;padding:12px 6px;font-size:16px}
+#ol-p .bt-arena-clock{background:#111126;border:1px solid #51466f;border-radius:12px;padding:9px 11px;margin-bottom:12px}
+#ol-p .bt-arena-clock>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#ol-p .bt-arena-clock strong{font-size:22px;color:#7de6ad;font-variant-numeric:tabular-nums}
+#ol-p .bt-clock-track{height:7px;background:#39364d;border-radius:99px;overflow:hidden;margin-top:7px}
+#ol-p .bt-clock-track i{display:block;height:100%;background:#55d99a;transition:width .2s linear}
+#ol-p .bt-arena-field{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:7px;align-items:center}
+#ol-p .bt-arena-side{min-width:0;background:#ffffff09;border-radius:12px;padding:8px}
+#ol-p .bt-arena-side>small{display:block;color:#c8c1e5;font-size:10px;font-weight:800;margin-bottom:5px;overflow-wrap:anywhere}
+#ol-p .bt-arena-side .ol-r{display:block;border:0;padding:0}
+#ol-p .bt-arena-vs{font-size:12px;font-weight:900;color:#ffd76b}
+#ol-p .bt-arena-controls,#ol-p .bt-arena-log{margin-top:12px;padding:10px;background:#ffffff09;border-radius:12px}
+#ol-p .bt-arena-moves{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+#ol-p .bt-arena-moves .ol-b{margin:0;min-height:48px}
+#ol-p .bt-arena-controls hr{border:0;border-top:1px solid #ffffff20;margin:12px 0}
+@media(max-width:390px){#ol-p .bt-arena-field{grid-template-columns:1fr 1fr}#ol-p .bt-arena-vs{display:none}#ol-p .bt-arena-moves{grid-template-columns:1fr 1fr}}
+</style>
+
+
+<style id="v74-arena-hybrid-model-fallback">
+/* A missing GLB must never blank the corresponding combatant. */
+#pba-app #bx3dLayer model-viewer[style*="display: none"]{visibility:hidden!important}
+#pba-app #bxAr .bxs{object-fit:contain!important;object-position:center!important}
+#pba-app #bx3dStatus{line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:520px){#pba-app #bx3dStatus{font-size:10px!important}}
+@media(prefers-reduced-motion:reduce){#pba-app #bxAr canvas.bxs{animation:none!important;will-change:auto!important}}
+</style>
+<style id="v75-mobile-performance">
+/* Reduce continuous decorative work on small screens. */
+@media (max-width: 700px), (prefers-reduced-motion: reduce) {
+ body::after { animation:none!important; will-change:auto!important; transform:none!important; }
+ .card.epic::after,.card.legend::after,.card.mystical::after,
+ .owned.epic::after,.owned.legend::after,.owned.mystical::after { animation:none!important; }
+ #pmc-app::before,#pokedex::before,#pba-app::before,#expedition-hub::before,#adventure::before { animation:none!important; }
+}
+</style>
+
+<style id="pm-graphics78">
+/* Graphics quality changes rendering workload only; preserve the game's artwork and layout. */
+#pm-graphics-open{background:#3b365f!important;color:#fff!important;border:1px solid #7779aa!important;border-radius:9px;padding:7px 10px;font-weight:700;cursor:pointer}
+#pm-graphics-dialog{position:fixed;inset:0;z-index:2147483000;background:#090d20b8;display:grid;place-items:center;padding:12px;color:#f5f5ff;overflow:auto}
+#pm-graphics-dialog[hidden]{display:none!important}
+#pm-graphics-dialog .pmg-box{width:min(100%,440px);max-height:92vh;overflow:auto;background:linear-gradient(150deg,#272d50,#191b32);border:1px solid #7886bc;border-radius:20px;padding:18px;box-shadow:0 16px 48px #0008}
+#pm-graphics-dialog h2{margin:0 0 8px;color:#ffe08a;font-size:22px}
+#pm-graphics-dialog p{font-size:13px;color:#c9cde4;margin:8px 0 12px;line-height:1.5}
+#pm-graphics-dialog .pmg-status{font-size:12px;color:#aee6ff;background:#17253d;border:1px solid #405b84;border-radius:9px;padding:8px 10px;margin:0 0 10px;line-height:1.5}
+#pm-graphics-dialog .pmg-option{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;margin:6px 0;border:1px solid #505d85;border-radius:12px;background:#222942;color:#fff;text-align:left;cursor:pointer;min-height:48px}
+#pm-graphics-dialog .pmg-option[aria-pressed="true"]{border-color:#ffdc77;background:#343456;box-shadow:inset 0 0 0 1px #ffdc77}
+#pm-graphics-dialog .pmg-option small{display:block;color:#c1c9e2;font-size:12px;line-height:1.35;margin-top:2px}
+#pm-graphics-dialog .pmg-device-check{margin:12px 0 10px;padding:12px;border:1px solid #58668e;border-radius:13px;background:#161e35}
+#pm-graphics-dialog .pmg-device-check strong{display:block;color:#ffe08a;font-size:14px;margin-bottom:4px}
+#pm-graphics-dialog .pmg-device-check p{margin:4px 0 10px}
+#pm-graphics-dialog .pmg-test,#pm-graphics-dialog .pmg-use{width:100%;padding:10px 12px;border:1px solid #7886bc;border-radius:10px;background:#303b60;color:#fff;font-weight:800;cursor:pointer}
+#pm-graphics-dialog .pmg-use{margin-top:8px;background:#ffd76b;color:#211b31;border-color:#ffd76b}
+#pm-graphics-dialog .pmg-test:disabled{opacity:.65;cursor:wait}
+#pm-graphics-dialog .pmg-result{margin-top:9px;padding:9px 10px;border-radius:9px;background:#10182a;border:1px solid #374868;color:#dbe6ff;font-size:12px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+#pm-graphics-dialog .pmg-close{width:100%;padding:10px;border:0;border-radius:10px;background:#ffd76b;color:#211b31;font-weight:800;margin-top:10px}
+@media(max-width:380px){#pm-graphics-dialog .pmg-box{padding:14px}#pm-graphics-dialog h2{font-size:19px}}
+</style>
+<script>
+(function(){
+'use strict';
+const storageKey='pm_graphics_preset_v1';
+const levels=[
+ ['very-low','ต่ำมาก','สำหรับเครื่องเก่าหรือเครื่องที่มีทรัพยากรจำกัด'],
+ ['low','ต่ำ','ลดภาระเอฟเฟกต์ เหมาะกับเครื่องเริ่มต้น'],
+ ['medium','ปานกลาง','สมดุลระหว่างความลื่นกับเอฟเฟกต์'],
+ ['high','สูง','เพิ่มเอฟเฟกต์การต่อสู้สำหรับเครื่องที่รองรับ'],
+ ['ultra','สูงสุด','เอฟเฟกต์เต็มขึ้น เหมาะกับเครื่องประสิทธิภาพสูง'],
+ ['auto','อัตโนมัติ','เลือกระดับจากข้อมูลเครื่องและผลทดสอบ']
+];
+const profiles={
+ 'very-low':{low:true,maxParticles:6,maxRings:2,maxBolts:1,maxSlashes:2,frameMs:66,puppetFrameMs:100,maxEdge:360,maxDpr:.75,puppetSize:192,puppetSlices:8,reducePuppetMotion:true},
+ 'low':{low:true,maxParticles:18,maxRings:3,maxBolts:1,maxSlashes:3,frameMs:50,puppetFrameMs:60,maxEdge:560,maxDpr:.9,puppetSize:288,puppetSlices:12,reducePuppetMotion:true},
+ 'medium':{low:false,maxParticles:48,maxRings:8,maxBolts:4,maxSlashes:8,frameMs:33,puppetFrameMs:40,maxEdge:960,maxDpr:1.25,puppetSize:416,puppetSlices:18,reducePuppetMotion:false},
+ 'high':{low:false,maxParticles:80,maxRings:14,maxBolts:7,maxSlashes:14,frameMs:24,puppetFrameMs:25,maxEdge:1280,maxDpr:1.5,puppetSize:512,puppetSlices:24,reducePuppetMotion:false},
+ 'ultra':{low:false,maxParticles:120,maxRings:24,maxBolts:12,maxSlashes:24,frameMs:16,puppetFrameMs:16,maxEdge:1600,maxDpr:2,puppetSize:640,puppetSlices:28,reducePuppetMotion:false}
+};
+let current='auto',lastDiagnostic=null;
+function deviceInfo(){
+ const n=navigator||{},mem=Number(n.deviceMemory)||0,cores=Number(n.hardwareConcurrency)||0;
+ let coarse=false;try{coarse=!!window.matchMedia&&matchMedia('(pointer: coarse)').matches;}catch(_){}
+ const touch=coarse||Number(n.maxTouchPoints)>1;
+ const sw=Number(screen&&screen.width)||0,sh=Number(screen&&screen.height)||0,shortSide=Math.min(sw||9999,sh||9999);
+ const device=touch?(shortSide<=640?'โทรศัพท์':'แท็บเล็ต'):'คอมพิวเตอร์';
+ const conn=n.connection||n.mozConnection||n.webkitConnection||{};
+ return {mem,cores,device,saveData:!!conn.saveData,effectiveType:String(conn.effectiveType||''),width:sw,height:sh};
+}
+function webglInfo(){
+ let gl2=null,gl1=null,c=null;
+ try{c=document.createElement('canvas');gl2=c.getContext('webgl2',{failIfMajorPerformanceCaveat:true,antialias:false});if(!gl2)gl1=c.getContext('webgl',{failIfMajorPerformanceCaveat:true,antialias:false})||c.getContext('experimental-webgl');}catch(_){}
+ const result={webgl2:!!gl2,webgl:!!(gl2||gl1)};
+ try{const gl=gl2||gl1;gl&&gl.getExtension('WEBGL_lose_context')?.loseContext();}catch(_){}
+ c=null;gl1=null;gl2=null;
+ return result;
+}
+function recommend(info,fps){
+ const m=info.mem,c=info.cores,w=info.webgl;
+ if(fps!==null&&fps<22)return 'very-low';
+ if((m>0&&m<=2)||(c>0&&c<=2))return 'very-low';
+ if(info.saveData)return 'low';
+ if((fps!==null&&fps<34)||(m>0&&m<=3)||(c>0&&c<=4)||!w)return 'low';
+ if((fps!==null&&fps<47)||(m>0&&m<=4)||(c>0&&c<=6)||!info.webgl2)return 'medium';
+ if(fps!==null&&fps>=55&&m>=8&&c>=8&&info.webgl2)return 'ultra';
+ if((fps===null&&!m&&info.device!=='คอมพิวเตอร์'))return 'medium';
+ if((m>=6||m===0)&&c>=6&&w&&(fps===null||fps>=45))return 'high';
+ if(fps!==null&&fps>=50&&c>=8&&info.webgl2)return 'high';
+ return 'medium';
+}
+try{
+ const v2=localStorage.getItem('pm_graphics_preset_v2'),v1=localStorage.getItem(storageKey);
+ if(v2&&levels.some(x=>x[0]===v2))current=v2;
+ else if(v1==='medium')current='auto';
+ else if(levels.some(x=>x[0]===v1))current=v1;
+}catch(_){}
+function getEffective(v){
+ if(v!=='auto')return v;
+ if(lastDiagnostic?.recommended)return lastDiagnostic.recommended;
+ const info=deviceInfo();Object.assign(info,webglInfo());
+ return recommend(info,null);
+}
+function apply(v){
+ if(!levels.some(x=>x[0]===v))v='auto';current=v;
+ const effective=getEffective(v),profile=profiles[effective]||profiles.medium;
+ document.documentElement.dataset.pmGraphics=v;
+ document.documentElement.dataset.pmGraphicsEffective=effective;
+ try{localStorage.setItem('pm_graphics_preset_v2',v);localStorage.setItem(storageKey,v);}catch(_){}
+ try{if(typeof window.PMGraphicsRuntimeApply==='function')window.PMGraphicsRuntimeApply(profile);}catch(e){console.warn('[PM Graphics] profile apply failed',e)}
+ document.querySelectorAll('#pm-graphics-dialog .pmg-option').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===v)));
+ const status=document.querySelector('#pm-graphics-dialog .pmg-status');
+ if(status){const info=deviceInfo(),ram=info.mem?('RAM โดยประมาณ '+info.mem+' GB'):'เบราว์เซอร์ไม่เปิดเผยค่า RAM';status.textContent='กำลังใช้: '+(levels.find(x=>x[0]===effective)?.[1]||effective)+(v==='auto'?' (อัตโนมัติ)':' (กำหนดเอง)')+' · '+info.device+' · '+ram+'. ภาพ การ์ด สี และเลย์เอาต์ UI คงเดิม';}
+ window.PMGraphicsSettings={mode:v,effective:effective,recommended:lastDiagnostic?.recommended||null};
+}
+function measureFPS(){
+ return new Promise(resolve=>{
+  const samples=[];let start=0,previous=0,done=false;
+  const finish=()=>{if(done)return;done=true;const elapsed=samples.length?Math.max(1,(previous-start)):0;const fps=elapsed?Math.round(samples.length*1000/elapsed):0;const slow=samples.length?samples.filter(x=>x>34).length/samples.length:1;resolve({fps,slowPct:Math.round(slow*100),samples:samples.length});};
+  const step=t=>{
+   if(document.hidden){finish();return;}
+   if(!start){start=t;previous=t;requestAnimationFrame(step);return;}
+   samples.push(Math.max(0,t-previous));previous=t;
+   if(t-start>=1400)finish();else requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  setTimeout(finish,3000);
+ });
+}
+function init(){
+ const bar=document.querySelector('#trainer-account-bar .tb-actions'),out=document.getElementById('trainer-logout');
+ if(!bar||!out||document.getElementById('pm-graphics-open'))return false;
+ const btn=document.createElement('button');btn.type='button';btn.id='pm-graphics-open';btn.className='ghost';btn.textContent='⚙️ กราฟิก';bar.insertBefore(btn,out);
+ const dialog=document.createElement('div');dialog.id='pm-graphics-dialog';dialog.hidden=true;dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','pmg-title');
+ dialog.innerHTML='<div class="pmg-box"><h2 id="pmg-title">⚙️ ตั้งค่ากราฟิก</h2><p>เลือกระดับให้เหมาะกับเครื่องได้ ภาพ Pokémon การ์ด สี และหน้าตาเมนูจะคงเดิม โดยปรับภาระเอฟเฟกต์และการเรนเดอร์เป็นหลัก</p><div class="pmg-status" aria-live="polite"></div><div class="pmg-options"></div><section class="pmg-device-check"><strong>🔎 ตรวจสภาพเครื่อง</strong><p>ตรวจชนิดอุปกรณ์ ข้อมูล RAM/CPU ที่เบราว์เซอร์อนุญาต และทดสอบจังหวะการแสดงผลแบบเบา ๆ (ผลเป็นค่าประเมิน ไม่ใช่การทดสอบ GPU เต็มรูปแบบ)</p><button type="button" class="pmg-test">ตรวจสภาพเครื่องและ FPS</button><div class="pmg-result" role="status" aria-live="polite">ยังไม่ได้ทดสอบ กดปุ่มด้านบนเพื่อรับคำแนะนำระดับกราฟิก</div><button type="button" class="pmg-use" hidden>ใช้ระดับที่แนะนำ</button></section><button type="button" class="pmg-close">เสร็จสิ้น</button></div>';
+ const options=dialog.querySelector('.pmg-options');
+ levels.forEach(([v,name,desc])=>{const b=document.createElement('button');b.type='button';b.className='pmg-option';b.dataset.level=v;b.innerHTML='<span><strong>'+name+'</strong><small>'+desc+'</small></span>';b.onclick=()=>apply(v);options.appendChild(b);});
+ document.body.appendChild(dialog);apply(current);
+ const testBtn=dialog.querySelector('.pmg-test'),result=dialog.querySelector('.pmg-result'),useBtn=dialog.querySelector('.pmg-use');
+ function renderPrecheck(){
+  const info=deviceInfo(),support=webglInfo();Object.assign(info,support);
+  const level=recommend(info,null),name=levels.find(x=>x[0]===level)[1];
+  result.textContent='ประเมินเบื้องต้น: '+info.device+' · '+(info.mem?'RAM โดยประมาณ '+info.mem+' GB':'RAM ไม่เปิดเผย')+' · '+(info.cores?info.cores+' เธรด CPU':'CPU ไม่เปิดเผย')+' · '+(info.webgl2?'รองรับ WebGL 2':info.webgl?'รองรับ WebGL 1':'ไม่พบ WebGL')+'\nคำแนะนำเบื้องต้น: '+name+' · กดตรวจ FPS เพื่อประเมินความลื่นขณะใช้งานจริง';
+  useBtn.hidden=false;useBtn.textContent='ใช้ระดับที่แนะนำ: '+name;useBtn.onclick=()=>{apply(level);result.textContent+='\nตั้งค่าเป็นระดับ '+name+' แล้ว';};
+  window.PMGraphicsSettings={...(window.PMGraphicsSettings||{}),recommended:level,device:info.device};
+ }
+ btn.onclick=()=>{dialog.hidden=false;renderPrecheck();const active=dialog.querySelector('[aria-pressed="true"]');if(active)active.focus();};
+ dialog.querySelector('.pmg-close').onclick=()=>{dialog.hidden=true;btn.focus();};
+ dialog.addEventListener('click',e=>{if(e.target===dialog){dialog.hidden=true;btn.focus();}});
+ document.addEventListener('keydown',e=>{if(!dialog.hidden&&e.key==='Escape'){dialog.hidden=true;btn.focus();}});
+ testBtn.onclick=async()=>{
+  if(testBtn.disabled)return;
+  testBtn.disabled=true;testBtn.textContent='กำลังทดสอบ...';result.textContent='กำลังวัดการแสดงผลประมาณ 1–2 วินาที กรุณาอยู่ในหน้านี้';
+  try{
+   const info=deviceInfo(),support=webglInfo();Object.assign(info,support);
+   const perf=await measureFPS();
+   if(!perf.samples){result.textContent='ทดสอบ FPS ไม่สำเร็จ อาจเกิดจากการสลับแอปหรือเบราว์เซอร์จำกัดการแสดงผล กรุณาลองอีกครั้ง';return;}
+   const level=recommend(info,perf.fps),name=levels.find(x=>x[0]===level)[1];
+   const ram=info.mem?'RAM ที่เบราว์เซอร์รายงานโดยประมาณ '+info.mem+' GB':'เบราว์เซอร์ไม่เปิดเผย RAM จริง';
+   const cpu=info.cores?info.cores+' เธรด CPU':'ไม่เปิดเผยจำนวนเธรด CPU';
+   const gpu=info.webgl2?'รองรับ WebGL 2':info.webgl?'รองรับ WebGL 1':'ไม่พบ WebGL';
+   const quality=perf.fps>=50&&perf.slowPct<20?'ค่อนข้างลื่น':perf.fps>=32?'ปานกลาง — ควรใช้เอฟเฟกต์ลดลง':'มีโอกาสกระตุกเมื่อเปิดเอฟเฟกต์มาก';
+   lastDiagnostic={...info,...perf,recommended:level,at:Date.now()};
+   result.textContent='ผลตรวจ: '+info.device+' · '+ram+' · '+cpu+' · '+gpu+'\nผลทดสอบ: ประมาณ '+perf.fps+' FPS · เฟรมช้ากว่า 34 ms '+perf.slowPct+'% · '+quality+'\nคำแนะนำ: '+name+'. '+(level==='very-low'||level==='low'?'ควรเริ่มระดับนี้เพื่อช่วยลดอาการค้าง/กระตุก และปิดแอปอื่นก่อนเล่น':'เริ่มระดับนี้ได้ หากเครื่องร้อนหรือเริ่มกระตุกให้ลดลงหนึ่งระดับ')+'\nหมายเหตุ: RAM เป็นค่าประมาณที่เบราว์เซอร์เปิดเผย และ FPS นี้ไม่ใช่ผลตอนต่อสู้จริง ความร้อน/แอปพื้นหลังอาจทำให้ผลเปลี่ยน';
+   useBtn.hidden=false;useBtn.textContent='ใช้ระดับที่แนะนำ: '+name;useBtn.onclick=()=>{apply(level);result.textContent+='\nตั้งค่าเป็นระดับ '+name+' แล้ว';};
+   if(current==='auto')apply('auto');
+   window.PMGraphicsSettings={...(window.PMGraphicsSettings||{}),lastDiagnostic};
+  }catch(err){console.warn('[PM Graphics] diagnostics failed',err);result.textContent='ตรวจสภาพเครื่องไม่สำเร็จในครั้งนี้ กรุณาลองใหม่ หรือเลือกต่ำ/ต่ำมากด้วยตนเอง';}
+  finally{testBtn.disabled=false;testBtn.textContent='ตรวจสภาพเครื่องและ FPS';}
+ };
+ return true;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{if(!init()){const mo=new MutationObserver(()=>{if(init())mo.disconnect();});mo.observe(document.body,{childList:true,subtree:true});}},{once:true});
+else if(!init()){const mo=new MutationObserver(()=>{if(init())mo.disconnect();});mo.observe(document.body,{childList:true,subtree:true});}
+apply(current);
 })();
 </script>
 </body>
