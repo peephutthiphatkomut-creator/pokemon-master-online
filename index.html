@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- Pokémon Master v116: final system compatibility pass. -->
 <!-- v116: fix Arceus/Silvally Pokemon Form typing, align version metadata, and clarify Adventure form import compatibility. -->
+<!-- Integration build: v81 identity + reviewed v119 systems; see accompanying audit report. -->
 <!-- Ultimate Production: level cap 100, instance-safe Pokémon sale, Pokédex, online trade/rank, quests, backup/restore, PvP 6v6. -->
 <!-- v113: type-only forms (Arceus/Silvally), Ogerpon mask forms, battle type/sprite propagation, and consistency audit. -->
 <!-- v113: final compatibility pass for item forms, collection type/STAB, catalog and record validation. -->
@@ -13,14 +14,14 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="#15152a" name="theme-color"/>
-<meta name="app-version" content="119"/>
+<meta name="app-version" content="81"/>
 <link href="https://cdn.jsdelivr.net" rel="dns-prefetch"/>
 <link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
 <link href="https://raw.githubusercontent.com" rel="dns-prefetch"/>
 <link crossorigin="" href="https://raw.githubusercontent.com" rel="preconnect"/>
 <link href="https://pokeapi.co" rel="dns-prefetch"/>
 <link href="https://pokeapi.co" rel="preconnect"/>
-<title>Pokémon Master v119 | Final Compatibility Review</title>
+<title>Pokémon Master v81 | Nexus UI</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <style>
 :root{--bg:#10101e;--panel:#1c1c32;--panel2:#272744;--line:#424264;--gold:#ffd76b;--muted:#b8b8d0;--text:#f6f5ff;--accent:#ff657a}
@@ -1829,7 +1830,8 @@ async function renderTab(){
    <div class="section" style="margin-top:12px">
     <h3>Pokémon Varieties <small class="subtle">รูปแบบตัวโปเกมอน</small></h3>
     <p class="subtle">รายการนี้อ้างอิงจาก species.varieties และใช้ Pokémon ID แยกรายการ</p>
-    <div id="varietyList" class="form-grid"></div>
+    <div id="formList" class="form-grid" hidden></div>
+     <div id="varietyList" class="form-grid"></div>
    </div>
    <div class="section" style="margin-top:12px">
     <h3>Pokémon Forms <small class="subtle">รูปลักษณ์และรูปแบบ</small></h3>
@@ -3185,6 +3187,8 @@ showPage("home");
 <section id="gacha-section">
 <div class="panel"><h2>🎴 Pokémon Gacha &amp; Trading Card</h2><p class="subtle">ระบบสุ่มและสะสมการ์ดโปเกมอนในระบบเดียวกัน ใช้ Coins และบัญชี Trainer ร่วมกัน</p></div>
 <div class="gacha-frame-wrap"><iframe id="gacha-frame" loading="lazy" title="Pokémon Gacha Cards"></iframe>
+<!-- Gacha iframe source: intentionally stored as inert text/html.
+     Grey syntax highlighting in some mobile editors is normal; do not remove this wrapper. -->
 <script id="gacha-src" type="text/html"><!doctype html>
 <html lang="th">
 <head>
@@ -3856,7 +3860,24 @@ const save=()=>{
  const raw=JSON.stringify(payload),store=window.pokemonGameStorage;
  if(!store||typeof store.setItem!=="function"||typeof store.getItem!=="function")throw new Error('Collection storage is unavailable');
  const saved=store.setItem(KEY,raw);
- if(saved===false||store.getItem(KEY)!==raw)throw new Error('Collection save read-back verification failed; transaction was not committed');
+ // The parent Instance Registry adapter canonicalizes this save by merging its
+ // authoritative instanceRegistry before writing. Therefore byte-for-byte equality
+ // with `raw` is not a valid read-back test. Verify the complete game payload
+ // semantically while excluding only the registry field owned by that adapter.
+ const canonical=value=>{
+  if(Array.isArray(value))return value.map(canonical);
+  if(value&&typeof value==="object"){
+   const out={};
+   Object.keys(value).filter(k=>k!=="instanceRegistry").sort().forEach(k=>{out[k]=canonical(value[k]);});
+   return out;
+  }
+  return value;
+ };
+ let verified=null;
+ try{verified=JSON.parse(store.getItem(KEY)||"null");}catch(_){}
+ if(saved===false||!verified||JSON.stringify(canonical(verified))!==JSON.stringify(canonical(payload))){
+  throw new Error('Collection save read-back verification failed; transaction was not committed');
+ }
  return true;
 };
 const rates={
@@ -4988,15 +5009,25 @@ function shopSnapshot(){
 function shopRestore(snapshot){
  if(!snapshot||!snapshot.state)return false;
  const store=window.pokemonGameStorage,errors=[];
- if(!store||typeof store.getItemStrict!=="function")return false;
+ if(!store||typeof store.getItemStrict!=="function"||typeof store.setItem!=="function"||typeof store.removeItem!=="function")return false;
  state=snapshot.state;
- const restoreRaw=(key,raw)=>{
-  if(raw===null)store.removeItem(key);
-  else if(store.setItem(key,raw)===false)throw new Error('write failed: '+key);
-  if(store.getItemStrict(key)!==raw)throw new Error('read-back mismatch: '+key);
+ // The parent storage adapter owns instanceRegistry and may refresh it during setItem().
+ // Compare the game-owned save payload separately so a valid rollback is not rejected
+ // merely because canonical registry metadata was merged into the saved record.
+ const gamePayload=raw=>{
+  if(raw===null||raw===undefined)return raw;
+  try{const value=JSON.parse(raw);if(value&&typeof value==="object"&&!Array.isArray(value))delete value.instanceRegistry;return JSON.stringify(value);}
+  catch(_){return String(raw)}
  };
- try{restoreRaw(KEY,snapshot.raw)}catch(e){errors.push(e)}
- try{restoreRaw(ECON_KEY,snapshot.economyRaw)}catch(e){errors.push(e)}
+ const restoreRaw=(key,raw,ignoreRegistry)=>{
+  if(raw===null||raw===undefined){store.removeItem(key);}
+  else if(store.setItem(key,raw)===false)throw new Error('write failed: '+key);
+  const actual=store.getItemStrict(key);
+  const matches=ignoreRegistry?gamePayload(actual)===gamePayload(raw):actual===raw;
+  if(!matches)throw new Error('read-back mismatch: '+key);
+ };
+ try{restoreRaw(KEY,snapshot.raw,true)}catch(e){errors.push(e)}
+ try{restoreRaw(ECON_KEY,snapshot.economyRaw,false)}catch(e){errors.push(e)}
  if(!errors.length){
   state.coins=readSharedCoins();
   try{window.dispatchEvent(new CustomEvent('pmcCoinsUpdated',{detail:{coins:state.coins}}))}catch(e){errors.push(e)}
@@ -5122,7 +5153,7 @@ function hgDeal(price,n,note){
  if(mode==="buy"){
   const co=readSharedCoins();
   if(co<total){hgSay("💸 Coins ไม่พอ ต้องใช้ "+hgNum(total)+" Coins (คุณมี "+hgNum(co)+") ลองลดจำนวนดูนะ");return}
-  let snap;try{snap=shopSnapshot()}catch(err){hgSay("交易未开始：无法安全读取存档");console.warn('[Shop] transaction snapshot failed',err);return}
+  let snap;try{snap=shopSnapshot()}catch(err){hgSay("เริ่มทำรายการไม่ได้: อ่านข้อมูลเซฟไม่สำเร็จ");console.warn('[Shop] transaction snapshot failed',err);return}
   try{writeSharedCoins(co-total);qBump("buy");let extra="";
    if(item.box){const got={};for(let i=0;i<n;i++){const r=Math.random(),it=r<.45?"s":r<.75?"m":r<.87?"l":"candy";state.bag[it]=(state.bag[it]||0)+1;got[it]=(got[it]||0)+1}extra=" · ได้ "+Object.entries(got).map(([i,c])=>ITEMS[i].n+" ×"+c).join(", ")}
    else state.bag[k]=(state.bag[k]||0)+n;
@@ -5132,7 +5163,7 @@ function hgDeal(price,n,note){
  }else{
   const have=state.bag[k]||0;
   if(!Number.isInteger(n)||n<1||have<n){hgSay("ในกระเป๋ามีแค่ "+have+" ชิ้น");return}
-  const coinsBefore=readSharedCoins();let snap;try{snap=shopSnapshot()}catch(err){hgSay("交易未开始：无法安全读取存档");console.warn('[Shop] transaction snapshot failed',err);return}
+  const coinsBefore=readSharedCoins();let snap;try{snap=shopSnapshot()}catch(err){hgSay("เริ่มทำรายการไม่ได้: อ่านข้อมูลเซฟไม่สำเร็จ");console.warn('[Shop] transaction snapshot failed',err);return}
   try{state.bag[k]=have-n;writeSharedCoins(coinsBefore+total);save();}
   catch(err){const restored=shopRestore(snap);hgSay(restored?"บันทึกไม่สำเร็จ คืนไอเท็มและ Coins แล้ว":"คืนข้อมูลไม่ครบ กรุณาหยุดเล่นและสำรองเซฟ");console.warn('[Shop] haggle sale rolled back',err);return;}
   const up=Math.round((price/base-1)*100);shopRefreshAfterCommit("🤝 ต่อรองสำเร็จ! ขาย "+item.n+" ×"+n+" ชิ้นละ "+hgNum(price)+" Coins"+(up>0?" (สูงกว่ามาตรฐาน "+up+"%)":"")+" รวม "+hgNum(total)+" Coins");
@@ -6068,7 +6099,13 @@ button,.tab,.site-nav a{touch-action:manipulation}
 <script>
 (() => {
   const frame=document.getElementById("gacha-frame");
-  frame.srcdoc=document.getElementById("gacha-src").textContent.replace(/<\\\/(script)/gi,"</$1").replace(/<\\!--/g,"<!--");
+  const source=document.getElementById("gacha-src");
+  if(!frame || !source) {
+    console.error("[Pokémon Gacha] Missing iframe or embedded source.");
+    return;
+  }
+  // Restore escaped closing tags only when transferring the inert template into srcdoc.
+  frame.srcdoc=source.textContent.replace(/<\\\/(script)/gi,"</$1").replace(/<\\!--/g,"<!--");
   window.addEventListener("message",event=>{
     if(event.source!==frame.contentWindow || !event.data) return;
     if(event.data.type==="pokemon-gacha-height" && Number.isFinite(event.data.height)){
@@ -8258,7 +8295,7 @@ async function url(base,path,me){const t=await tok();
  const i=path.indexOf('?'),p=i<0?path:path.slice(0,i),q=i<0?'':path.slice(i+1);
  return base+'/'+p+'.json?'+(q?q+'&':'')+(t?'auth='+t:'')}
 async function identity(){await tok();if(!st?.uid)throw new Error('ไม่สามารถอ่าน Firebase UID ได้');return st.uid}
-return{url,identity}})();
+return{url,identity,token:tok}})();
 </script>
 <script>
 (()=>{
@@ -8363,7 +8400,112 @@ async chat(){const c=$('ol-c');if(!c)return;try{const d=await api('chat?orderBy=
   if(!$('ol-chat')){c.innerHTML=`<div class="ol-m" id="ol-on"></div><div id="ol-chat"></div><input id="ol-in" maxlength="200" placeholder="พิมพ์ข้อความ"><button class="ol-b" id="ol-s">ส่ง</button>`;
     const send=async()=>{const v=$('ol-in').value.trim();if(!v||ME==='guest')return;$('ol-in').value='';try{await api('chat','POST',{n:ME,m:v,ts:Date.now()});views.chat()}catch(e){say('ส่งไม่สำเร็จ')}};$('ol-s').onclick=send;$('ol-in').onkeydown=e=>{if(e.key==='Enter')send()}}
   $('ol-on').textContent='🟢 ออนไลน์ ('+on.length+'): '+on.join(', ');const b=$('ol-chat');b.innerHTML=Object.values(d).map(x=>`<div><b>${esc(x.n)}</b>: ${esc(x.m)}</div>`).join('');b.scrollTop=1e9}catch(e){}},
-async trade(){const c=$('ol-c');c.innerHTML=`<div class="ol-r"><b>🔒 ระบบแลกเปลี่ยนถูกพักไว้ชั่วคราว</b></div><p class="ol-m">ตรวจพบว่าระบบเดิมใช้จำนวนการ์ดแบบรวม ไม่ได้โอน Pokémon Instance พร้อมข้อมูลประจำตัว และการเปลี่ยนสถานะข้อเสนอไม่ใช่ธุรกรรมแบบป้องกันการรับซ้ำ จึงอาจทำให้การ์ดหายหรือถูกสร้างซ้ำได้</p><p>จะเปิดใช้อีกครั้งเมื่อมีระบบแลกเปลี่ยนที่ตรวจสอบผู้เล่น ล็อกข้อเสนอ และยืนยันการโอนทั้งสองฝ่ายได้อย่างปลอดภัย</p>`;},
+async trade(){
+  const c=$('ol-c');
+  if(ME==='guest'){c.innerHTML='<p>กรุณาเข้าสู่ระบบ Trainer ก่อนใช้ระบบแลกเปลี่ยน</p>';return;}
+  const fn='https://asia-southeast1-pokemon-game-d2464.cloudfunctions.net/pokemonTrade';
+  const registry=window.PokemonInstanceRegistry;
+  if(!registry?.getAll){c.innerHTML='<p>ยังโหลดข้อมูล Pokémon Instance ไม่สำเร็จ กรุณารีเฟรชเกม</p>';return;}
+  const owned=registry.getAll({collectionOwned:true}).filter(x=>x&&!x.adventureLinked&&!x.pmFusionOwner&&!x.legacy?.requiresProfileResolution&&!x.legacy?.legacySharedProfile);
+  const escOpt=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+  c.innerHTML=`<div class="ol-r"><b>🔄 แลกเปลี่ยน Pokémon Instance</b></div>
+    <p class="ol-m">เลือกเพื่อนที่ออนไลน์อยู่ตอนนี้ 1 คน และโปเกมอน 1 ตัว ผู้รับต้องเข้าสู่ระบบและกดยืนยันเอง การโอนจะทำบนเซิร์ฟเวอร์และปรับเซฟคลาวด์ของทั้งสองบัญชี</p>
+    <label>เพื่อนที่ออนไลน์ (เลือกได้เฉพาะคนที่ออนไลน์อยู่) <select id="trade-target"><option value="">กำลังโหลดรายชื่อเพื่อนที่ออนไลน์…</option></select></label><div class="ol-r"><small id="trade-online-count" class="ol-m"></small><button class="ol-b g" id="trade-refresh" type="button">🔄 รีเฟรช</button></div>
+    <div class="trade-picker"><label>ค้นหาชื่อโปเกมอน <input id="trade-search" type="search" placeholder="พิมพ์ชื่อ เช่น Pikachu"></label><label>เลือกระดับ (Lv.) <select id="trade-level"><option value="all">ทุกระดับ</option>${Array.from({length:100},(_,i)=>`<option value="${i+1}">Lv. ${i+1}</option>`).join('')}</select></label><label>เลือกโปเกมอน <select id="trade-instance"><option value="">— เลือกโปเกมอน —</option>${owned.map(x=>`<option value="${escOpt(x.instanceId)}">${escOpt(x.name)} · Lv.${Number(x.collectionProgression?.level)||1} · ${x.shiny?'Shiny · ':''}${escOpt(x.instanceId.slice(-8))}</option>`).join('')}</select></label><small id="trade-count" class="ol-m">${owned.length} ตัวที่แลกได้</small></div>
+    <button class="ol-b" id="trade-create" ${owned.length?'':'disabled'}>ส่งข้อเสนอแลกเปลี่ยน</button>
+    <div class="ol-r"><b>📨 ข้อเสนอที่เกี่ยวข้อง</b></div><div id="trade-list" class="ol-m">กำลังโหลด…</div>
+    <p class="ol-m">หลังแลกสำเร็จ ให้ทั้งสองฝ่ายดาวน์โหลดเซฟคลาวด์จากเมนู “เซฟ” เพื่อซิงก์ Collection ในเครื่อง</p>`;
+  const call=async body=>{
+    const token=await pkAuth.token();
+    const res=await netFetch(fn,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
+    let data={};try{data=await res.json()}catch(_){}
+    if(!res.ok||!data.ok)throw new Error(data.error||('HTTP '+res.status));
+    return data;
+  };
+  const pickerMarkup=(key,items)=>`<div class="trade-picker"><label>ค้นหาชื่อโปเกมอน <input type="search" data-trade-search="${escOpt(key)}" placeholder="พิมพ์ชื่อโปเกมอน"></label><label>เลือกระดับ (Lv.) <select data-trade-level="${escOpt(key)}"><option value="all">ทุกระดับ</option>${Array.from({length:100},(_,i)=>`<option value="${i+1}">Lv. ${i+1}</option>`).join('')}</select></label><label>เลือกโปเกมอน <select data-trade-pokemon="${escOpt(key)}"><option value="">— เลือกโปเกมอน —</option>${items.map(x=>`<option value="${escOpt(x.instanceId)}">${escOpt(x.name)} · Lv.${Number(x.collectionProgression?.level)||1} · ${x.shiny?'Shiny · ':''}${escOpt(String(x.instanceId).slice(-8))}</option>`).join('')}</select></label><small data-trade-count="${escOpt(key)}" class="ol-m">${items.length} ตัวที่แลกได้</small></div>`;
+  const wirePicker=(root,key,items)=>{
+    const search=root.querySelector(`[data-trade-search="${key}"]`),level=root.querySelector(`[data-trade-level="${key}"]`),select=root.querySelector(`[data-trade-pokemon="${key}"]`),count=root.querySelector(`[data-trade-count="${key}"]`);
+    if(!search||!level||!select)return;
+    const update=()=>{
+      const q=search.value.trim().toLocaleLowerCase(),lv=level.value,prior=select.value;
+      const filtered=items.filter(x=>(!q||String(x.name||'').toLocaleLowerCase().includes(q)||String(x.speciesId).includes(q))&&(lv==='all'||String(Math.max(1,Math.min(100,Number(x.collectionProgression?.level)||1)))===lv));
+      select.innerHTML='<option value="">— เลือกโปเกมอน ('+filtered.length+') —</option>'+filtered.map(x=>`<option value="${escOpt(x.instanceId)}">${escOpt(x.name)} · Lv.${Number(x.collectionProgression?.level)||1} · ${x.shiny?'Shiny · ':''}${escOpt(String(x.instanceId).slice(-8))}</option>`).join('');
+      if(filtered.some(x=>String(x.instanceId)===prior))select.value=prior;
+      if(count)count.textContent=filtered.length+' ตัวที่ตรงเงื่อนไข จาก '+items.length+' ตัว';
+    };
+    search.addEventListener('input',update);level.addEventListener('change',update);
+  };
+  const renderOffers=async()=>{
+    const box=$('trade-list');if(!box)return;
+    try{
+      const data=await call({action:'list'});
+      const offers=data.offers||[];
+      box.innerHTML=offers.length?offers.map(o=>{
+        const incoming=o.to===ME,peer=incoming?o.from:o.to;
+        const action=incoming&&o.status==='pending'?pickerMarkup(o.id,owned)+`<button class="ol-b" data-accept="${escOpt(o.id)}">ยืนยันแลกทั้งสองฝ่าย</button><button class="ol-b g" data-reject="${escOpt(o.id)}">ปฏิเสธ</button>`:'';
+        return `<div class="ol-r"><b>${incoming?'จาก':'ถึง'} ${escOpt(peer)}</b><span>${escOpt(o.status)} · ${escOpt(o.fromName||'Pokémon')} ↔ ${escOpt(o.toName||'')}</span>${action}</div>`;
+      }).join(''):'ไม่มีข้อเสนอแลกเปลี่ยน';
+      offers.filter(o=>o.to===ME&&o.status==='pending').forEach(o=>wirePicker(box,o.id,owned));
+      box.querySelectorAll('[data-accept]').forEach(b=>b.onclick=async()=>{
+        const picker=box.querySelector(`[data-trade-pokemon="${b.dataset.accept}"]`);const instanceId=picker?.value||'';if(!instanceId){say('กรุณาเลือกโปเกมอนที่จะเสนอแลกกลับก่อน');return;}b.disabled=true;try{await call({action:'accept',tradeId:b.dataset.accept,instanceId});say('แลกเปลี่ยนสำเร็จบนคลาวด์ · ทั้งสองฝ่ายดาวน์โหลดเซฟใหม่เพื่อซิงก์');await renderOffers();}catch(e){say('ยืนยันแลกเปลี่ยนไม่สำเร็จ: '+e.message);b.disabled=false;}
+      });
+      box.querySelectorAll('[data-reject]').forEach(b=>b.onclick=async()=>{
+        b.disabled=true;try{await call({action:'reject',tradeId:b.dataset.reject});say('ปฏิเสธข้อเสนอแล้ว');await renderOffers();}catch(e){say('ปฏิเสธไม่สำเร็จ: '+e.message);b.disabled=false;}
+      });
+    }catch(e){box.textContent='เชื่อมต่อระบบ Trade ไม่สำเร็จ: '+e.message+' · ต้องติดตั้ง Cloud Function และ Rules ชุดที่ให้มาด้วย';}
+  };
+  wirePicker(c,'outgoing',owned);
+  // Keep the original select ID used by the submit handler while enabling search filters.
+  const outgoingSearch=c.querySelector('#trade-search'),outgoingLevel=c.querySelector('#trade-level'),outgoingSelect=c.querySelector('#trade-instance'),outgoingCount=c.querySelector('#trade-count');
+  const updateOutgoing=()=>{const q=outgoingSearch.value.trim().toLocaleLowerCase(),lv=outgoingLevel.value,prior=outgoingSelect.value;const filtered=owned.filter(x=>(!q||String(x.name||'').toLocaleLowerCase().includes(q)||String(x.speciesId).includes(q))&&(lv==='all'||String(Math.max(1,Math.min(100,Number(x.collectionProgression?.level)||1)))===lv));outgoingSelect.innerHTML='<option value="">— เลือกโปเกมอน ('+filtered.length+') —</option>'+filtered.map(x=>`<option value="${escOpt(x.instanceId)}">${escOpt(x.name)} · Lv.${Number(x.collectionProgression?.level)||1} · ${x.shiny?'Shiny · ':''}${escOpt(String(x.instanceId).slice(-8))}</option>`).join('');if(filtered.some(x=>String(x.instanceId)===prior))outgoingSelect.value=prior;outgoingCount.textContent=filtered.length+' ตัวที่ตรงเงื่อนไข จาก '+owned.length+' ตัว';};
+  outgoingSearch.addEventListener('input',updateOutgoing);outgoingLevel.addEventListener('change',updateOutgoing);
+  // ── เลือกคู่แลกได้เฉพาะเพื่อนที่ออนไลน์: players/*/seen ภายใน 60 วินาที (heartbeat ทุก 30 วิ เหมือนแท็บแชท/PvP) ──
+  const ONLINE_MS=60000,SKEW_MS=30000,NAME_RE=/^[a-z0-9_]{3,20}$/;
+  const onlineNow=p=>{const s=Number(p?.seen),d=Date.now()-s;return Number.isFinite(s)&&d<ONLINE_MS&&d>=-SKEW_MS;};
+  const fetchOnline=async()=>{
+    let pl;
+    try{pl=await api('players?orderBy="seen"&startAt='+(Date.now()-ONLINE_MS));}
+    catch(_){pl=await api('players');} // สำรอง: Rules ชุดเก่าที่ยังไม่มี .indexOn seen
+    return Object.entries(pl||{}).filter(([n,p])=>n!==ME&&NAME_RE.test(n)&&onlineNow(p)).sort((a,b)=>a[0].localeCompare(b[0]));
+  };
+  const targetSel=$('trade-target'),onlineInfo=$('trade-online-count'),createBtn=$('trade-create');
+  let onlineNames=[];
+  const syncCreateBtn=()=>{createBtn.disabled=!owned.length||!onlineNames.length;};
+  const refreshOnline=async quiet=>{
+    const prior=targetSel.value;
+    try{
+      const list=await fetchOnline();
+      if($('trade-target')!==targetSel)return; // แท็บถูกวาดใหม่/ปิดไปแล้ว
+      onlineNames=list.map(x=>x[0]);
+      targetSel.innerHTML='<option value="">'+(list.length?'— เลือกเพื่อนที่ออนไลน์ ('+list.length+') —':'ไม่มีเพื่อนออนไลน์ในขณะนี้')+'</option>'+list.map(([n,p])=>`<option value="${escOpt(n)}">🟢 ${escOpt(n)} · XP ${Number(p.xp)||0} · การ์ด ${Number(p.cards)||0}</option>`).join('');
+      if(onlineNames.includes(prior))targetSel.value=prior;
+      else if(prior)say(prior+' ออฟไลน์แล้ว กรุณาเลือกเพื่อนที่ยังออนไลน์อยู่');
+      onlineInfo.textContent='🟢 ออนไลน์ '+list.length+' คน · อัปเดต '+new Date().toLocaleTimeString('th-TH');
+    }catch(e){
+      if($('trade-target')!==targetSel)return;
+      onlineNames=[];
+      targetSel.innerHTML='<option value="">โหลดรายชื่อออนไลน์ไม่สำเร็จ</option>';
+      if(!quiet)say('โหลดรายชื่อเพื่อนออนไลน์ไม่สำเร็จ: '+e.message);
+    }
+    syncCreateBtn();
+  };
+  $('trade-refresh').onclick=()=>refreshOnline(false);
+  createBtn.onclick=async()=>{
+    const target=targetSel.value,instanceId=$('trade-instance').value,b=createBtn;
+    if(!NAME_RE.test(target)||target===ME||!onlineNames.includes(target)){say('กรุณาเลือกเพื่อนที่ออนไลน์จากรายชื่อ');return;}
+    if(!instanceId){say('กรุณาเลือกโปเกมอนก่อน');return;}
+    b.disabled=true;
+    try{
+      // เช็กสถานะออนไลน์ล่าสุดของปลายทางอีกครั้งก่อนส่งข้อเสนอ
+      const peer=await api('players/'+encodeURIComponent(target));
+      if(!onlineNow(peer)){say(target+' ออฟไลน์แล้ว ไม่สามารถส่งข้อเสนอได้');await refreshOnline(true);return;}
+      await call({action:'create',to:target,instanceId});say('ส่งข้อเสนอแล้ว · รออีกฝ่ายยืนยัน');await renderOffers();
+    }catch(e){say('ส่งข้อเสนอไม่สำเร็จ: '+e.message);}
+    finally{syncCreateBtn();}
+  };
+  timer=setInterval(()=>refreshOnline(true),10000); // ตั้งก่อน await: render()/ปิดแผง/สลับแท็บ จะ clearInterval(timer) ให้เอง ไม่ค้างข้ามแท็บ
+  await Promise.all([refreshOnline(true),renderOffers()]);
+},
 async fight(silent=false){
   const c=$('ol-c'); if(!c)return;
   if(battlePoll){clearInterval(battlePoll);battlePoll=null;}stopBattleClock();battlePollToken++;
