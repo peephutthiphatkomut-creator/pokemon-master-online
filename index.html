@@ -3703,34 +3703,34 @@ html[data-pm-graphics-effective="ultra"] .card.mystical::after,html[data-pm-grap
       <article class="banner">
         <h3>🎁 Daily Free</h3><div class="price">ฟรี</div>
         <div class="rates">
-          <div class="rate common"><b>90%</b>Common</div><div class="rate rare"><b>8.5%</b>Rare</div><div class="rate epic"><b>1.3%</b>Epic</div><div class="rate legend"><b>0.19%</b>Legend</div><div class="rate mystical"><b>0.01%</b>Mystical</div>
+          <div class="rate common"><b>90%</b>Common</div><div class="rate rare"><b>8.5%</b>Rare</div><div class="rate epic"><b>1.3%</b>Epic</div><div class="rate legend"><b>0.199%</b>Legend</div><div class="rate mystical"><b>0.0009%</b>Mystical</div><div class="rate celestial"><b>0.0001%</b>Celestial</div>
         </div>
         <p>สุ่มฟรีวันละ 1 ครั้ง โอกาสระดับสูงน้อยที่สุด</p>
         <button data-banner="free">สุ่มฟรี 1 ครั้ง · รับ 5–10 ใบ</button>
       </article>
       <article class="banner">
-        <h3>🔹 Standard</h3><div class="price">50 Coins</div>
+        <h3>🔹 Standard</h3><div class="price">500 Coins</div>
         <div class="rates">
-          <div class="rate common"><b>75%</b>Common</div><div class="rate rare"><b>19%</b>Rare</div><div class="rate epic"><b>5.2%</b>Epic</div><div class="rate legend"><b>0.7%</b>Legend</div><div class="rate mystical"><b>0.1%</b>Mystical</div>
+          <div class="rate common"><b>75%</b>Common</div><div class="rate rare"><b>19%</b>Rare</div><div class="rate epic"><b>5.2%</b>Epic</div><div class="rate legend"><b>0.799%</b>Legend</div><div class="rate mystical"><b>0.0009%</b>Mystical</div><div class="rate celestial"><b>0.0001%</b>Celestial</div>
         </div>
         <p>โอกาส Rare และระดับสูงเพิ่มขึ้นจากตู้ฟรี</p>
-        <button data-banner="standard">สุ่ม 1 ครั้ง · 50 Coins · รับ 5–10 ใบ</button>
+        <button data-banner="standard">สุ่ม 1 ครั้ง · 500 Coins · รับ 5–10 ใบ</button>
       </article>
       <article class="banner">
-        <h3>💎 Premium</h3><div class="price">100 Coins</div>
+        <h3>💎 Premium</h3><div class="price">1,500 Coins</div>
         <div class="rates">
-          <div class="rate common"><b>55%</b>Common</div><div class="rate rare"><b>28%</b>Rare</div><div class="rate epic"><b>13%</b>Epic</div><div class="rate legend"><b>3.5%</b>Legend</div><div class="rate mystical"><b>0.5%</b>Mystical</div>
+          <div class="rate common"><b>55%</b>Common</div><div class="rate rare"><b>28%</b>Rare</div><div class="rate epic"><b>13%</b>Epic</div><div class="rate legend"><b>3.99%</b>Legend</div><div class="rate mystical"><b>0.009%</b>Mystical</div><div class="rate celestial"><b>0.001%</b>Celestial</div>
         </div>
         <p>โอกาส Epic, Legend และ Mystical สูงขึ้น</p>
-        <button data-banner="premium">สุ่ม 1 ครั้ง · 100 Coins · รับ 5–10 ใบ</button>
+        <button data-banner="premium">สุ่ม 1 ครั้ง · 1,500 Coins · รับ 5–10 ใบ</button>
       </article>
       <article class="banner">
-        <h3>🌌 Ultra Premium</h3><div class="price">1,000 Coins</div>
+        <h3>🌌 Ultra Premium</h3><div class="price">10,000 Coins</div>
         <div class="rates">
-          <div class="rate common"><b>30%</b>Common</div><div class="rate rare"><b>30%</b>Rare</div><div class="rate epic"><b>25%</b>Epic</div><div class="rate legend"><b>12%</b>Legend</div><div class="rate mystical"><b>3%</b>Mystical</div>
+          <div class="rate common"><b>30%</b>Common</div><div class="rate rare"><b>30%</b>Rare</div><div class="rate epic"><b>25%</b>Epic</div><div class="rate legend"><b>14.9%</b>Legend</div><div class="rate mystical"><b>0.09%</b>Mystical</div><div class="rate celestial"><b>0.01%</b>Celestial</div>
         </div>
         <p>Mystical 0.09% · Celestial 0.01% ต่อการ์ด · ไม่มีระบบการันตีสองระดับนี้</p>
-        <button data-banner="ultra">สุ่ม 1 ครั้ง · 1,000 Coins · รับ 5–10 ใบ</button>
+        <button data-banner="ultra">สุ่ม 1 ครั้ง · 10,000 Coins · รับ 5–10 ใบ</button>
       </article>
     </div>
     <p class="note">การสุ่ม 1 ครั้งจะสุ่มจำนวนการ์ดใหม่ทุกครั้ง ตั้งแต่ 5–10 ใบ (ไม่กำหนดจำนวนตายตัว) และสุ่มโปเกมอนแต่ละใบแยกกันจากชุดเดียวกันครบ 1,025 ตัว และมีโอกาสได้ร่าง Shiny 1% ต่อใบ</p>
@@ -3891,7 +3891,7 @@ const rates={
 const RATE_ORDER=["Common","Rare","Epic","Legend","Mystical","Celestial"];
 function validateGachaRates(){for(const [key,cfg] of Object.entries(rates)){const values=RATE_ORDER.map(t=>Number(cfg.weights[t]));if(values.some(v=>!Number.isFinite(v)||v<0)||Math.abs(values.reduce((a,b)=>a+b,0)-100)>.000001)throw new Error("Gacha rates must total exactly 100%: "+key);}}
 function formatRate(value){return Number(value).toFixed(6).replace(/\.?0+$/,'')+"%";}
-function syncBannerRateCards(){document.querySelectorAll(".banner").forEach(card=>{const button=card.querySelector("[data-banner]"),cfg=button&&rates[button.dataset.banner],box=card.querySelector(".rates");if(!cfg||!box)return;box.innerHTML=RATE_ORDER.map(t=>`<div class="rate ${t.toLowerCase()}"><b>${formatRate(cfg.weights[t])}</b>${t}</div>`).join("");});}
+function syncBannerRateCards(){document.querySelectorAll(".banner").forEach(card=>{const button=card.querySelector("[data-banner]"),cfg=button&&rates[button.dataset.banner],box=card.querySelector(".rates");if(!cfg||!box)return;box.innerHTML=RATE_ORDER.map(t=>`<div class="rate ${t.toLowerCase()}"><b>${formatRate(cfg.weights[t])}</b>${t}</div>`).join("");const cost=Number(cfg.cost)||0,priceEl=card.querySelector(".price");if(priceEl)priceEl.textContent=cost>0?cost.toLocaleString("en-US")+" Coins":"ฟรี";button.textContent=cost>0?`สุ่ม 1 ครั้ง · ${cost.toLocaleString("en-US")} Coins · รับ 5–10 ใบ`:"สุ่มฟรี 1 ครั้ง · รับ 5–10 ใบ";});}
 validateGachaRates();syncBannerRateCards();
 const dimensionalIds=new Set([483,484,487,493,720,789,790,791,792,793,794,795,796,797,798,799,800,803,804,805,806]);
 const celestialIds=new Set([493,800,890,1024]); // Arceus, Necrozma, Eternatus, Terapagos
