@@ -8511,8 +8511,31 @@ async fight(silent=false){
   if(battlePoll){clearInterval(battlePoll);battlePoll=null;}stopBattleClock();battlePollToken++;
   if(ME==='guest'){c.innerHTML='<p>กรุณาเข้าสู่ระบบ Trainer ก่อนใช้ PvP</p>';return;}
   let players={},rooms={};
-  try{[players,rooms]=await Promise.all([api('players'),api('battleRooms?orderBy="createdAt"&limitToLast=60')]);players=players||{};rooms=rooms||{};}
-  catch(e){if(!silent){say('โหลด PvP ไม่สำเร็จ: '+e.message);c.textContent='เชื่อมต่อ Firebase ไม่ได้: '+e.message;}return;}
+  // Private per-Trainer inbox/outbox: do not read the entire battleRooms collection.
+  // This avoids collection-wide read permissions and the createdAt index dependency.
+  const loadMyBattleRooms=async()=>{
+    const userPath=encodeURIComponent(ME);
+    const [inbox,outbox]=await Promise.all([
+      api('battleInbox/'+userPath+'?orderBy=\"createdAt\"&limitToLast=60'),
+      api('battleOutbox/'+userPath+'?orderBy=\"createdAt\"&limitToLast=60')
+    ]);
+    const indexed=new Map();
+    for(const [id,entry] of [...Object.entries(inbox||{}),...Object.entries(outbox||{})]){
+      if(!entry||typeof entry!=='object')continue;
+      const prior=indexed.get(id);
+      if(!prior||Number(entry.createdAt)>Number(prior.createdAt))indexed.set(id,entry);
+    }
+    const ids=[...indexed.entries()]
+      .sort((a,b)=>(Number(b[1].createdAt)||0)-(Number(a[1].createdAt)||0))
+      .slice(0,60).map(([id])=>id);
+    const pairs=await Promise.all(ids.map(async id=>{
+      const room=await api('battleRooms/'+encodeURIComponent(id));
+      return [id,room];
+    }));
+    return Object.fromEntries(pairs.filter(([,room])=>room&&typeof room==='object'));
+  };
+  try{[players,rooms]=await Promise.all([api('players'),loadMyBattleRooms()]);players=players||{};rooms=rooms||{};}
+  catch(e){if(!silent){say('โหลด PvP ไม่สำเร็จ: '+e.message+' · ตรวจสอบ Firebase Rules: battleInbox / battleOutbox / battleRooms');c.textContent='เชื่อมต่อ Firebase ไม่ได้: '+e.message+'\nกรุณาตรวจสอบ Rules ของ battleInbox, battleOutbox และ battleRooms';}return;}
   const now=Date.now(),registry=window.PokemonInstanceRegistry,catalog=window.PokemonMasterMoveCatalog;
   let pvpBaseStats;try{pvpBaseStats=await loadPvpBaseStats();}catch(error){pvpBaseStats=new Map();if(!silent)say('⚠️ โหลดค่าสถานะโปเกมอนไม่ครบ: '+error.message+' · ยังเปิดดูห้องได้ แต่ยังเริ่มแมตช์ใหม่ไม่ได้');}
   const owned=registry?.getAll?registry.getAll({collectionOwned:true}).filter(x=>!x.legacy?.requiresProfileResolution&&!x.legacy?.legacySharedProfile):[];
@@ -8632,11 +8655,19 @@ async fight(silent=false){
       if(pvpBaseStats.size!==1025)return say('ยังเริ่มแมตช์ไม่ได้: ฐานข้อมูล Base Stats ยังโหลดไม่ครบ 1,025 ตัว กรุณากดรีเฟรชสนามแล้วลองใหม่');
       const hostTeam=makeTeam(ids);if(hostTeam.length!==ids.length)return say('สร้างทีมไม่ครบหรือโปเกมอนบางตัวไม่มี Base Stats กรุณาเลือกใหม่หลังโหลดฐานข้อมูลสำเร็จ');
       challenge.disabled=true;
+      let createdRoomId='';
       try{
         const room={host:ME,to:opponent,guest:'',createdAt:Date.now(),hostTeam,guestTeam:null,state:{status:'pending',turn:ME,turnNo:0,active:{host:0,guest:0},hp:{host:hostTeam.map(x=>x.maxHp)},logs:[ME+' ส่งคำท้าต่อสู้ให้ '+opponent],winner:null,updatedAt:Date.now(),lastAction:{by:ME,type:'challenge',turnNo:0}}};
         const created=await api('battleRooms','POST',room);if(!created?.name)throw new Error('Firebase ไม่ส่งรหัสห้องกลับมา');
-        say('ส่งคำท้าแล้ว! รหัสห้อง '+created.name);await views.fight();
-      }catch(e){say('สร้างห้องไม่สำเร็จ: '+e.message);challenge.disabled=false;}
+        const roomId=String(created.name);createdRoomId=roomId;
+        const index={host:ME,to:opponent,createdAt:room.createdAt};
+        // Publish a private inbox entry for the opponent and an outbox entry for the sender.
+        await Promise.all([
+          api('battleInbox/'+encodeURIComponent(opponent)+'/'+encodeURIComponent(roomId),'PUT',index),
+          api('battleOutbox/'+encodeURIComponent(ME)+'/'+encodeURIComponent(roomId),'PUT',index)
+        ]);
+        say('ส่งคำท้าให้ '+opponent+' แล้ว! รหัสห้อง '+roomId);await views.fight();
+      }catch(e){say((createdRoomId?'สร้างห้อง '+createdRoomId+' แล้ว แต่ส่งคำท้าไปอีกฝ่ายไม่สำเร็จ: ':'สร้างห้องไม่สำเร็จ: ')+e.message+' · ตรวจสอบ Firebase Rules ของ battleRooms, battleInbox และ battleOutbox');challenge.disabled=false;}
     };
     $('bt-refresh-list').onclick=()=>views.fight();
   }
@@ -8684,9 +8715,22 @@ async fight(silent=false){
     }catch(e){say('ทำรายการไม่ได้: '+e.message);btn.disabled=false;}
   });
   c.querySelectorAll('[data-bopen]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.bopen,entry=relevant.find(([k])=>k===id);if(entry)renderBattle(id,entry[1]);});
-  // Poll only when the Firebase room list changes; do not interrupt an in-progress selection.
+  // Poll only this Trainer's private indexes; surface permission/network errors instead of hiding them.
   battleFingerprint=JSON.stringify(relevant.map(([id,x])=>[id,x.state?.updatedAt,x.state?.status,x.state?.turnNo]));
-  const pollToken=++battlePollToken;let pollBusy=false;battlePoll=setInterval(async()=>{if(pollToken!==battlePollToken||pollBusy||P?.hidden||!document.body.contains(c))return;pollBusy=true;try{const latest=await api('battleRooms?orderBy="createdAt"&limitToLast=60')||{};if(pollToken!==battlePollToken)return;const list=Object.entries(latest).filter(([,x])=>x&&(x.host===ME||x.to===ME||x.guest===ME)).sort((a,b)=>(Number(b[1].createdAt)||0)-(Number(a[1].createdAt)||0));const fp=JSON.stringify(list.map(([id,x])=>[id,x.state?.updatedAt,x.state?.status,x.state?.turnNo]));if(fp!==battleFingerprint){battleFingerprint=fp;await views.fight(true);}}catch(_){ }finally{pollBusy=false;}},5000);
+  const pollToken=++battlePollToken;let pollBusy=false,lastPollError='';battlePoll=setInterval(async()=>{
+    if(pollToken!==battlePollToken||pollBusy||P?.hidden||!document.body.contains(c))return;
+    pollBusy=true;
+    try{
+      const latest=await loadMyBattleRooms();if(pollToken!==battlePollToken)return;
+      const list=Object.entries(latest).filter(([,x])=>x&&(x.host===ME||x.to===ME||x.guest===ME)).sort((a,b)=>(Number(b[1].createdAt)||0)-(Number(a[1].createdAt)||0));
+      const fp=JSON.stringify(list.map(([id,x])=>[id,x.state?.updatedAt,x.state?.status,x.state?.turnNo]));
+      lastPollError='';
+      if(fp!==battleFingerprint){battleFingerprint=fp;await views.fight(true);}
+    }catch(e){
+      const problem='อัปเดตคำท้าไม่สำเร็จ: '+e.message+' · ตรวจสอบ Rules ของ battleInbox / battleOutbox / battleRooms';
+      if(problem!==lastPollError){say(problem);lastPollError=problem;}
+    }finally{pollBusy=false;}
+  },5000);
 }
 };
 let pvpBaseStatsCache=null,pvpBaseStatsPending=null;
