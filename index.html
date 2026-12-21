@@ -8384,7 +8384,7 @@ async function render(){
   P.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   clearInterval(timer);await views[tab]();if(tab==='chat')timer=setInterval(views.chat,4000);
 }
-const say=m=>{msg=m;const e=$('ol-msg');if(e)e.textContent=m};
+const say=m=>{msg=m;const e=$('ol-msg');if(e)e.textContent=m;const status=$('bt-send-status');if(status)status.textContent=m;};
 const key=encodeURIComponent(ME);
 let battlePoll=null,battleClock=null,battleFingerprint='',battlePollToken=0;
 const stopBattleClock=()=>{if(battleClock){clearInterval(battleClock);battleClock=null;}};
@@ -8645,16 +8645,19 @@ async fight(silent=false){
   else{
     const pendingIncoming=relevant.find(([,x])=>x.to===ME&&x.state?.status==='pending');
     const latestRelevant=relevant.slice(0,12);
-    c.innerHTML=`<p>⚔️ Pokémon Battle PvP — ต่อสู้กับผู้เล่นจริงแบบผลัดเทิร์น</p><p class="ol-m">ทีมละ 1–6 ตัว · ใช้ Pokémon Instance จาก Collection · ซิงก์ HP และเทิร์นผ่าน Firebase</p>${online.length?`<select id="bt-opponent"><option value="">เลือกเพื่อนออนไลน์</option>${online.map(([n,p])=>`<option value="${escV(n)}">${escV(n)} · พลัง ${Number(p.power)||0}</option>`).join('')}</select>`:'<div class="ol-r">ยังไม่มีเพื่อนออนไลน์ · คุณยังเลือกทีมและรับคำท้าที่ส่งเข้ามาได้</div>'}${teamPicker()}<button class="ol-b" id="bt-challenge" ${owned.length&&online.length?'':'disabled'}>⚔️ ส่งคำท้าและสร้างห้อง</button><hr><b>คำท้า / ห้องต่อสู้ล่าสุด</b>${latestRelevant.length?latestRelevant.map(roomCard).join(''):'<p class="ol-m">ยังไม่มีห้องต่อสู้</p>'}<button class="ol-b g" id="bt-refresh-list">รีเฟรชรายชื่อและห้อง</button>`;
+    c.innerHTML=`<p>⚔️ Pokémon Battle PvP — ต่อสู้กับผู้เล่นจริงแบบผลัดเทิร์น</p><p class="ol-m">ทีมละ 1–6 ตัว · ใช้ Pokémon Instance จาก Collection · ซิงก์ HP และเทิร์นผ่าน Firebase</p>${online.length?`<select id="bt-opponent"><option value="">เลือกเพื่อนออนไลน์</option>${online.map(([n,p])=>`<option value="${escV(n)}">${escV(n)} · พลัง ${Number(p.power)||0}</option>`).join('')}</select>`:'<div class="ol-r">ยังไม่มีเพื่อนออนไลน์ · คุณยังเลือกทีมและรับคำท้าที่ส่งเข้ามาได้</div>'}${teamPicker()}<button class="ol-b" id="bt-challenge" ${owned.length&&online.length?'':'disabled'}>⚔️ ส่งคำท้าและสร้างห้อง</button><p id="bt-send-status" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffe19a;min-height:1.4em">${escV(msg||'')}</p><hr><b>คำท้า / ห้องต่อสู้ล่าสุด</b>${latestRelevant.length?latestRelevant.map(roomCard).join(''):'<p class="ol-m">ยังไม่มีห้องต่อสู้</p>'}<button class="ol-b g" id="bt-refresh-list">รีเฟรชรายชื่อและห้อง</button>`;
     bindTeamLimit('bt-team');
     const challenge=$('bt-challenge');if(challenge)challenge.onclick=async()=>{
+      try {
+      say('กำลังตรวจสอบคำท้า...');
       const opponent=$('bt-opponent')?.value,ids=selectedTeam('bt-team');
       if(!opponent)return say('เลือกเพื่อนก่อน');
       if(!ids.length||ids.length>MAX_TEAM)return say('เลือกโปเกมอน 1–6 ตัว');
-      const target=players[opponent];if(!target||now-Number(target.seen)>=60000)return say('เพื่อนออฟไลน์แล้ว');
+      const target=players[opponent];if(!target||Date.now()-Number(target.seen)>=60000)return say('เพื่อนออฟไลน์แล้ว');
       if(pvpBaseStats.size!==1025)return say('ยังเริ่มแมตช์ไม่ได้: ฐานข้อมูล Base Stats ยังโหลดไม่ครบ 1,025 ตัว กรุณากดรีเฟรชสนามแล้วลองใหม่');
       const hostTeam=makeTeam(ids);if(hostTeam.length!==ids.length)return say('สร้างทีมไม่ครบหรือโปเกมอนบางตัวไม่มี Base Stats กรุณาเลือกใหม่หลังโหลดฐานข้อมูลสำเร็จ');
       challenge.disabled=true;
+      say('กำลังสร้างห้องและส่งคำท้า...');
       let createdRoomId='';
       try{
         const room={host:ME,to:opponent,guest:'',createdAt:Date.now(),hostTeam,guestTeam:null,state:{status:'pending',turn:ME,turnNo:0,active:{host:0,guest:0},hp:{host:hostTeam.map(x=>x.maxHp)},logs:[ME+' ส่งคำท้าต่อสู้ให้ '+opponent],winner:null,updatedAt:Date.now(),lastAction:{by:ME,type:'challenge',turnNo:0}}};
@@ -8668,6 +8671,7 @@ async fight(silent=false){
         ]);
         say('ส่งคำท้าให้ '+opponent+' แล้ว! รหัสห้อง '+roomId);await views.fight();
       }catch(e){say((createdRoomId?'สร้างห้อง '+createdRoomId+' แล้ว แต่ส่งคำท้าไปอีกฝ่ายไม่สำเร็จ: ':'สร้างห้องไม่สำเร็จ: ')+e.message+' · ตรวจสอบ Firebase Rules ของ battleRooms, battleInbox และ battleOutbox');challenge.disabled=false;}
+      } catch(error) {say('ส่งคำท้าไม่สำเร็จ: '+(error?.message||String(error)));challenge.disabled=false;}
     };
     $('bt-refresh-list').onclick=()=>views.fight();
   }
