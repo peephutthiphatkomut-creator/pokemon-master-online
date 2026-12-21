@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Pokémon Master v118: PvP direct inbox query fix + persistent Firebase URL. -->
-<!-- Pokémon Master v116: final system compatibility pass. -->
+<!-- Pokémon Master v123: full Arena battle rules bridged to online PvP. -->
 <!-- v116: fix Arceus/Silvally Pokemon Form typing, align version metadata, and clarify Adventure form import compatibility. -->
 <!-- Integration build: v81 identity + reviewed v119 systems; see accompanying audit report. -->
 <!-- Ultimate Production: level cap 100, instance-safe Pokémon sale, Pokédex, online trade/rank, quests, backup/restore, PvP 6v6. -->
@@ -1166,6 +1166,46 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .bt-team-card.shiny-form{border-color:#fff2ad;box-shadow:inset 0 0 0 1px #fff5c355,0 0 12px #84f5ff66}
 @media(max-width:420px){.bt-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bt-team-picker>summary{padding:12px;font-size:14px}}
 </style>
+<style id="pvp-arena-command-style">
+#ol-p .pvp-command-menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ol-p .pvp-arena-button{padding:12px 8px;border-radius:11px;border:1px solid #46467a;background:#2a2a52;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#ol-p .pvp-arena-button small{display:block;font-weight:400;color:#b8b8d0;font-size:11px;margin-top:3px}
+#ol-p .pvp-arena-button:disabled{opacity:.35;cursor:default}
+#ol-p .pvp-back{grid-column:1/-1;background:#3a2a3a}
+#ol-p .pvp-arena-button.sw-win{border-color:#4ade80}#ol-p .pvp-arena-button.sw-lose{border-color:#f87171}
+#ol-p .pvp-arena-field{position:relative;height:clamp(320px,55vw,480px);overflow:hidden;border-radius:16px;border:2px solid #6a8fc9;background:radial-gradient(ellipse 26% 6% at 73% 49%,#173b2b99 0 48%,#b4d5a855 50%,transparent 72%),radial-gradient(ellipse 35% 8% at 27% 88%,#102d2299 0 48%,#b4d5a855 50%,transparent 72%),linear-gradient(180deg,#78bce9 0%,#c9e8f7 35%,#a8d6e6 43%,#5d9a58 44%,#367849 62%,#1c5035 100%)}
+#ol-p .pvp-sprite{position:absolute;object-fit:contain;filter:drop-shadow(0 4px 4px #0008);pointer-events:none;animation:pvp-bob 2.2s ease-in-out infinite}
+#ol-p .pvp-enemy-sprite{left:73%;top:49%;width:42%;height:29%;transform:translate(-50%,-50%)}
+#ol-p .pvp-player-sprite{left:27%;top:82%;width:48%;height:35%;transform:translate(-50%,-50%) scaleX(-1)}
+#ol-p .pvp-hud{position:absolute;z-index:2;background:#0d0d1ccc;border:2px solid #46467a;border-radius:12px;padding:6px 9px;width:46%;font-size:13px}
+#ol-p .pvp-enemy{left:5px;top:5px}#ol-p .pvp-player{right:5px;bottom:5px}
+#ol-p .pvp-hud .ol-r{padding:0;border:0;margin:0;background:none}
+@keyframes pvp-bob{50%{translate:0 -5px}}@media(prefers-reduced-motion:reduce){#ol-p .pvp-sprite{animation:none}}
+</style><style id="pvp-arena-parity-v123">
+#ol-p .pvp-arena-button{min-height:48px;text-align:left;line-height:1.35}
+#ol-p .pvp-arena-button.primary{background:#ffd76b;color:#211b31;border-color:#fff0a8}
+#ol-p .pvp-arena-button.pvp-back{grid-column:1/-1;text-align:center;background:#3b365f;color:#fff}
+#ol-p .pvp-command-title{grid-column:1/-1;color:#ffd76b;font-weight:900;padding:4px 2px}
+#ol-p .pvp-turn-note{font-size:12px;color:#c7c4e7;margin:4px 0}
+#ol-p .pvp-status-tag{display:inline-block;border-radius:999px;padding:2px 7px;margin:2px 3px 0 0;background:#4a365b;color:#ffe2a6;font-size:11px}
+#ol-p .pvp-sprite.pvp-hit-left{animation:pvp-hit-left .42s ease both}
+#ol-p .pvp-sprite.pvp-hit-right{animation:pvp-hit-right .42s ease both}
+#ol-p .pvp-sprite.pvp-faint{animation:pvp-faint .65s ease both}
+@keyframes pvp-hit-left{35%{translate:34px -12px;scale:1.12}70%{translate:-5px 0;filter:brightness(2)}}
+@keyframes pvp-hit-right{35%{translate:-34px -12px;scale:1.12}70%{translate:5px 0;filter:brightness(2)}}
+@keyframes pvp-faint{to{translate:0 28px;opacity:.25;filter:grayscale(1)}}
+@media(prefers-reduced-motion:reduce){#ol-p .pvp-sprite{animation:none!important}}
+#ol-p .pvp-team-roster{margin:8px 0;padding:9px 10px;border:1px solid #46467a;border-radius:12px;background:#111126}
+#ol-p .pvp-team-roster>small{display:block;font-size:11px;font-weight:800;color:#ffd76b;margin-bottom:6px}
+#ol-p .pvp-team-roster>div{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+#ol-p .pvp-roster-chip{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:9px;background:#292947;border:1px solid #4b4b70;font-size:11px;color:#f4f3ff;white-space:nowrap}
+#ol-p .pvp-roster-chip i{width:7px;height:7px;border-radius:50%;background:#55d99a;display:inline-block}
+#ol-p .pvp-roster-chip b{font-weight:600;color:#b8b8d0}
+#ol-p .pvp-roster-chip.active{border-color:#ffd76b;background:#3a3151}
+#ol-p .pvp-roster-chip.dead{opacity:.45;text-decoration:line-through}
+#ol-p .pvp-roster-chip.dead i{background:#ff6565}
+</style>
+
 </head>
 <body>
 <!-- v40: 920-record move catalog preserved; only verified supplemental rules are layered on top. -->
@@ -6932,10 +6972,74 @@ function swLabel(x,r,isCur){
  if(r)h+=`<span class="bx-swm ${r.kind}">${SW_TAG[r.kind]}</span><small class="bx-swd">โจมตี ×${swMult(r.off)} · โดนโจมตี ×${swMult(r.inc)}</small>`;
  if(r&&r.gap>=SW_LV_GAP)h+=`<small class="bx-swlw">🔻 เลเวลต่ำกว่าศัตรู (Lv.${x.lv} เทียบ Lv.${r.flv})</small>`;
  return h}
+// Shared Arena command presentation. Online uses the same labels and matchup logic,
+// but commits commands to the room instead of calling the local AI round.
+const arenaMoveLabel=(v,foeTypes)=>{const t=normType(v.t)||String(v.t||'normal').toLowerCase(),x=eff(t,(foeTypes||[]).map(z=>normType(z)||z));return `${esc(v.n)}<small>${esc(t.toUpperCase())} · ${effLabel(x)} · พลังพื้นฐาน ${Number(v.p)||0} · PP ${Math.max(0,Number(v.pp)||0)}/${Math.max(1,Number(v.max)||1)}</small>`};
+const arenaMainCommands=[['mv','⚔️ ต่อสู้'],['bag','🎒 กระเป๋า'],['sw','🔄 เปลี่ยนตัว'],['surrender','🏳️ ยอมแพ้']];
+async function pvpMegaOptions(p){
+ const sm=/^mega_([a-z0-9]+(?:-[a-z0-9]+)*-mega(?:-[a-z])?)$/.exec(String(p?.heldItem||''));
+ if(!sm||p?.isMega)return[];
+ const forms=await megaForms(Number(p._formOriginal?.id||p._formOriginalId||p.formOriginalId||p.id));
+ return forms.filter(f=>f.name===sm[1]);
+}
+async function pvpMegaTransform(p){
+ const options=await pvpMegaOptions(p);if(!options.length)throw new Error('โปเกมอนตัวนี้ไม่มีหินเมก้าที่ตรงกับร่างที่รองรับ');
+ const f=options[0],m=await api(f.id),base=p.base||p.baseStats||{},oldMax=Math.max(1,Number(p.max)||1),ratio=k=>Number(base[k])>0?Number(m.b[k])/Number(base[k]):1;
+ const newMax=Math.max(1,Math.round(oldMax*ratio('hp')));
+ p.hp=Math.min(newMax,Math.max(1,Math.round((Number(p.hp)||1)*newMax/oldMax)));p.max=newMax;
+ for(const k of ['atk','def','spa','spd','spe'])p[k]=Math.max(1,Math.round((Number(p[k])||1)*ratio(k)));
+ p.prevForm={id:p.id,n:p.n,types:[...(p.types||[])]};p.id=m.id;p.n=f.label;p.types=m.types;p.base=m.b;p.sprite=m.sprite||null;p.formSprite=null;p.isMega=true;
+ return p;
+}
+function pvpAutoMove(attacker,defender){
+ const ready=(attacker?.mvs||[]).filter(m=>Number(m.pp)>0&&Number(m.p)>0);
+ if(!ready.length)return {n:'Struggle',p:40,t:'normal',pp:1,max:1,accuracy:100,moveClass:'กายภาพ'};
+ const scores=ready.map(m=>{const d=aiExpectedDamage(attacker,defender,m);return{m,score:d.valid?d.score:-Infinity,expected:d.expected||0,effect:d.effect||0,utility:aiEffectUtility(attacker,defender,m)}}).filter(x=>Number.isFinite(x.score));
+ scores.sort((a,b)=>(b.score+b.utility)-(a.score+a.utility));return scores[0]?.m||ready[0];
+}
+function pvpGrantResult(roomId,won,instanceIds,enemyLevels){
+ const marker='pvp_reward_v1_'+String(roomId||'').replace(/[^a-z0-9_-]/gi,'_');
+ try{const prior=window.pokemonGameStorage.getItem(marker);if(prior){const parsed=JSON.parse(prior);if(parsed&&parsed.status==='done')return parsed;if(parsed&&parsed.status==='pending')return{status:'pending',message:'กำลังตรวจสอบรางวัลเดิม'};}}catch(_){}
+ try{window.pokemonGameStorage.setItem(marker,JSON.stringify({status:'pending',at:Date.now()}));}catch(_){}
+ const levels=Array.isArray(enemyLevels)?enemyLevels:[],totalEnemyLevel=levels.reduce((n,x)=>n+Math.max(1,Number(x)||1),0),enemyCount=Math.max(1,levels.length);
+ const xp=Math.max(5,Math.round((won?35:8)+totalEnemyLevel*(won?2.2:.35)+Math.random()*18));
+ const coins=won?Math.max(80,Math.round(120+totalEnemyLevel*14+enemyCount*45+Math.random()*140)):0;
+ const instances=[];for(const id of [...new Set((instanceIds||[]).map(String))]){try{instances.push(window.PokemonInstanceRegistry?.grantInstanceXP?.(id,xp)||{ok:false,reason:'registry-unavailable'});}catch(e){instances.push({ok:false,reason:e?.message||'exception'});}}
+ let coinsOk=!won;if(won){try{const wallet=window.pokemonWallet,before=wallet.getBalance(),target=before+coins,result=wallet.setBalance(target);coinsOk=result===target&&wallet.getBalance()===target;}catch(_){coinsOk=false;}}
+ const statKey=won?'wins':'losses',oldStat=Number(stats[statKey])||0,oldRp=Number(stats.rp)||0,oldTier=rankTier(oldRp);stats[statKey]=oldStat+1;stats.rp=Math.max(0,oldRp+(won?RP_WIN:-RP_LOSS));let statsOk=false;
+ try{const raw=JSON.stringify(stats),saved=window.pokemonGameStorage.setItem(SAVE,raw),check=JSON.parse(window.pokemonGameStorage.getItem(SAVE)||'null');statsOk=saved!==false&&!!check&&Number(check[statKey])===oldStat+1;}catch(_){}
+ if(!statsOk){stats[statKey]=oldStat;stats.rp=oldRp;}
+ const result={status:'done',won:!!won,xp,coins,coinsOk,instances,statsOk,rp:stats.rp,rpDelta:stats.rp-oldRp,rank:RANKS[rankTier(stats.rp)][0],rankUp:rankTier(stats.rp)>oldTier,at:Date.now()};
+ try{window.pokemonGameStorage.setItem(marker,JSON.stringify(result));}catch(_){};rankUi();return result;
+}
+async function arenaBuildInstance(instanceId){
+ const o=owned().find(x=>String(x.instanceId)===String(instanceId));
+ if(!o)throw new Error('ไม่พบ Pokémon Instance ในทะเบียน Arena');
+ const reg=window.PokemonInstanceRegistry,live=reg?.get?.(String(o.instanceId));
+ if(!live||!live.collectionOwned||live.pmFusionOwner||live.legacy?.requiresProfileResolution||live.legacy?.legacySharedProfile)throw new Error('Instance นี้ยังไม่พร้อมใช้งานใน Arena');
+ if((live.pmItemForm?.key||null)!==(o.formKey||null)||Number(live.pmItemForm?.formId||live.pmFusion?.formId||live.speciesId)!==Number(o.formId||o.id))throw new Error('ร่างโปเกมอนเปลี่ยนแล้ว กรุณาเลือกทีมใหม่');
+ const p=await api(o.formId||o.id),types=Array.isArray(o.formTypes)&&o.formTypes.length?o.formTypes:p.types;
+ const species={...p,types:[...types],sprite:o.formSprite||null};
+ const statMods=Object.fromEntries((window.PokemonInstanceStatMath?.keys||['hp','atk','def','spa','spd','spe']).map(k=>[k,window.PokemonInstanceStatMath?.statFactor({statRolls:o.statRolls,starBonuses:o.starBonuses},k)||1]));
+ const battle=build(species,lvPower(o.lv)||1,o.item||'',o.learnedMoves||[],o.lv||1,o.nature||null,o.instanceId,statMods);
+ battle.base=species.b;battle.n=o.name||battle.n;battle.types=species.types;battle.formSprite=o.formSprite||null;battle.formOriginalId=Number(o.formId||o.id);battle.instanceId=String(o.instanceId);battle.lv=o.lv;battle.star=o.star;battle.shiny=!!o.shiny;
+ return{record:o,species,battle};
+}
+function arenaPersistMovePP(instanceId,move,remaining){
+ if(!instanceId||!move||move.masterId==null)return{ok:true,skipped:true};
+ const reg=window.PokemonInstanceRegistry,rec=reg?.get?.(String(instanceId));if(!rec)return{ok:false,reason:'instance-not-found'};
+ const saved=Array.isArray(rec.collectionProgression?.learnedMoves)?rec.collectionProgression.learnedMoves:[];
+ const key=String(move.masterId),next=saved.map(x=>x&&(String(x.masterId??x.id)===key?{...x,remainingPP:Math.max(0,Number(remaining)||0)}:x));
+ try{const result=reg.setInstanceMoves?.(String(instanceId),next);return{ok:result!==false,reason:result===false?'write-rejected':undefined};}catch(e){return{ok:false,reason:e?.message||'write-failed'};}
+}
+function arenaEnsureStarterItems(){
+ try{const gd=JSON.parse(window.pokemonGameStorage.getItem(GK)||'{}');gd.bag=gd.bag||{};if(!gd.battleStarterGranted){gd.bag.potion=(Number(gd.bag.potion)||0)+3;gd.bag.super=(Number(gd.bag.super)||0)+2;gd.bag.xatk=(Number(gd.bag.xatk)||0)+2;gd.bag.revive=(Number(gd.bag.revive)||0)+1;gd.battleStarterGranted=true;const raw=JSON.stringify(gd),saved=window.pokemonGameStorage.setItem(GK,raw),check=JSON.parse(window.pokemonGameStorage.getItem(GK)||'null');if(saved===false||!check?.battleStarterGranted)throw new Error('บันทึกไอเท็มเริ่มต้นไม่สำเร็จ');}return{ok:true,bag:{potion:Number(gd.bag.potion)||0,super:Number(gd.bag.super)||0,xatk:Number(gd.bag.xatk)||0,revive:Number(gd.bag.revive)||0}};}catch(e){return{ok:false,error:e?.message||String(e)};}
+}
+window.PokemonArenaCommands={mainCommands:()=>arenaMainCommands.map(x=>x.slice()),itemDefinitions:()=>({...IT}),build,api,calc,stageFactor:arenaStageFactor,moveLabel:arenaMoveLabel,statusTurn:arenaStatusTurn,statusResidual:arenaStatusResidual,statusProc:arenaStatusProc,statusImmune:arenaStatusImmune,megaOptions:pvpMegaOptions,megaTransform:pvpMegaTransform,autoMove:pvpAutoMove,grantOnlineResult:pvpGrantResult,ownedInstances:()=>owned(),buildInstance:arenaBuildInstance,persistMovePP:arenaPersistMovePP,ensureStarterItems:arenaEnsureStarterItems,switchRows:(team,foe,current)=>swSort(team.map((x,i)=>{const r=x.hp>0&&foe?swMatchup(x,foe):null;return{x,i,r,g:x.hp<=0?2:i===current?1:0,t:r?Math.min(2,SW_K[r.kind]+(r.gap>=SW_LV_GAP?1:0)):3,s:r?Math.min(r.score,1e6):0}})).map(row=>({...row,label:swLabel(row.x,row.r,row.i===current)})),types:types=>typeNames((types||[]).map(t=>normType(t)||t)),effect:(t,types)=>eff(normType(t)||t,(types||[]).map(z=>normType(z)||z))};
 function menu(m,forced){const el=$('bxMenu');el.innerHTML='';el.dataset.m=m||'';if(!m){stopArenaTurnClock();return}const p=P[pi];if(m==='main'||(m==='sw'&&forced)){if(arenaTurnMode!=='player'||!arenaTurnInterval)showArenaTurnClock('⏳ ถึงตาคุณเลือกคำสั่ง',30,'player', 'หมดเวลาแล้วระบบจะเลือกให้อัตโนมัติ')}
  const b=(h,f,d,c)=>{const x=document.createElement('button');x.innerHTML=h;if(c)x.className=c;x.disabled=!!d;x.onclick=f;el.appendChild(x)};
- if(m==='main'){say(`จะให้ <b>${esc(p.n)}</b> ทำอะไร?`);b('⚔️ ต่อสู้',()=>menu('mv'));b('🎒 กระเป๋า',()=>menu('bag'));b('🔄 เปลี่ยนตัว',()=>menu('sw'));b('🏳️ ยอมแพ้',()=>end(0))}
- if(m==='mv'){p.mvs.forEach(v=>{const x=eff(v.t,E[ei].types);b(`${esc(v.n)}<small>${v.t.toUpperCase()} · ${effLabel(x)} · พลังพื้นฐาน ${v.p} · โบนัสพลัง ×${(p.growth||1).toFixed(2)} · PP ${v.pp}/${v.max}</small>`,()=>round(v),v.pp<=0||x===0)});megaButtons(p,b);altButtons(p,b);b('← กลับ',()=>menu('main'),0,'bk')}
+ if(m==='main'){say(`จะให้ <b>${esc(p.n)}</b> ทำอะไร?`);arenaMainCommands.forEach(([key,label])=>b(label,()=>key==='surrender'?end(0):menu(key)))}
+ if(m==='mv'){p.mvs.forEach(v=>{const x=eff(v.t,E[ei].types);b(arenaMoveLabel(v,E[ei].types),()=>round(v),v.pp<=0||x===0)});megaButtons(p,b);altButtons(p,b);b('← กลับ',()=>menu('main'),0,'bk')}
  if(m==='bag'){Object.keys(IT).forEach(k=>b(`${IT[k][0]} ×${bag[k]}<small>${IT[k][1]}</small>`,()=>k==='revive'?menu('rv'):item(k),bag[k]<=0||((k==='potion'||k==='super')&&p.hp>=p.max)||(k==='revive'&&!P.some(x=>x.hp<=0))));b('← กลับ',()=>menu('main'),0,'bk')}
  if(m==='sw'){const foe=E[ei];
   say(`${forced?'เลือกโปเกมอนตัวต่อไป':'เลือกตัวที่จะส่งลงสนาม'}${foe?` · สู้กับ <b>${esc(foe.n)}</b> Lv.${foe.lv} ${typeNames(foe.types||[])}<br><small>ชนะทาง/แพ้ทาง ดูจากธาตุของท่า · เรียงตัวที่เหมาะสุดไว้บน · ตัวที่เลเวลต่ำกว่าศัตรูมากจะถูกลดอันดับ</small>`:''}`);
@@ -8529,59 +8633,37 @@ async fight(silent=false){
   try{[players,rooms]=await Promise.all([api('players'),loadMyBattleRooms()]);players=players||{};rooms=rooms||{};}
   catch(e){if(!silent){say('โหลด PvP ไม่สำเร็จ: '+e.message+' · ตรวจสอบ Firebase URL, การเข้าสู่ระบบ และ Rules ของ battleRooms');c.textContent='โหลดคำท้าไม่สำเร็จ: '+e.message+'\nตรวจสอบ Firebase URL, การเข้าสู่ระบบ และ Rules ของ battleRooms';}return;}
   if(tab!=='fight'||P.hidden||!c.isConnected||$('ol-c')!==c)return;
-  const now=Date.now(),registry=window.PokemonInstanceRegistry,catalog=window.PokemonMasterMoveCatalog;
-  // PvP runs in its own IIFE; it cannot access CELESTIAL_IDS declared inside the Arena IIFE.
-  // Keep the canonical special-species IDs local so team construction never throws a ReferenceError.
-  const PVP_CELESTIAL_IDS=new Set([493,800,890,1024]);
+  const now=Date.now(),registry=window.PokemonInstanceRegistry,catalog=window.PokemonMasterMoveCatalog,arenaEngine=window.PokemonArenaCommands;
   const firebaseHost=(()=>{try{return new URL(URL_).host}catch(_){return 'ไม่ทราบเซิร์ฟเวอร์'}})();
-  let pvpBaseStats;try{pvpBaseStats=await loadPvpBaseStats();}catch(error){pvpBaseStats=new Map();if(!silent)say('⚠️ โหลดค่าสถานะโปเกมอนไม่ครบ: '+error.message+' · ยังเปิดดูห้องได้ แต่ยังเริ่มแมตช์ใหม่ไม่ได้');}
+  if(!arenaEngine?.buildInstance) {if(!silent){say('โหลด Battle Arena Engine ไม่สำเร็จ กรุณารีเฟรชหน้าเกม');c.textContent='Battle Arena Engine ไม่พร้อมใช้งาน';}return;}
   if(tab!=='fight'||P.hidden||!c.isConnected||$('ol-c')!==c)return;
-  const owned=registry?.getAll?registry.getAll({collectionOwned:true}).filter(x=>!x.legacy?.requiresProfileResolution&&!x.legacy?.legacySharedProfile):[];
-  const game=(()=>{try{return JSON.parse(window.pokemonGameStorage.getItem('pokemon_gacha_cards_v3')||'{}')}catch(_){return {}}})();
-  const collection=game.collection||{};
+  const owned=arenaEngine.ownedInstances?.()||[];
+  const pvpItems=()=>{let bag={};try{bag=JSON.parse(window.pokemonGameStorage.getItem('pokemon_gacha_cards_v3')||'{}').bag||{}}catch(_){}return Object.fromEntries(['potion','super','xatk','revive'].map(k=>[k,Math.max(0,Math.min(999,Math.floor(Number(bag[k])||0)))]));};
+  const arenaDataOf=mon=>{try{const d=JSON.parse(mon?.arenaData||'{}');return d&&typeof d==='object'?d:{}}catch(_){return{}}};
+  const makeArenaState=(hostTeam,guestTeam,hostItems,guestItems)=>{
+    const runtime=team=>team.map(mon=>{const d=arenaDataOf(mon);return{id:Number(d.id)||Number(mon.speciesId),formOriginalId:Number(d.formOriginalId)||Number(d.id)||Number(mon.speciesId),n:String(d.n||mon.name),types:Array.isArray(d.types)?d.types:[],sprite:d.sprite||null,formSprite:d.formSprite||null,max:Number(d.max)||Number(mon.maxHp)||1,atk:Number(d.atk)||Number(mon.atk)||1,def:Number(d.def)||Number(mon.def)||1,spa:Number(d.spa)||Number(mon.spa)||1,spd:Number(d.spd)||Number(mon.spd)||1,spe:Number(d.spe)||Number(mon.spe)||1,base:d.base||mon.baseStats||{},heldItem:String(d.heldItem||''),itemDamage:Number(d.itemDamage)||1,itemType:String(d.itemType||''),itemTypeDamage:Number(d.itemTypeDamage)||1,itemSuperEffective:Number(d.itemSuperEffective)||1,stg:0,stages:{},status:null,statusTurns:0,criticalStageBoost:0,nextAttackCritical:false,isMega:false,prevForm:null};});
+    const pp=team=>team.map(mon=>arenaDataOf(mon).mvs?.map(m=>Math.max(0,Number(m.pp)||0))||mon.moves?.map(m=>8)||[]);
+    return{version:1,runtime:{host:runtime(hostTeam),guest:runtime(guestTeam)},pp:{host:pp(hostTeam),guest:pp(guestTeam)},items:{host:hostItems||{},guest:guestItems||{}},megaUsed:{host:false,guest:false},acted:{host:false,guest:false},forceSwitch:null,forceSwitchQueue:[],round:1,roundStarter:'host'};
+  };
+  const safeArenaState=room=>{try{const a=JSON.parse(room?.state?.arenaState||'{}');if(a&&a.version===1){a.runtime=a.runtime||{host:[],guest:[]};a.pp=a.pp||{host:[],guest:[]};a.items=a.items||{host:{},guest:{}};a.megaUsed=a.megaUsed||{host:false,guest:false};a.acted=a.acted||{host:false,guest:false};a.forceSwitchQueue=Array.isArray(a.forceSwitchQueue)?a.forceSwitchQueue:[];if(!a.forceSwitchQueue.length&&a.forceSwitch)a.forceSwitchQueue=[a.forceSwitch];a.forceSwitch=a.forceSwitchQueue[0]||null;a.round=Math.max(1,Number(a.round)||1);a.roundStarter=a.roundStarter==='guest'?'guest':'host';return a;}}catch(_){}return makeArenaState(room?.hostTeam||[],room?.guestTeam||[],pvpItems(),{});};
   const online=Object.entries(players).filter(([n,p])=>n!==ME&&Number.isFinite(Number(p?.seen))&&now-Number(p.seen)<60000&&now-Number(p.seen)>=-30000).sort((a,b)=>a[0].localeCompare(b[0]));
   const relevant=Object.entries(rooms).filter(([,x])=>x&&(x.host===ME||x.to===ME||x.guest===ME)).sort((a,b)=>(Number(b[1].createdAt)||0)-(Number(a[1].createdAt)||0));
   const escV=v=>esc(String(v??''));
-  const movesFor=rec=>{
-    const raw=Array.isArray(rec.collectionProgression?.learnedMoves)?rec.collectionProgression.learnedMoves:[];
-    let list=[];
-    for(const item of raw){
-      let m=null;
-      if(typeof item==='number'||/^\d+$/.test(String(item)))m=catalog?.getById?.(Number(item));
-      else if(typeof item==='string')m=catalog?.getByName?.(item);
-      else if(item&&typeof item==='object')m=catalog?.getById?.(Number(item.masterId??item.id))||catalog?.getByName?.(item.name,item.class);
-      if(m&&Number(m.power)>0&&!list.some(x=>x.id===m.id))list.push(m);
-    }
-    // Do not silently teach unrelated catalogue moves. Only use this Instance's
-    // recorded skills; if none are available, expose one clearly-labelled basic attack.
-    if(!list.length)list.push({id:-1,name:'โจมตีพื้นฐาน',type:'ปกติ',class:'กายภาพ',power:40,accuracy:100});
-    return list.slice(0,4).map(m=>({id:Number(m.id),name:String(m.name||'Move'),type:String(m.type||'ปกติ'),kind:String(m.class||'กายภาพ'),power:Math.max(1,Math.min(250,Number(m.power)||40)),accuracy:Math.max(1,Math.min(100,Number(m.accuracy)||100))}));
-  };
-  const makeTeam=ids=>{
+  const makeTeam=async ids=>{
     const unique=[...new Set((Array.isArray(ids)?ids:[]).map(x=>String(x)))].slice(0,MAX_TEAM);
-    const safeStat=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(1,Math.min(1e12,Math.floor(n))):1;};
-    return unique.map(id=>{
-      const rec=owned.find(x=>String(x.instanceId)===id);if(!rec)return null;
-      const cp=rec.collectionProgression||{};
-      const rawLevel=Number(cp.level),level=Number.isFinite(rawLevel)?Math.max(1,Math.min(100,Math.floor(rawLevel))):1;
-      const star=Math.max(0,Math.min(20,Number(cp.star)||0));
-      const rarity=PVP_CELESTIAL_IDS.has(Number(rec.speciesId))?'Celestial':String(collection[String(rec.speciesId)]?.rarity||'Common');
-      const tierBonus=({Common:0,Rare:5,Epic:10,Legend:16,Mystical:22,Celestial:28,Legendary:16,Mythical:22}[rarity]||0);
-      const base=pvpBaseStats.get(Number(rec.speciesId));if(!base)return null;
-      const lev=1+Math.log1p(level-1)*.34+Math.sqrt(level-1)*.07;
-      const factor=k=>{const roll=Number(cp.statRolls?.[k]??1),bonus=Number(cp.starBonuses?.[k]??0);return Math.max(.75,Math.min(1.3,Number.isFinite(roll)?roll:1))*(1+Math.max(0,Math.min(2,Number.isFinite(bonus)?bonus:0)));};
-      const nature=k=>registry?.natureMultiplier?.(cp.nature,k)||1;
-      const actual={hp:safeStat((base.hp*2+110)*lev*factor('hp')),atk:safeStat((base.atk+5)*lev*factor('atk')*nature('atk')),def:safeStat((base.def+5)*lev*factor('def')*nature('def')),spa:safeStat((base.spa+5)*lev*factor('spa')*nature('spa')),spd:safeStat((base.spd+5)*lev*factor('spd')*nature('spd')),spe:safeStat((base.spe+5)*lev*factor('spe')*nature('spe'))};
-      return{
-        instanceId:String(rec.instanceId),speciesId:Number(rec.speciesId),name:String(rec.name||'Pokémon'),shiny:!!rec.shiny,level,star,maxHp:actual.hp,
-        atk:actual.atk,def:actual.def,spa:actual.spa,spd:actual.spd,spe:actual.spe,baseStats:base,
-        moves:movesFor(rec)
-      };
-    }).filter(Boolean);
+    const builtRows=await Promise.all(unique.map(id=>arenaEngine.buildInstance(id)));
+    return builtRows.map(({record,battle})=>{
+      if(!record||!battle||!Number.isFinite(Number(battle.max))||Number(battle.max)<=0)throw new Error('Arena สร้างค่าสถานะโปเกมอนไม่ครบ');
+      const arenaMoves=Array.isArray(battle.mvs)?battle.mvs.map(v=>({n:String(v.n||'Move'),p:Number(v.p)||0,t:String(v.t||'normal'),pp:Math.max(0,Number(v.pp)||0),max:Math.max(1,Number(v.max)||Number(v.pp)||1),moveClass:String(v.moveClass||''),masterId:v.masterId??null,accuracy:v.accuracy??null,effect:String(v.effect||''),description:String(v.description||''),chance:v.chance??null,minHits:v.minHits??null,maxHits:v.maxHits??null,priority:v.priority??null})) : [];
+      if(!arenaMoves.length||arenaMoves.some(m=>!(m.p>0)))throw new Error('โปเกมอน '+record.name+' ไม่มีท่าต่อสู้ที่ Arena รองรับ');
+      const base=battle.base||battle.b||battle.species?.b;
+      const arenaData={id:Number(battle.id)||Number(record.formId||record.id),formOriginalId:Number(battle.formOriginalId||record.formId||record.id),n:String(battle.n||record.name||'Pokémon'),types:Array.isArray(battle.types)?battle.types:[],sprite:battle.sprite||null,formSprite:battle.formSprite||null,max:Number(battle.max),atk:Number(battle.atk),def:Number(battle.def),spa:Number(battle.spa),spd:Number(battle.spd),spe:Number(battle.spe),base,heldItem:String(battle.heldItem||record.item||''),itemDamage:Number(battle.itemDamage)||1,itemType:String(battle.itemType||''),itemTypeDamage:Number(battle.itemTypeDamage)||1,itemSuperEffective:Number(battle.itemSuperEffective)||1,stg:Number(battle.stg)||0,stages:battle.stages||{},status:battle.status||null,statusTurns:Number(battle.statusTurns)||0,criticalStageBoost:Number(battle.criticalStageBoost)||0,nextAttackCritical:!!battle.nextAttackCritical,isMega:!!battle.isMega,prevForm:battle.prevForm||null,mvs:arenaMoves};
+      return{instanceId:String(record.instanceId),speciesId:Number(record.id),name:String(record.name||battle.n||'Pokémon'),shiny:!!record.shiny,level:Math.max(1,Math.min(100,Number(record.lv)||1)),star:Math.max(0,Math.min(20,Number(record.star)||0)),maxHp:arenaData.max,atk:arenaData.atk,def:arenaData.def,spa:arenaData.spa,spd:arenaData.spd,spe:arenaData.spe,baseStats:base,moves:arenaMoves.map((v,i)=>({id:i,name:v.n,type:v.t,kind:v.moveClass||'กายภาพ',power:Math.max(1,Math.min(250,Number(v.p)||1)),accuracy:v.accuracy==null?100:Math.max(1,Math.min(100,Number(v.accuracy)||100))})),arenaData:JSON.stringify(arenaData)};
+    });
   };
   const teamPicker=(id='bt-team')=>{
     if(!owned.length)return '<p class="ol-r">คุณยังไม่มี Pokémon Instance ใน Collection ต้องมีโปเกมอนอย่างน้อย 1 ตัวก่อน</p>';
-    const rows=owned.map((x,i)=>{const level=Number(x.collectionProgression?.level)||1,monId=Number(x.speciesId)||0,img=x.shiny?`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${monId}.png`:`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${monId}.png`;return `<label class="bt-team-card ${x.shiny?'shiny-form':''}" data-search="${escV((x.name+' '+monId+' '+x.instanceId).toLowerCase())}"><input class="bt-mon-check" type="checkbox" value="${escV(x.instanceId)}" ${i<Math.min(MAX_TEAM,owned.length)?'checked':''}><span class="bt-team-selected">✓ เลือกแล้ว</span><img loading="lazy" decoding="async" src="${img}" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${monId}.png'" alt=""><b>${escV(x.name)}</b><small>#${monId} · Lv.${level}${x.shiny?' · ✨ SHINY':''}</small></label>`}).join('');
+    const rows=owned.map((x,i)=>{const level=Number(x.lv)||1,monId=Number(x.id)||0,formId=Number(x.formId||x.id)||monId,img=x.shiny?`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${formId}.png`:(x.formSprite||`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${formId}.png`);return `<label class="bt-team-card ${x.shiny?'shiny-form':''}" data-search="${escV((x.name+' '+monId+' '+formId+' '+x.instanceId).toLowerCase())}"><input class="bt-mon-check" type="checkbox" value="${escV(x.instanceId)}" ${i<Math.min(MAX_TEAM,owned.length)?'checked':''}><span class="bt-team-selected">✓ เลือกแล้ว</span><img loading="lazy" decoding="async" src="${escV(img)}" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${formId}.png'" alt=""><b>${escV(x.name)}</b><small>#${monId}${formId!==monId?' · Form #'+formId:''} · Lv.${level}${x.shiny?' · ✨ SHINY':''}</small></label>`}).join('');
     return `<div class="ol-r"><b>เลือกทีมของคุณ (สูงสุด 6 ตัว)</b><p class="ol-m">เลือกจากการ์ดโปเกมอนใน Collection · เลือกได้ 1–6 ตัว</p><details id="${id}-picker" class="bt-team-picker" style="margin-top:8px"><summary id="${id}-summary">เลือกโปเกมอน · ${Math.min(MAX_TEAM,owned.length)}/6 ตัว <small>กดเพื่อเปิดคลัง</small></summary><div class="bt-team-inner"><input id="${id}-search" type="search" placeholder="🔎 ค้นหาชื่อ / หมายเลขโปเกมอน..." autocomplete="off"><div class="bt-team-grid" id="${id}-list">${rows}</div></div></details></div>`;
   };
   const selectedTeam=id=>[...document.querySelectorAll(`#${id}-list .bt-mon-check:checked`)].slice(0,MAX_TEAM).map(o=>o.value);
@@ -8600,53 +8682,186 @@ async fight(silent=false){
   const activeEntry=relevant.find(([,x])=>x.state?.status==='active');
   const activeRoomId=activeEntry?.[0]||'';
   const renderBattle=(id,room)=>{
-    const st=room.state||{},mine=room.host===ME?'host':'guest',enemy=mine==='host'?'guest':'host',myTeam=mine==='host'?room.hostTeam:room.guestTeam,enemyTeam=mine==='host'?room.guestTeam:room.hostTeam,myTrainer=mine==='host'?room.host:room.guest,enemyTrainer=mine==='host'?room.guest:room.host;
-    if(!Array.isArray(myTeam)||myTeam.length<1||myTeam.length>MAX_TEAM||!Array.isArray(enemyTeam)||enemyTeam.length<1||enemyTeam.length>MAX_TEAM||!st.hp||!Array.isArray(st.hp[mine])||!Array.isArray(st.hp[enemy])||st.hp[mine].length!==myTeam.length||st.hp[enemy].length!==enemyTeam.length||[...myTeam,...enemyTeam].some(m=>!m||!Number.isFinite(Number(m.maxHp))||Number(m.maxHp)<=0)||[...st.hp[mine],...st.hp[enemy]].some(v=>!Number.isFinite(Number(v)))){c.innerHTML='<p>ข้อมูลทีม/HP ไม่ครบหรือเกิน 6 ตัว กรุณากดรีเฟรชหรือกลับไปสร้างห้องใหม่</p>';return;}
-    const safeIndex=(v,team)=>{const n=Number(v);return Number.isInteger(n)&&n>=0&&n<team.length?n:0;};
-    const myIndex=safeIndex(st.active?.[mine],myTeam),enemyIndex=safeIndex(st.active?.[enemy],enemyTeam),myMon=myTeam[myIndex],enemyMon=enemyTeam[enemyIndex],myHp=st.hp[mine],enemyHp=st.hp[enemy],myTurn=st.turn===ME&&st.status==='active';
+    const st=room.state||{},mine=room.host===ME?'host':'guest',enemy=mine==='host'?'guest':'host',myRaw=mine==='host'?room.hostTeam:room.guestTeam,enemyRaw=mine==='host'?room.guestTeam:room.hostTeam,myTrainer=mine==='host'?room.host:room.guest,enemyTrainer=mine==='host'?room.guest:room.host;
+    if(!Array.isArray(myRaw)||!myRaw.length||myRaw.length>MAX_TEAM||!Array.isArray(enemyRaw)||!enemyRaw.length||enemyRaw.length>MAX_TEAM||!st.hp||!Array.isArray(st.hp[mine])||!Array.isArray(st.hp[enemy])||st.hp[mine].length!==myRaw.length||st.hp[enemy].length!==enemyRaw.length||[...myRaw,...enemyRaw].some(m=>!m||!Number.isFinite(Number(m.maxHp))||Number(m.maxHp)<=0)||[...st.hp[mine],...st.hp[enemy]].some(v=>!Number.isFinite(Number(v)))){c.innerHTML='<p>ข้อมูลทีม/HP ไม่ครบหรือเกิน 6 ตัว กรุณารีเฟรชหรือสร้างห้องใหม่</p>';return;}
+    const as=safeArenaState(room),safeIndex=(v,team)=>{const n=Number(v);return Number.isInteger(n)&&n>=0&&n<team.length?n:0;};
+    const hydrate=(raw,side,index)=>{const d=arenaDataOf(raw),rt=as.runtime?.[side]?.[index]||{},rawMoves=Array.isArray(d.mvs)&&d.mvs.length?d.mvs:(Array.isArray(raw.moves)?raw.moves.map(m=>({n:m.n||m.name||'Move',p:Number(m.p??m.power)||0,t:m.t||m.type||'normal',pp:Number(m.pp??m.remainingPP??8),max:Number(m.max??m.pp??8),moveClass:m.moveClass||m.kind||m.class||'',masterId:m.masterId??m.id??null,accuracy:m.accuracy??100,effect:m.effect||'',description:m.description||''})):[]),moves=rawMoves.map((m,mi)=>({...m,id:mi,pp:Math.max(0,Number(as.pp?.[side]?.[index]?.[mi]??m.pp)||0),max:Math.max(1,Number(m.max)||1)}));
+      const n=String(rt.n||d.n||raw.name||'Pokémon'),max=Math.max(1,Number(rt.max)||Number(d.max)||Number(raw.maxHp)||1),hp=Math.max(0,Math.min(max,Number(st.hp?.[side]?.[index])||0));
+      return{...d,...rt,name:n,n,id:Number(rt.id)||Number(d.id)||Number(raw.speciesId),speciesId:Number(rt.id)||Number(d.id)||Number(raw.speciesId),formOriginalId:Number(rt.formOriginalId)||Number(d.formOriginalId)||Number(d.id)||Number(raw.speciesId),sprite:rt.sprite||d.sprite||null,formSprite:Object.prototype.hasOwnProperty.call(rt,'formSprite')?rt.formSprite:(d.formSprite||null),level:Number(raw.level)||1,star:Number(raw.star)||0,shiny:!!raw.shiny,max,maxHp:max,hp,atk:Number(rt.atk)||Number(d.atk)||Number(raw.atk)||1,def:Number(rt.def)||Number(d.def)||Number(raw.def)||1,spa:Number(rt.spa)||Number(d.spa)||Number(raw.spa)||1,spd:Number(rt.spd)||Number(d.spd)||Number(raw.spd)||1,spe:Number(rt.spe)||Number(d.spe)||Number(raw.spe)||1,types:Array.isArray(rt.types)?rt.types:(Array.isArray(d.types)?d.types:[]),base:rt.base||d.base||raw.baseStats||{},heldItem:rt.heldItem??d.heldItem??'',itemDamage:Number(rt.itemDamage)||Number(d.itemDamage)||1,itemType:rt.itemType||d.itemType||'',itemTypeDamage:Number(rt.itemTypeDamage)||Number(d.itemTypeDamage)||1,itemSuperEffective:Number(rt.itemSuperEffective)||Number(d.itemSuperEffective)||1,stages:rt.stages||{},status:rt.status||null,statusTurns:Number(rt.statusTurns)||0,stg:Number(rt.stg)||0,criticalStageBoost:Number(rt.criticalStageBoost)||0,nextAttackCritical:!!rt.nextAttackCritical,isMega:!!rt.isMega,prevForm:rt.prevForm||null,instanceId:String(raw.instanceId||''),moves,mvs:moves};};
+    const myIndex=safeIndex(st.active?.[mine],myRaw),enemyIndex=safeIndex(st.active?.[enemy],enemyRaw),myTeam=myRaw.map((m,i)=>hydrate(m,mine,i)),enemyTeam=enemyRaw.map((m,i)=>hydrate(m,enemy,i)),myMon=myTeam[myIndex],enemyMon=enemyTeam[enemyIndex],myHp=st.hp[mine],enemyHp=st.hp[enemy],myTurn=st.turn===ME&&st.status==='active',forced=as.forceSwitch===mine&&myTurn;
+    const menuKey='pvpMenu:'+id,currentMenu=forced?'sw':(window.__pvpArenaMenus?.[menuKey]||'main'),arena=window.PokemonArenaCommands;
+    const logHtml=(st.logs||[]).slice(-14).map(t=>`<div>• ${escV(t)}</div>`).join('');
     const bar=(hp,max)=>`<div style="height:9px;background:#39364d;border-radius:99px;overflow:hidden;margin:5px 0"><i style="display:block;width:${Math.max(0,Math.min(100,hp/Math.max(1,max)*100))}%;height:100%;background:${hp/max<.25?'#ff6565':'#55d99a'}"></i></div>`;
-    const monCard=(mon,hp,side)=>`<div class="ol-r" style="min-width:0"><b>${escV(mon.name)}${mon.shiny?' ✨':''}</b><div class="ol-m">Lv.${mon.level} · HP ${Math.max(0,hp)}/${mon.maxHp}</div>${bar(hp,mon.maxHp)}</div>`;
-    const logs=(st.logs||[]).slice(-12).map(t=>`<div>• ${escV(t)}</div>`).join('');
-    const moves=(Array.isArray(myMon.moves)?myMon.moves:[]).map(m=>`<button class="ol-b" data-bmove="${m.id}" ${!myTurn||Number(myHp[myIndex])<=0?'disabled':''}>${escV(m.name)} · ${m.power} POW · ${m.accuracy}%</button>`).join('');
-    const switches=myTeam.map((m,i)=>i!==myIndex&&Number(myHp[i])>0?`<button class="ol-b g" data-bswitch="${i}" ${!myTurn?'disabled':''}>สลับเป็น ${escV(m.name)} · HP ${myHp[i]}</button>`:'').join('');
-    const deadline=Number(st.deadlineAt)||((Number(st.lastAction?.at)||Number(st.updatedAt)||Date.now())+30000);
-    const remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
-    const controls=st.status==='active'?`<section class="bt-arena-controls"><b>⚔️ เลือกคำสั่ง</b><div class="bt-arena-moves">${moves}</div><hr><b>🔄 เปลี่ยนโปเกมอน</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${switches||'<span class="ol-m">ไม่มีตัวสำรองที่ยังมี HP</span>'}</div></section>`:`<div class="ol-r">${st.status==='finished'?'การแข่งขันสิ้นสุดแล้ว':'กำลังรอผู้เล่นเข้าร่วม'}</div>`;
-    c.innerHTML=`<div data-battle-live="1" class="bt-arena"><header class="bt-arena-head"><b>⚔️ BATTLE ARENA · FRIEND MATCH</b><div class="ol-m">ห้อง ${escV(id)} · ${escV(myTrainer)} vs ${escV(enemyTrainer)} · เทิร์น ${Number(st.turnNo)||0}</div></header><div class="bt-arena-status" id="bt-turn-status">${st.status==='finished'?'🏁 จบการต่อสู้ · ผู้ชนะ '+escV(st.winner||'เสมอ'):myTurn?'⏳ ถึงตาคุณเลือกคำสั่ง':'⌛ คู่แข่งกำลังเลือกคำสั่ง...'}</div>${st.status==='active'?`<div class="bt-arena-clock"><div><b id="bt-clock-label">${myTurn?'เวลาของคุณ':'เวลาของคู่แข่ง'}</b><strong><span id="bt-clock">${remaining}</span> วินาที</strong></div><div class="bt-clock-track"><i id="bt-clock-bar" style="width:${remaining/30*100}%"></i></div></div>`:''}<div class="bt-arena-field"><div class="bt-arena-side enemy"><small>OPPONENT · ${escV(enemyTrainer)}</small>${monCard(enemyMon,enemyHp[enemyIndex]||0,'enemy')}</div><div class="bt-arena-vs">VS</div><div class="bt-arena-side mine"><small>YOU · ${escV(myTrainer)}</small>${monCard(myMon,myHp[myIndex]||0,'mine')}</div></div>${controls}<div class="bt-arena-log"><b>📜 บันทึกการต่อสู้</b><div style="max-height:180px;overflow:auto;line-height:1.8">${logs||'เริ่มการต่อสู้แล้ว'}</div></div><button class="ol-b g" id="bt-refresh">รีเฟรชสนาม</button></div>`;
+    const monCard=(mon,side)=>`<div class="ol-r" style="min-width:0;display:block"><b>${escV(mon.name)}${mon.shiny?' ✨':''}${mon.isMega?' 🌟 MEGA':''}</b><div class="ol-m">Lv.${mon.level} · HP ${Math.max(0,mon.hp)}/${mon.max}${mon.status?` · ${escV(mon.status)}`:''}</div>${bar(mon.hp,mon.max)}<div class="ol-m">ATK ${Number(mon.atk)||0} · DEF ${Number(mon.def)||0} · SpA ${Number(mon.spa)||0} · SpD ${Number(mon.spd)||0} · SPD ${Number(mon.spe)||0}</div>${(mon.types||[]).map(t=>`<span class="pvp-status-tag">${escV(String(t).toUpperCase())}</span>`).join('')}${mon.stg?`<span class="pvp-status-tag">ATK stage +${mon.stg}</span>`:''}${Object.entries(mon.stages||{}).filter(([,v])=>Number(v)).map(([k,v])=>`<span class="pvp-status-tag">${escV(k)} ${Number(v)>0?'+':''}${Number(v)}</span>`).join('')}</div>`;
+    const spriteUrl=(mon,back)=>mon.shiny?`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${Number(mon.id)}.png`:(mon.formSprite||`https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/${Number(mon.id)}.png`);
+    const ppFor=(side,idx,mvIdx)=>Math.max(0,Number(as.pp?.[side]?.[idx]?.[mvIdx]??(side===mine?myTeam[idx]?.moves[mvIdx]?.pp:enemyTeam[idx]?.moves[mvIdx]?.pp))||0);
+    const readyMoves=(myMon.moves||[]).some((m,mi)=>ppFor(mine,myIndex,mi)>0&&Number(m.p)>0),movesView=(myMon.moves||[]).map((m,mi)=>{const v={...m,pp:ppFor(mine,myIndex,mi)},effect=arena?.effect(v.t,enemyMon.types)??1;return `<button class="pvp-arena-button" data-bmove="${mi}" ${!myTurn||as.forceSwitch===mine||v.pp<=0||effect===0?'disabled':''}>${arena?arena.moveLabel(v,enemyMon.types):escV(v.n)}${m.moveClass?`<small>${escV(m.moveClass)}</small>`:''}</button>`}).join('')+(readyMoves?'':`<button class="pvp-arena-button" data-bmove="-1" ${!myTurn||as.forceSwitch===mine?'disabled':''}>Struggle<small>โจมตีพื้นฐาน · ไม่มี PP เหลือ</small></button>`);
+    const switchRows=arena?arena.switchRows(myTeam,enemyMon,myIndex):myTeam.map((x,i)=>({x,i,label:escV(x.name)}));
+    const switchView=switchRows.map(({x,i,label,r})=>`<button class="pvp-arena-button ${r?'sw-'+r.kind:''}" data-bswitch="${i}" ${!myTurn||i===myIndex||x.hp<=0?'disabled':''}>${label}</button>`).join('');
+    const itemDefs=arena?.itemDefinitions?.()||{},items=as.items?.[mine]||{};
+    const bagView=Object.entries(itemDefs).map(([key,val])=>`<button class="pvp-arena-button" data-bitem="${escV(key)}" ${!myTurn||Number(items[key])<=0||((key==='potion'||key==='super')&&myMon.hp>=myMon.max)||(key==='revive'&&!myTeam.some(x=>x.hp<=0))?'disabled':''}>${escV(val[0])} ×${Math.max(0,Number(items[key])||0)}<small>${escV(val[1])}</small></button>`).join('');
+    const reviveView=myTeam.map((m,i)=>m.hp<=0?`<button class="pvp-arena-button" data-brevive="${i}" ${!myTurn?'disabled':''}>${escV(m.name)} · ชุบชีวิต HP 50%</button>`:'').join('');
+    const megaAvailable=!as.megaUsed?.[mine]&&!myMon.isMega&&/^mega_/.test(String(myMon.heldItem||''));
+    const megaView=megaAvailable?`<button class="pvp-arena-button primary" data-bmega>🌟 เมก้าวิวัฒนาการ<small>ใช้หินที่ถืออยู่ · ไม่เสียเทิร์น · หนึ่งครั้งต่อฝ่าย</small></button>`:'';
+    const mainView=(arena?.mainCommands?.()||[]).map(([key,label])=>`<button class="pvp-arena-button ${key==='mv'?'primary':''}" ${key==='surrender'?'data-bsurrender':`data-pmenu="${key==='mv'?'moves':key==='sw'?'switch':'bag'}"`} ${!myTurn?'disabled':''}>${label}</button>`).join('');
+    let controls='';
+    if(st.status==='active'){
+      if(forced)controls=`<section class="bt-arena-controls"><b>🔄 เลือกโปเกมอนตัวต่อไป · เป็นการเปลี่ยนตัวบังคับ ไม่เสียเทิร์น</b><div class="pvp-command-menu">${switchView}</div></section>`;
+      else if(currentMenu==='moves')controls=`<section class="bt-arena-controls"><b>⚔️ เลือกท่าโจมตี</b><div class="pvp-command-menu">${movesView}${megaView}<button class="pvp-arena-button pvp-back" data-pmenu="main">← กลับ</button></div></section>`;
+      else if(currentMenu==='switch')controls=`<section class="bt-arena-controls"><b>🔄 เปลี่ยนโปเกมอน</b><div class="pvp-command-menu">${switchView}<button class="pvp-arena-button pvp-back" data-pmenu="main">← กลับ</button></div></section>`;
+      else if(currentMenu==='bag')controls=`<section class="bt-arena-controls"><b>🎒 กระเป๋าไอเท็ม · จำนวนที่นำเข้ามาในแมตช์</b><div class="pvp-command-menu">${bagView}<button class="pvp-arena-button pvp-back" data-pmenu="revive">💎 ชุบชีวิตโปเกมอน</button><button class="pvp-arena-button pvp-back" data-pmenu="main">← กลับ</button></div></section>`;
+      else if(currentMenu==='revive')controls=`<section class="bt-arena-controls"><b>💎 เลือกโปเกมอนที่ต้องการชุบชีวิต</b><div class="pvp-command-menu">${reviveView||'<p class="ol-m">ไม่มีโปเกมอนที่หมดสภาพ</p>'}<button class="pvp-arena-button pvp-back" data-pmenu="bag">← กลับไปกระเป๋า</button></div></section>`;
+      else controls=`<section class="bt-arena-controls"><b>${forced?'เลือกตัวบังคับ':'จะให้ '+escV(myMon.name)+' ทำอะไร?'}</b><div class="pvp-command-menu">${mainView}</div><p class="pvp-turn-note">ใช้ระบบคำสั่ง ค่าสถานะ ท่าโจมตี PP สถานะ ไอเท็ม เปลี่ยนตัว และเมก้าจาก Battle Arena · คู่ต่อสู้เป็นผู้เล่นจริง</p></section>`;
+    }else controls=`<div class="ol-r">${st.status==='finished'?'การแข่งขันสิ้นสุดแล้ว':'กำลังรอผู้เล่นเข้าร่วม'}</div>`;
+    const rosterView=(team,label,activeIndex)=>`<div class="pvp-team-roster"><small>${label}</small><div>${team.map((m,i)=>`<span class="pvp-roster-chip ${m.hp<=0?'dead':''} ${i===activeIndex?'active':''}" title="${escV(m.name)} · HP ${Math.max(0,m.hp)}/${m.max}"><i></i>${escV(m.name)} <b>${Math.max(0,m.hp)}/${m.max}</b></span>`).join('')}</div></div>`;
+    const deadline=Number(st.deadlineAt)||((Number(st.lastAction?.at)||Number(st.updatedAt)||Date.now())+30000),remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    const winnerText=st.status==='finished'?`🏁 จบการแข่งขัน · ผู้ชนะ ${escV(st.winner||'เสมอ')}`:forced?'⚠️ ต้องเลือกโปเกมอนตัวถัดไป':myTurn?'⏳ ถึงตาคุณเลือกคำสั่ง':'⌛ คู่แข่งกำลังเลือกคำสั่ง...';
+    c.innerHTML=`<div data-battle-live="1" class="bt-arena"><header class="bt-arena-head"><b>⚔️ BATTLE ARENA · ONLINE MATCH</b><div class="ol-m">ห้อง ${escV(id)} · ${escV(myTrainer)} vs ${escV(enemyTrainer)} · รอบ ${Number(as.round)||1} · เทิร์น ${Number(st.turnNo)||0}</div></header><div class="bt-arena-status" id="bt-turn-status">${winnerText}</div>${st.status==='active'?`<div class="bt-arena-clock"><div><b id="bt-clock-label">${myTurn?'เวลาของคุณ':'เวลาของคู่แข่ง'}</b><strong><span id="bt-clock">${remaining}</span> วินาที</strong></div><div class="bt-clock-track"><i id="bt-clock-bar" style="width:${remaining/30*100}%"></i></div></div>`:''}<div class="pvp-arena-field"><div class="pvp-hud pvp-enemy"><small>🔴 OPPONENT · ${escV(enemyTrainer)}</small>${monCard(enemyMon,enemy)}</div><img class="pvp-sprite pvp-enemy-sprite ${st.lastAction?.type==='move'&&st.lastAction?.by===enemyTrainer?'pvp-hit-right':''} ${enemyMon.hp<=0?'pvp-faint':''}" alt="${escV(enemyMon.name)}" src="${spriteUrl(enemyMon,false)}"><img class="pvp-sprite pvp-player-sprite ${st.lastAction?.type==='move'&&st.lastAction?.by===ME?'pvp-hit-left':''} ${myMon.hp<=0?'pvp-faint':''}" alt="${escV(myMon.name)}" src="${spriteUrl(myMon,true)}"><div class="pvp-hud pvp-player"><small>🔵 YOU · ${escV(myTrainer)}</small>${monCard(myMon,mine)}</div></div>${rosterView(enemyTeam,'🔴 ทีมคู่แข่ง',enemyIndex)}${rosterView(myTeam,'🔵 ทีมของคุณ',myIndex)}${controls}<div class="bt-arena-log"><b>📜 บันทึกการต่อสู้</b><div style="max-height:180px;overflow:auto;line-height:1.8">${logHtml||'เริ่มการต่อสู้แล้ว'}</div></div>${st.status==='finished'?'<section class="bt-arena-controls"><b>🏆 ผลการแข่งขัน</b><p class="ol-m">ระบบจะมอบ EXP, Coins และ RP ให้บัญชีนี้เพียงครั้งเดียว</p><div id="pvp-reward-result" class="ol-m">กำลังตรวจสอบรางวัล...</div></section>':''}<button class="ol-b g" id="bt-refresh">รีเฟรชสนาม</button></div>`;
+    c.querySelectorAll('.pvp-sprite').forEach(img=>{img.onerror=()=>{img.onerror=null;const m=img.classList.contains('pvp-player-sprite')?myMon:enemyMon;img.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/'+Number(m.id)+'.png';};});
+    c.querySelectorAll('[data-pmenu]').forEach(btn=>btn.onclick=()=>{window.__pvpArenaMenus=window.__pvpArenaMenus||{};window.__pvpArenaMenus[menuKey]=btn.dataset.pmenu;if(btn.dataset.pmenu==='main')window.__pvpArenaMenus[menuKey]='main';views.fight();});
     $('bt-refresh').onclick=()=>views.fight();
     let actionBusy=false;
-    const commit=async(next,options={})=>{
-      if(actionBusy)return;
-      if(!options.timeout&&!myTurn)return say('ยังไม่ใช่เทิร์นของคุณ');
-      actionBusy=true;c.querySelectorAll('[data-bmove],[data-bswitch]').forEach(b=>b.disabled=true);
+    const sideRuntime=(state,side,index)=>state.runtime?.[side]?.[index]||{};
+    const setRuntime=(state,side,index,mon)=>{state.runtime=state.runtime||{host:[],guest:[]};state.runtime[side]=state.runtime[side]||[];const keep={id:mon.id,formOriginalId:mon.formOriginalId||mon.id,n:mon.n,types:mon.types,sprite:mon.sprite||null,formSprite:mon.formSprite||null,max:mon.max,atk:mon.atk,def:mon.def,spa:mon.spa,spd:mon.spd,spe:mon.spe,base:mon.base,heldItem:mon.heldItem,itemDamage:mon.itemDamage,itemType:mon.itemType,itemTypeDamage:mon.itemTypeDamage,itemSuperEffective:mon.itemSuperEffective,stg:mon.stg||0,stages:mon.stages||{},status:mon.status||null,statusTurns:mon.statusTurns||0,criticalStageBoost:mon.criticalStageBoost||0,nextAttackCritical:!!mon.nextAttackCritical,isMega:!!mon.isMega,prevForm:mon.prevForm||null};state.runtime[side][index]=keep;};
+    const debitLocalArenaItem=key=>{
+      const store=window.pokemonGameStorage,raw=store.getItem('pokemon_gacha_cards_v3');let gd={};try{gd=JSON.parse(raw||'{}')||{}}catch(_){throw new Error('อ่านกระเป๋าไอเท็มไม่สำเร็จ');}
+      gd.bag=gd.bag||{};const previous=Math.max(0,Number(gd.bag[key])||0);if(previous<=0)throw new Error('ไอเท็ม '+key+' ไม่มีอยู่ในกระเป๋าของบัญชีนี้');
+      gd.bag[key]=previous-1;const saved=store.setItem('pokemon_gacha_cards_v3',JSON.stringify(gd));let check={};try{check=JSON.parse(store.getItem('pokemon_gacha_cards_v3')||'{}')||{}}catch(_){}
+      if(saved===false||Number(check.bag?.[key])!==previous-1)throw new Error('บันทึกจำนวนไอเท็มไม่สำเร็จ');return previous;
+    };
+    const refundLocalArenaItem=(key,previous)=>{
+      try{const store=window.pokemonGameStorage,gd=JSON.parse(store.getItem('pokemon_gacha_cards_v3')||'{}')||{};gd.bag=gd.bag||{};if(Number(gd.bag[key])!==previous-1)return false;gd.bag[key]=previous;const saved=store.setItem('pokemon_gacha_cards_v3',JSON.stringify(gd)),check=JSON.parse(store.getItem('pokemon_gacha_cards_v3')||'{}')||{};return saved!==false&&Number(check.bag?.[key])===previous;}catch(_){return false;}
+    };
+    const addForcedSwitch=(state,side)=>{if(side!=='host'&&side!=='guest')return;state.forceSwitchQueue=Array.isArray(state.forceSwitchQueue)?state.forceSwitchQueue:[];if(!state.forceSwitchQueue.includes(side))state.forceSwitchQueue.push(side);state.forceSwitch=state.forceSwitchQueue[0]||null;};
+    const removeForcedSwitch=(state,side)=>{state.forceSwitchQueue=(Array.isArray(state.forceSwitchQueue)?state.forceSwitchQueue:[]).filter(x=>x!==side);state.forceSwitch=state.forceSwitchQueue[0]||null;};
+    const trainerForSide=side=>side==='host'?room.host:room.guest;
+    const endIfFainted=(next,state,log,actorSide)=>{
+      for(const side of ['host','guest']){
+        const team=side==='host'? (room.hostTeam||[]):(room.guestTeam||[]),hp=next.hp?.[side]||[];
+        if(team.length&&team.every((_,i)=>(Number(hp[i])||0)<=0)){next.status='finished';next.winner=side==='host'?room.to:room.host;next.turn=actorSide==='host'?room.host:room.guest;log.push('🏁 '+next.winner+' ชนะการแข่งขัน');state.forceSwitch=null;state.forceSwitchQueue=[];return true;}
+      }
+      return false;
+    };
+    const flushRound=(next,state,log)=>{
+      state.forceSwitchQueue=Array.isArray(state.forceSwitchQueue)?state.forceSwitchQueue:[];
+      if(state.forceSwitchQueue.length){state.forceSwitch=state.forceSwitchQueue[0];return;}
+      state.forceSwitch=null;
+      if(!state.acted?.host||!state.acted?.guest)return;
+      // Both players have completed their action: resolve Arena residual status damage
+      // for both active Pokémon, then force every fainted active slot to be replaced.
+      state.acted={host:false,guest:false};
+      state.round=Math.max(1,Number(state.round)||1)+1;
+      for(const side of ['host','guest']){
+        const idx=Number(next.active?.[side])||0,raw=side==='host'?room.hostTeam:room.guestTeam,mon=hydrate(raw[idx],side,idx);mon.hp=Number(next.hp[side][idx])||0;
+        const residual=arena?.statusResidual?.(mon)||0;
+        if(residual>0){next.hp[side][idx]=mon.hp;setRuntime(state,side,idx,mon);log.push(mon.name+' ได้รับความเสียหายจากสถานะ '+mon.status+' '+residual+' HP');}
+        if(mon.hp<=0&&raw.some((_,i)=>i!==idx&&(Number(next.hp[side][i])||0)>0))addForcedSwitch(state,side);
+      }
+      if(state.forceSwitch){state.roundStarter='host';next.turn=trainerForSide(state.forceSwitch);log.push(state.forceSwitchQueue.map(trainerForSide).join(' และ ')+' ต้องเลือกโปเกมอนตัวถัดไป');}
+    };
+    const commit=async(next,state,actionType,{noPass=false,forcedSwitch=false,timeout=false}={})=>{
+      if(actionBusy)return false;
+      if(!timeout&&!myTurn)return say('ยังไม่ใช่เทิร์นของคุณ'),false;
+      actionBusy=true;c.querySelectorAll('[data-bmove],[data-bswitch],[data-bitem],[data-bmega],[data-brevive],[data-bsurrender]').forEach(b=>b.disabled=true);
       try{
+        next.arenaState=JSON.stringify(state);const beforeTurn=st.turn,nowAt=Date.now();
         const result=await conditionalPut('battleRooms/'+encodeURIComponent(id)+'/state',current=>{
-          const expectedTurn=st.turn,nowAt=Date.now(),liveDeadline=Number(current?.deadlineAt)||((Number(current?.lastAction?.at)||Number(current?.updatedAt)||0)+30000);
-          if(!current||current.status!=='active'||current.turn!==expectedTurn||Number(current.turnNo)!==Number(st.turnNo))return null;
-          if(options.timeout?nowAt<liveDeadline:nowAt>liveDeadline)return null;
-          const turnNo=(Number(current.turnNo)||0)+1;
-          const updated={...next,turnNo,updatedAt:nowAt,deadlineAt:nowAt+30000,lastAction:{by:options.timeout?'system':ME,type:options.timeout?'timeout':(next.lastAction?.type||'action'),turnNo,at:nowAt}};
-          if(updated.status!=='finished')updated.turn=options.timeout?(expectedTurn===ME?enemyTrainer:ME):enemyTrainer;
-          return updated;
+          if(!current||current.status!=='active'||current.turn!==beforeTurn||Number(current.turnNo)!==Number(st.turnNo))return null;
+          const deadline=Number(current.deadlineAt)||((Number(current.lastAction?.at)||Number(current.updatedAt)||0)+30000);
+          if(timeout?nowAt<deadline:nowAt>deadline)return null;
+          const turnNo=(Number(current.turnNo)||0)+1,actorSide=current.turn===room.host?'host':'guest',otherSide=actorSide==='host'?'guest':'host';
+          const forcedName=state.forceSwitch?trainerForSide(state.forceSwitch):'';
+          const unacted=['host','guest'].filter(side=>!state.acted?.[side]);
+          const resumeSide=unacted.length===1?unacted[0]:(state.roundStarter==='guest'?'guest':'host');
+          next.turn=next.status==='finished'?beforeTurn:(noPass?beforeTurn:(forcedName||(forcedSwitch?trainerForSide(resumeSide):(otherSide==='host'?room.host:room.guest))));
+          next.turnNo=turnNo;next.updatedAt=nowAt;next.deadlineAt=nowAt+30000;
+          next.lastAction={by:timeout?'system':ME,type:timeout?'timeout':actionType,turnNo,at:nowAt};
+          return next;
         });
-        if(result.conflict||result.stale){say('⚠️ มีการเปลี่ยนเทิร์นจากอีกเครื่องแล้ว กำลังโหลดสถานะล่าสุด');await views.fight(true);return;}
-        say(options.timeout?'หมดเวลา · ข้ามเทิร์นอัตโนมัติ':'บันทึกเทิร์นสำเร็จ');await views.fight();
-      }catch(e){say('ส่งคำสั่งไม่สำเร็จ: '+e.message);try{await views.fight(true)}catch(_){}}
+        if(result.conflict||result.stale){say('⚠️ สถานะห้องเปลี่ยนจากอีกเครื่องแล้ว กำลังซิงก์ข้อมูลล่าสุด');await views.fight(true);return false;}
+        if(window.__pvpArenaMenus)window.__pvpArenaMenus[menuKey]='main';say(timeout?'หมดเวลา · Arena เลือกคำสั่งให้อัตโนมัติ':actionType==='mega'?'เมก้าวิวัฒนาการสำเร็จ':'บันทึกคำสั่งแล้ว');await views.fight();return true;
+      }catch(e){say('บันทึกคำสั่งไม่สำเร็จ: '+(e?.message||e));try{await views.fight(true)}catch(_){}return false;}
       finally{actionBusy=false;}
     };
+    const performMove=async(moveIndex,{timeout=false}={})=>{
+      if(!myTurn||actionBusy)return;
+      const next=JSON.parse(JSON.stringify(st)),state=JSON.parse(JSON.stringify(as)),rawMine=mine==='host'?room.hostTeam:room.guestTeam,rawEnemy=enemy==='host'?room.hostTeam:room.guestTeam;
+      const ai=hydrate(rawMine[myIndex],mine,myIndex),de=hydrate(rawEnemy[enemyIndex],enemy,enemyIndex);ai.hp=Number(next.hp[mine][myIndex])||0;de.hp=Number(next.hp[enemy][enemyIndex])||0;
+      const isStruggle=Number(moveIndex)===-1,mv=isStruggle?{id:-1,n:'Struggle',p:40,t:'normal',pp:1,max:1,accuracy:100,moveClass:'กายภาพ'}:ai.moves[moveIndex];if(!mv)return;if(arena?.statusTurn?.(ai)){setRuntime(state,mine,myIndex,ai);next.logs=[...(next.logs||[]),ai.name+' ไม่สามารถขยับได้จากสถานะ '+ai.status+'!'].slice(-40);state.acted[mine]=true;next.turnNo=Number(st.turnNo)+1;flushRound(next,state,next.logs);endIfFainted(next,state,next.logs,mine);return commit(next,state,'move',{timeout});}
+      const pp= isStruggle?1:Number(state.pp?.[mine]?.[myIndex]?.[moveIndex]??mv.pp??0);if(!isStruggle&&pp<=0)return say('ท่านี้ไม่มี PP เหลือแล้ว');
+      if(!isStruggle){state.pp[mine][myIndex][moveIndex]=pp-1;mv.pp=pp-1;}
+      const meta=window.PokemonMoveEngine?.resolveMeta(mv)||mv,accInfo=window.PokemonMoveEngine?.accuracy?.(mv,{weather:window.__pbaWeather||''})||{value:null,guaranteedHit:false},rawAcc=meta.accuracy??mv.accuracy,accuracy=accInfo.value??(rawAcc==null?NaN:Number(rawAcc));
+      if(!(Number(mv.p)>0)||(!accInfo.guaranteedHit&&(!Number.isFinite(accuracy)||accuracy<0||accuracy>100)))return say('ข้อมูลพลังหรือความแม่นยำของท่านี้ไม่สมบูรณ์ จึงไม่ใช้ท่าเพื่อป้องกันผลคำนวณผิด');
+      let dealt=0,hit=false,crit=false,effect=arena?.effect(mv.t,de.types)??1;
+      if(!accInfo.guaranteedHit&&Math.random()*100>=accuracy){const recoil=Math.max(0,Number(window.PokemonMoveEngine?.missRecoilFraction?.(mv))||0);if(recoil>0){const n=Math.max(1,Math.round(ai.max*recoil));ai.hp=Math.max(0,ai.hp-n);next.hp[mine][myIndex]=ai.hp;next.logs=[...(next.logs||[]),ai.name+' ใช้ '+mv.n+' พลาดเป้าและเสีย HP '+n].slice(-40);}else next.logs=[...(next.logs||[]),ai.name+' ใช้ '+mv.n+' แต่โจมตีพลาด!'].slice(-40);
+      }else if(effect===0){next.logs=[...(next.logs||[]),mv.n+' ไม่มีผลกับ '+de.name+''].slice(-40);hit=true;
+      }else{
+        const result=arena.calc(ai,de,mv);dealt=result.d;crit=!!result.cr;de.hp=Math.max(0,de.hp-dealt);hit=true;const applied=arena.statusProc?.(ai,de,mv,result.e)||false;next.hp[enemy][enemyIndex]=de.hp;setRuntime(state,enemy,enemyIndex,de);setRuntime(state,mine,myIndex,ai);next.logs=[...(next.logs||[]),ai.name+' ใช้ '+mv.n+' ทำความเสียหาย '+dealt+(crit?' (คริติคอล!)':'')+(applied?' · เกิดผลเสริม':'')].slice(-40);
+      }
+      next.hp[mine][myIndex]=ai.hp;setRuntime(state,mine,myIndex,ai);
+      state.acted[mine]=true;
+      if(!endIfFainted(next,state,next.logs,mine)){
+        const otherLive=(enemy==='host'?room.hostTeam:room.guestTeam).some((_,i)=>(Number(next.hp[enemy][i])||0)>0);
+        if(de.hp<=0&&otherLive){addForcedSwitch(state,enemy);next.logs=[...(next.logs||[]),enemyTrainer+' ต้องเลือกโปเกมอนตัวถัดไป'].slice(-40);}
+        const ownLive=rawMine.some((_,i)=>(Number(next.hp[mine][i])||0)>0);
+        if(ai.hp<=0&&ownLive){addForcedSwitch(state,mine);next.logs=[...(next.logs||[]),ME+' ต้องเลือกโปเกมอนตัวถัดไป'].slice(-40);}
+        flushRound(next,state,next.logs);endIfFainted(next,state,next.logs,mine);
+      }
+      const committed=await commit(next,state,'move',{timeout});
+      if(committed&&!isStruggle&&mv.masterId!=null) {
+        const local=await arenaEngine.persistMovePP?.(ai.instanceId,mv,pp-1);
+        if(local&&local.ok===false)say('บันทึก PP ลงคอลเลคชั่นไม่สำเร็จ แต่ผลการต่อสู้ถูกบันทึกในห้องแล้ว');
+      }
+      return committed;
+    };
+    const performSwitch=async (idx,{timeout=false}={})=>{
+      if(!myTurn||!Number.isInteger(idx)||idx<0||idx>=myTeam.length||idx===myIndex||myTeam[idx].hp<=0)return false;
+      const next=JSON.parse(JSON.stringify(st)),state=JSON.parse(JSON.stringify(as)),old=hydrate(myRaw[myIndex],mine,myIndex);old.hp=Number(next.hp[mine][myIndex])||0;old.stg=0;setRuntime(state,mine,myIndex,old);
+      next.active[mine]=idx;const isForced=state.forceSwitch===mine;if(isForced)removeForcedSwitch(state,mine);else state.acted[mine]=true;
+      next.logs=[...(next.logs||[]),ME+(isForced?' ส่ง ':' เปลี่ยนเป็น ')+myTeam[idx].name].slice(-40);
+      if(!state.forceSwitch)flushRound(next,state,next.logs);
+      return commit(next,state,isForced?'forced-switch':'switch',{forcedSwitch:isForced,timeout});
+    };
+    const performItem=async(key,targetIndex=null)=>{
+      if(!myTurn||actionBusy)return false;
+      const next=JSON.parse(JSON.stringify(st)),state=JSON.parse(JSON.stringify(as)),count=Math.max(0,Number(state.items?.[mine]?.[key])||0);
+      if(!count)return say('ไอเท็ม '+key+' หมดแล้ว'),false;
+      const active=hydrate(myRaw[myIndex],mine,myIndex);active.hp=Number(next.hp[mine][myIndex])||0;
+      if(key==='potion'||key==='super'){const amount=key==='super'?140:70;if(active.hp>=active.max)return say('HP เต็มแล้ว ไม่จำเป็นต้องใช้ไอเท็ม'),false;}
+      if(key==='revive'){const target=Number(targetIndex);if(!Number.isInteger(target)||target<0||target>=myRaw.length||(Number(next.hp[mine][target])||0)>0)return say('เลือกโปเกมอนที่หมดสภาพก่อน'),false;}
+      if(!['potion','super','xatk','revive'].includes(key))return say('ไอเท็มนี้ยังไม่รองรับ'),false;
+      let previousLocal;try{previousLocal=debitLocalArenaItem(key);}catch(e){say('ใช้ไอเท็มไม่ได้: '+(e?.message||e));return false;}
+      state.items[mine][key]=count-1;
+      if(key==='potion'||key==='super'){const amount=key==='super'?140:70,old=active.hp;active.hp=Math.min(active.max,active.hp+amount);next.hp[mine][myIndex]=active.hp;setRuntime(state,mine,myIndex,active);next.logs=[...(next.logs||[]),ME+' ใช้ '+(key==='super'?'Super Potion':'Potion')+' ฟื้น HP '+(active.hp-old)].slice(-40);}
+      else if(key==='xatk'){active.stg=Math.min(3,(Number(active.stg)||0)+1);setRuntime(state,mine,myIndex,active);next.logs=[...(next.logs||[]),ME+' ใช้ X Attack · ATK stage +1'].slice(-40);}
+      else if(key==='revive'){const target=Number(targetIndex),targetMon=hydrate(myRaw[target],mine,target);targetMon.hp=Math.floor(targetMon.max/2);next.hp[mine][target]=targetMon.hp;setRuntime(state,mine,target,targetMon);next.logs=[...(next.logs||[]),ME+' ใช้ Revive ชุบชีวิต '+targetMon.name+' · HP '+targetMon.hp].slice(-40);}
+      state.acted[mine]=true;flushRound(next,state,next.logs);endIfFainted(next,state,next.logs,mine);
+      const committed=await commit(next,state,'item');if(!committed){const refunded=refundLocalArenaItem(key,previousLocal);if(!refunded)say('บันทึกคำสั่งไม่สำเร็จ และระบบคืนไอเท็มอัตโนมัติไม่ได้ กรุณาตรวจสอบกระเป๋า');}return committed;
+    };
+    const performMega=async()=>{
+      if(!myTurn||actionBusy)return;if(stateMegaUsed())return say('ฝ่ายคุณใช้เมก้าวิวัฒนาการไปแล้ว');
+      const next=JSON.parse(JSON.stringify(st)),state=JSON.parse(JSON.stringify(as)),mon=hydrate(myRaw[myIndex],mine,myIndex);mon.hp=Number(next.hp[mine][myIndex])||0;
+      try{await arena.megaTransform(mon);state.megaUsed[mine]=true;next.hp[mine][myIndex]=mon.hp;setRuntime(state,mine,myIndex,mon);next.logs=[...(next.logs||[]),ME+' ใช้เมก้าวิวัฒนาการ · '+mon.name].slice(-40);return commit(next,state,'mega',{noPass:true});}catch(e){say('เมก้าวิวัฒนาการไม่สำเร็จ: '+(e?.message||e));}
+    };
+    function stateMegaUsed(){return !!as.megaUsed?.[mine];}
+    c.querySelectorAll('[data-bmove]').forEach(btn=>btn.onclick=()=>performMove(Number(btn.dataset.bmove)));
+    c.querySelectorAll('[data-bswitch]').forEach(btn=>btn.onclick=()=>performSwitch(Number(btn.dataset.bswitch)));
+    c.querySelectorAll('[data-bitem]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.bitem;if(k==='revive'){window.__pvpArenaMenus=window.__pvpArenaMenus||{};window.__pvpArenaMenus[menuKey]='revive';views.fight();}else performItem(k);});
+    c.querySelectorAll('[data-brevive]').forEach(btn=>btn.onclick=()=>performItem('revive',Number(btn.dataset.brevive)));
+    c.querySelectorAll('[data-bmega]').forEach(btn=>btn.onclick=()=>performMega());
+    c.querySelectorAll('[data-bsurrender]').forEach(btn=>btn.onclick=async()=>{if(!myTurn||!confirm('ยอมแพ้การแข่งขันนี้หรือไม่?'))return;const next=JSON.parse(JSON.stringify(st)),state=JSON.parse(JSON.stringify(as));next.status='finished';next.winner=enemyTrainer;next.logs=[...(next.logs||[]),ME+' ยอมแพ้ · '+enemyTrainer+' ชนะ'].slice(-40);next.lastAction={type:'surrender'};await commit(next,state,'surrender',{noPass:true});});
     if(st.status==='active'){
-      stopBattleClock();
-      const tick=()=>{if(P.hidden||tab!=='fight'||!c.isConnected){stopBattleClock();return;}const left=Math.max(0,Math.ceil((deadline-Date.now())/1000)),num=$('bt-clock'),barEl=$('bt-clock-bar'),label=$('bt-clock-label');if(num)num.textContent=String(left);if(barEl){barEl.style.width=(left/30*100)+'%';barEl.style.background=left<=5?'#ff6565':'#55d99a';}if(label)label.textContent=left<=5?'⚠️ เหลือเวลา':'เวลาของ '+(myTurn?'คุณ':'คู่แข่ง');if(left<=0&&!actionBusyTimeout){actionBusyTimeout=true;const timed=JSON.parse(JSON.stringify(st));timed.logs=[...(timed.logs||[]),`${st.turn} หมดเวลา 30 วินาที · ข้ามเทิร์นอัตโนมัติ`].slice(-40);timed.lastAction={type:'timeout'};commit(timed,{timeout:true}).finally(()=>{actionBusyTimeout=false;});}};
-      let actionBusyTimeout=false;tick();battleClock=setInterval(tick,250);
+      stopBattleClock();let timeoutBusy=false;
+      const tick=()=>{if(P.hidden||tab!=='fight'||!c.isConnected){stopBattleClock();return;}const left=Math.max(0,Math.ceil((deadline-Date.now())/1000)),num=$('bt-clock'),barEl=$('bt-clock-bar'),label=$('bt-clock-label');if(num)num.textContent=String(left);if(barEl){barEl.style.width=(left/30*100)+'%';barEl.style.background=left<=5?'#ff6565':'#55d99a';}if(label)label.textContent=left<=5?'⚠️ เหลือเวลา':'เวลาของ '+(myTurn?'คุณ':'คู่แข่ง');if(left<=0&&myTurn&&!timeoutBusy){timeoutBusy=true;if(forced){const candidate=switchRows.find(x=>x.x.hp>0&&x.i!==myIndex);performSwitch(candidate?.i??-1,{timeout:true}).finally(()=>{timeoutBusy=false;});}else{const ai=hydrate(myRaw[myIndex],mine,myIndex),foe=hydrate(enemyRaw[enemyIndex],enemy,enemyIndex),best=arena?.autoMove?.(ai,foe);const mvIndex=!best||best.n==='Struggle'?-1:ai.moves.findIndex(x=>x.n===best.n&&x.t===best.t);performMove(mvIndex,{timeout:true}).finally(()=>{timeoutBusy=false;});}}};
+      battleClock=setInterval(tick,250);tick();
     }
-    c.querySelectorAll('[data-bmove]').forEach(btn=>btn.onclick=async()=>{const move=myMon.moves.find(m=>m.id===Number(btn.dataset.bmove));if(!move||!myTurn)return;const next=JSON.parse(JSON.stringify(st)),att= myMon,def=enemyMon;const acc=Number(move.accuracy)||100;if(Math.random()*100>=acc){next.logs=[...(next.logs||[]),`${att.name} ใช้ ${move.name} แต่พลาดเป้า!`];next.lastAction={type:'move'};return commit(next);}const special=move.kind==='พิเศษ',atk=Math.max(1,Math.min(1e12,Number(att[special?'spa':'atk'])||30)),defence=Math.max(1,Math.min(1e12,Number(def[special?'spd':'def'])||30)),lv=Math.max(1,Math.min(1e9,Number(att.level)||1)),power=Math.max(1,Math.min(250,Number(move.power)||40));let damage=Math.floor((((2*lv/5+2)*power*atk/defence)/50)+2);damage=Math.max(1,Math.min(1e12,Math.floor(damage*(.85+Math.random()*.15))));const critical=Math.random()<.0625;if(critical)damage=Math.floor(damage*1.5);next.hp[enemy][enemyIndex]=Math.max(0,(Number(next.hp[enemy][enemyIndex])||0)-damage);next.logs=[...(next.logs||[]),`${att.name} ใช้ ${move.name} ทำความเสียหาย ${damage}${critical?' (คริติคอล!)':''}`].slice(-40);if(next.hp[enemy][enemyIndex]<=0){next.logs.push(`${def.name} หมดสภาพ!`);const nextAlive=(enemyTeam||[]).findIndex((m,i)=>i!==enemyIndex&&Number(next.hp[enemy][i])>0);if(nextAlive>=0){next.active[enemy]=nextAlive;next.logs.push(`${enemyTrainer} ส่ง ${enemyTeam[nextAlive].name} ลงสนาม`);}else{next.status='finished';next.winner=ME;next.logs.push(`${ME} ชนะการต่อสู้!`);}}next.lastAction={type:'move'};await commit(next);});
-    c.querySelectorAll('[data-bswitch]').forEach(btn=>btn.onclick=async()=>{const idx=Number(btn.dataset.bswitch);if(!myTurn||!myTeam[idx]||Number(myHp[idx])<=0)return;const next=JSON.parse(JSON.stringify(st));next.active[mine]=idx;next.logs=[...(next.logs||[]),`${ME} เปลี่ยนโปเกมอนเป็น ${myTeam[idx].name}`].slice(-40);next.lastAction={type:'switch'};await commit(next);});
+    if(st.status==='finished'&&arena?.grantOnlineResult){const myIds=myRaw.map(x=>x.instanceId),enemyLevels=enemyRaw.map(x=>x.level);const won=st.winner===ME;const reward=arena.grantOnlineResult(id,won,myIds,enemyLevels),box=$('pvp-reward-result');if(box)box.textContent=reward.status==='done'?`EXP +${reward.xp} · Coins ${reward.coinsOk?(won?'+'+reward.coins:'0'):'ไม่ได้รับ'} · RP ${reward.rpDelta>0?'+':''}${reward.rpDelta} · ${reward.rank}${reward.rankUp?' · เลื่อนแรงค์':''}`:(reward.message||'กำลังตรวจสอบรางวัล');}
   };
   if(activeRoomId){const [id,room]=activeEntry;renderBattle(id,room);}
   else{
     const pendingIncoming=relevant.find(([,x])=>x.to===ME&&x.state?.status==='pending');
     const latestRelevant=relevant.slice(0,12);
-    c.innerHTML=`<p>⚔️ Pokémon Battle PvP — ต่อสู้กับผู้เล่นจริงแบบผลัดเทิร์น</p><p class="ol-m">ทีมละ 1–6 ตัว · ใช้ Pokémon Instance จาก Collection · ซิงก์ HP และเทิร์นผ่าน Firebase · PvP v120 · Firebase: ${escV(firebaseHost)}</p>${online.length?`<select id="bt-opponent"><option value="">เลือกเพื่อนออนไลน์</option>${online.map(([n,p])=>`<option value="${escV(n)}">${escV(n)} · พลัง ${Number(p.power)||0}</option>`).join('')}</select>`:'<div class="ol-r">ยังไม่มีเพื่อนออนไลน์ · คุณยังเลือกทีมและรับคำท้าที่ส่งเข้ามาได้</div>'}${teamPicker()}<button class="ol-b" id="bt-challenge" ${owned.length&&online.length?'':'disabled'}>⚔️ ส่งคำท้าและสร้างห้อง</button><p id="bt-send-status" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffe19a;min-height:1.4em">${escV(msg||'')}</p><hr><b>คำท้า / ห้องต่อสู้ล่าสุด</b>${latestRelevant.length?latestRelevant.map(roomCard).join(''):'<p class="ol-m">ยังไม่มีห้องต่อสู้</p>'}<button class="ol-b g" id="bt-refresh-list">รีเฟรชรายชื่อและห้อง</button>`;
+    c.innerHTML=`<p>⚔️ Pokémon Battle PvP — ต่อสู้กับผู้เล่นจริงแบบผลัดเทิร์น</p><p class="ol-m">ทีมละ 1–6 ตัว · ใช้ Pokémon Instance จาก Collection · ซิงก์ HP และเทิร์นผ่าน Firebase · PvP v126 · Arena engine · Firebase: ${escV(firebaseHost)}</p>${online.length?`<select id="bt-opponent"><option value="">เลือกเพื่อนออนไลน์</option>${online.map(([n,p])=>`<option value="${escV(n)}">${escV(n)} · พลัง ${Number(p.power)||0}</option>`).join('')}</select>`:'<div class="ol-r">ยังไม่มีเพื่อนออนไลน์ · คุณยังเลือกทีมและรับคำท้าที่ส่งเข้ามาได้</div>'}${teamPicker()}<button class="ol-b" id="bt-challenge" ${owned.length&&online.length?'':'disabled'}>⚔️ ส่งคำท้าและสร้างห้อง</button><p id="bt-send-status" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffe19a;min-height:1.4em">${escV(msg||'')}</p><hr><b>คำท้า / ห้องต่อสู้ล่าสุด</b>${latestRelevant.length?latestRelevant.map(roomCard).join(''):'<p class="ol-m">ยังไม่มีห้องต่อสู้</p>'}<button class="ol-b g" id="bt-refresh-list">รีเฟรชรายชื่อและห้อง</button>`;
     if(previousOpponent&&$('bt-opponent')&&[...$('bt-opponent').options].some(o=>o.value===previousOpponent))$('bt-opponent').value=previousOpponent;
     if(hadPicker&&$('bt-team-list')){
       const chosen=new Set(previousChecks);$('bt-team-list').querySelectorAll('.bt-mon-check').forEach(x=>{x.checked=chosen.has(x.value)});
@@ -8660,13 +8875,13 @@ async fight(silent=false){
       if(!opponent)return say('เลือกเพื่อนก่อน');
       if(!ids.length||ids.length>MAX_TEAM)return say('เลือกโปเกมอน 1–6 ตัว');
       const target=players[opponent];if(!target||Date.now()-Number(target.seen)>=60000)return say('เพื่อนออฟไลน์แล้ว');
-      if(pvpBaseStats.size!==1025)return say('ยังเริ่มแมตช์ไม่ได้: ฐานข้อมูล Base Stats ยังโหลดไม่ครบ 1,025 ตัว กรุณากดรีเฟรชสนามแล้วลองใหม่');
-      const hostTeam=makeTeam(ids);if(hostTeam.length!==ids.length)return say('สร้างทีมไม่ครบหรือโปเกมอนบางตัวไม่มี Base Stats กรุณาเลือกใหม่หลังโหลดฐานข้อมูลสำเร็จ');
+      const starter=arenaEngine.ensureStarterItems?.();if(starter&&starter.ok===false)throw new Error(starter.error||'เตรียมไอเท็ม Arena ไม่สำเร็จ');
+      const hostTeam=await makeTeam(ids);if(hostTeam.length!==ids.length)return say('สร้างทีมไม่ครบหรือโปเกมอนบางตัวไม่มีข้อมูล Arena กรุณาเลือกใหม่');
       challenge.disabled=true;
       say('กำลังสร้างห้องและส่งคำท้า...');
       let createdRoomId='';
       try{
-        const room={host:ME,to:opponent,guest:'',createdAt:Date.now(),hostTeam,guestTeam:null,state:{status:'pending',turn:ME,turnNo:0,active:{host:0,guest:0},hp:{host:hostTeam.map(x=>x.maxHp)},logs:[ME+' ส่งคำท้าต่อสู้ให้ '+opponent],winner:null,updatedAt:Date.now(),lastAction:{by:ME,type:'challenge',turnNo:0}}};
+        const room={host:ME,to:opponent,guest:'',createdAt:Date.now(),hostTeam,guestTeam:null,state:{status:'pending',turn:ME,turnNo:0,active:{host:0,guest:0},hp:{host:hostTeam.map(x=>x.maxHp)},arenaState:JSON.stringify(makeArenaState(hostTeam,[],pvpItems(),{})),logs:[ME+' ส่งคำท้าต่อสู้ให้ '+opponent],winner:null,updatedAt:Date.now(),lastAction:{by:ME,type:'challenge',turnNo:0}}};
         const created=await api('battleRooms','POST',room);if(!created?.name)throw new Error('Firebase ไม่ส่งรหัสห้องกลับมา');
         const roomId=String(created.name);createdRoomId=roomId;
         // Read-back confirmation: report success only after Firebase returns the saved room.
@@ -8684,9 +8899,9 @@ async fight(silent=false){
     if(!room||room.to!==ME||room.state?.status!=='pending')return say('คำท้านี้ไม่อยู่ในสถานะรอรับ');
     const ids=selectedTeam('bt-team');
     if(!ids.length||ids.length>MAX_TEAM)return say('เลือกโปเกมอน 1–6 ตัวในทีมก่อนรับคำท้า');
-    if(pvpBaseStats.size!==1025)return say('ยังรับคำท้าไม่ได้: ฐานข้อมูล Base Stats ยังโหลดไม่ครบ 1,025 ตัว กรุณารีเฟรชสนามแล้วลองใหม่');
-    const guestTeam=makeTeam(ids);
-    if(guestTeam.length!==ids.length)return say('สร้างทีมไม่ครบหรือโปเกมอนบางตัวไม่มี Base Stats กรุณาเลือกใหม่หลังโหลดฐานข้อมูลสำเร็จ');
+    const starter=arenaEngine.ensureStarterItems?.();if(starter&&starter.ok===false)return say(starter.error||'เตรียมไอเท็ม Arena ไม่สำเร็จ');
+    const guestTeam=await makeTeam(ids);
+    if(guestTeam.length!==ids.length)return say('สร้างทีมไม่ครบหรือโปเกมอนบางตัวไม่มีข้อมูล Arena กรุณาเลือกใหม่');
     if(!Array.isArray(room.hostTeam)||room.hostTeam.length<1||room.hostTeam.length>MAX_TEAM)return say('ทีมของคู่ต่อสู้ไม่ถูกต้อง');
     btn.disabled=true;
     try{
@@ -8702,7 +8917,7 @@ async fight(silent=false){
       if(teamWrite.conflict||teamWrite.stale)throw new Error('ช่องทีมผู้เล่นถูกใช้ไปแล้ว กรุณารีเฟรชรายชื่อห้อง');
       const result=await conditionalPut(base+'/state',current=>{
         if(!current||current.status!=='pending'||Number(current.turnNo)!==0)return null;
-        const startedAt=Date.now();return{...current,status:'active',turn:room.host,turnNo:0,deadlineAt:startedAt+30000,active:{host:0,guest:0},hp:{host:room.hostTeam.map(x=>Number(x.maxHp)||1),guest:guestTeam.map(x=>Number(x.maxHp)||1)},logs:[...(current.logs||[]),ME+' รับคำท้าและส่งทีมลงสนาม'].slice(-40),winner:null,updatedAt:startedAt,lastAction:{by:ME,type:'accept',turnNo:0,at:startedAt}};
+        const startedAt=Date.now();const priorArena=(()=>{try{return JSON.parse(current.arenaState||'{}')}catch(_){return{}}})();const nextArena=makeArenaState(room.hostTeam,guestTeam,priorArena.items?.host||{},pvpItems());return{...current,status:'active',turn:room.host,turnNo:0,deadlineAt:startedAt+30000,active:{host:0,guest:0},hp:{host:room.hostTeam.map(x=>Number(x.maxHp)||1),guest:guestTeam.map(x=>Number(x.maxHp)||1)},arenaState:JSON.stringify(nextArena),logs:[...(current.logs||[]),ME+' รับคำท้าและส่งทีมลงสนาม'].slice(-40),winner:null,updatedAt:startedAt,lastAction:{by:ME,type:'accept',turnNo:0,at:startedAt}};
       });
       if(result.conflict||result.stale)throw new Error('ห้องถูกเปลี่ยนสถานะแล้ว กรุณารีเฟรชรายชื่อห้อง');
       say('รับคำท้าแล้ว! เริ่มต่อสู้');await views.fight();
@@ -8741,20 +8956,6 @@ async fight(silent=false){
   },5000);
 }
 };
-let pvpBaseStatsCache=null,pvpBaseStatsPending=null;
-async function loadPvpBaseStats(){
- if(pvpBaseStatsCache&&pvpBaseStatsCache.size>=1025)return pvpBaseStatsCache;
- if(pvpBaseStatsPending)return pvpBaseStatsPending;
- pvpBaseStatsPending=(async()=>{
-  const validMap=raw=>{const m=new Map();if(!raw||typeof raw!=='object')return m;for(const [id,v] of Object.entries(raw)){const n=Number(id);if(n>=1&&n<=1025&&v&&['hp','atk','def','spa','spd','spe'].every(k=>Number.isFinite(Number(v[k]))))m.set(n,{hp:Number(v.hp),atk:Number(v.atk),def:Number(v.def),spa:Number(v.spa),spd:Number(v.spd),spe:Number(v.spe)});}return m;};
-  try{const saved=JSON.parse(localStorage.getItem('pokemon_base_stats_v1')||'null');const cached=validMap(saved?.data);if(cached.size===1025&&Date.now()-Number(saved?.time||0)<30*864e5){pvpBaseStatsCache=cached;return cached;}}catch(_){}
-  try{if(window.PokemonMasterBaseStats?.size>=1025){pvpBaseStatsCache=validMap(Object.fromEntries(window.PokemonMasterBaseStats));if(pvpBaseStatsCache.size===1025)return pvpBaseStatsCache;}}catch(_){}
-  const urls=['https://cdn.jsdelivr.net/gh/PokeAPI/pokeapi@master/data/v2/csv/pokemon_stats.csv','https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_stats.csv'];let last=null;
-  for(const url of urls){try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);let response;try{response=await fetch(url,{signal:controller.signal,cache:'force-cache'});}finally{clearTimeout(timer)}if(!response.ok)throw new Error('HTTP '+response.status);const csv=await response.text(),lines=csv.trim().split(/\r?\n/),headers=lines.shift().split(','),ix=Object.fromEntries(headers.map((x,i)=>[x,i])),keys={1:'hp',2:'atk',3:'def',4:'spa',5:'spd',6:'spe'},raw={};for(const line of lines){const c=line.split(','),id=Number(c[ix.pokemon_id]),stat=keys[Number(c[ix.stat_id])],value=Number(c[ix.base_stat]);if(id>=1&&id<=1025&&stat&&Number.isFinite(value)){raw[id]=raw[id]||{};raw[id][stat]=value;}}const map=validMap(raw);if(map.size!==1025)throw new Error('Base Stats ไม่ครบ '+map.size+'/1025');pvpBaseStatsCache=map;try{localStorage.setItem('pokemon_base_stats_v1',JSON.stringify({time:Date.now(),data:Object.fromEntries(map)}));}catch(_){};return map;}catch(e){last=e;}}
-  throw new Error('โหลดค่าสถานะโปเกมอนทั้ง 1,025 ตัวไม่สำเร็จ: '+(last?.message||'network error'));
- })().finally(()=>{pvpBaseStatsPending=null;});
- return pvpBaseStatsPending;
-}
 const SYNC='pk_cloud_t__'+ME;
 async function upload(ev){if(!URL_||ME==='guest'||syncBusy)return;syncBusy=true;const keys={};try{for(const k of accountKeys()){const v=S.getItem(k);if(v!==null){if(typeof v!=='string')throw new Error('ชนิดข้อมูลเซฟไม่ถูกต้อง: '+k);if(/^[\[{"]/.test(v)){try{JSON.parse(v)}catch(e){throw new Error('ข้อมูลเซฟเสียหาย: '+k)}}keys[k]=v}}if(!Object.keys(keys).length)return;let bytes=0;for(const [k,v] of Object.entries(keys)){bytes+=k.length+v.length;if(bytes>8*1024*1024)throw new Error('ขนาดเซฟเกินขีดจำกัด 8 MB')}const ct=await api('saves/'+key+'/t');if(ct&&String(ct)!==localStorage.getItem(SYNC)){if(!(ev&&ev.type==='click'&&confirm('บนคลาวด์มีเซฟที่เครื่องนี้ยังไม่ได้ซิงก์ ต้องการเขียนทับด้วยเซฟในเครื่องนี้หรือไม่')))return say('⏸️ หยุดอัปโหลด: พบเซฟอีกเวอร์ชันบนคลาวด์ กรุณาตรวจสอบก่อนเขียนทับ')}const t=Date.now();await api('saves/'+key,'PUT',{schema:2,owner:ME,keys,t});const verify=await api('saves/'+key);validateCloudPayload(verify);if(Number(verify.t)!==t)throw new Error('ตรวจสอบเซฟหลังอัปโหลดไม่ผ่าน');localStorage.setItem(SYNC,String(t));say('✅ อัปโหลดและตรวจสอบเซฟแล้ว')}catch(e){say('อัปโหลดไม่สำเร็จ: '+e.message)}finally{syncBusy=false}}
 $('ol-btn').onclick=()=>{P.hidden=!P.hidden;if(!P.hidden)render();else{clearInterval(timer);stopBattleClock();if(battlePoll){clearInterval(battlePoll);battlePoll=null;}battlePollToken++;}};
