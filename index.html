@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Pokémon Master v118: PvP direct inbox query fix + persistent Firebase URL. -->
 <!-- Pokémon Master v116: final system compatibility pass. -->
 <!-- v116: fix Arceus/Silvally Pokemon Form typing, align version metadata, and clarify Adventure form import compatibility. -->
 <!-- Integration build: v81 identity + reviewed v119 systems; see accompanying audit report. -->
@@ -14,14 +15,14 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="#15152a" name="theme-color"/>
-<meta name="app-version" content="81"/>
+<meta name="app-version" content="82"/>
 <link href="https://cdn.jsdelivr.net" rel="dns-prefetch"/>
 <link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
 <link href="https://raw.githubusercontent.com" rel="dns-prefetch"/>
 <link crossorigin="" href="https://raw.githubusercontent.com" rel="preconnect"/>
 <link href="https://pokeapi.co" rel="dns-prefetch"/>
 <link href="https://pokeapi.co" rel="preconnect"/>
-<title>Pokémon Master v81 | Nexus UI</title>
+<title>Pokémon Master v118 | Nexus UI</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <style>
 :root{--bg:#10101e;--panel:#1c1c32;--panel2:#272744;--line:#424264;--gold:#ffd76b;--muted:#b8b8d0;--text:#f6f5ff;--accent:#ff657a}
@@ -8305,7 +8306,10 @@ const RS={Common:1,Rare:2,Epic:3,Legend:4,Mystical:5,Celestial:6},MAX_TEAM=6;
 const $=i=>document.getElementById(i),P=$('ol-p');
 const rd=k=>{try{return JSON.parse(S.getItem(k)||'{}')||{}}catch(e){return{}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let URL_=('https://pokemon-game-d2464-default-rtdb.asia-southeast1.firebasedatabase.app').replace(/\/+$/,''),tab='save',timer=null,busy=false,syncBusy=false,msg='';
+const DEFAULT_DB_URL='https://pokemon-game-d2464-default-rtdb.asia-southeast1.firebasedatabase.app';
+const savedDbUrl=(()=>{try{return String(localStorage.getItem('pk_online_db')||'').trim()}catch(_){return ''}})();
+const validDbUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!!u.hostname&&!u.username&&!u.password&&!u.search&&!u.hash?u.toString().replace(/\/+$/,''):''}catch(_){return ''}};
+let URL_=validDbUrl(savedDbUrl)||validDbUrl(DEFAULT_DB_URL),tab='save',timer=null,busy=false,syncBusy=false,msg='';
 function accountKeys(){const prefix='pokemon_game_v1__'+encodeURIComponent(ME)+'__',out=new Set(KEYS);try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(prefix))out.add(k.slice(prefix.length))}}catch(e){}return [...out]}
 function validateCloudPayload(d){
   if(!d||typeof d!=='object'||Array.isArray(d)||!d.keys||typeof d.keys!=='object'||Array.isArray(d.keys))throw new Error('รูปแบบเซฟคลาวด์ไม่ถูกต้อง');
@@ -8511,32 +8515,21 @@ async fight(silent=false){
   if(battlePoll){clearInterval(battlePoll);battlePoll=null;}stopBattleClock();battlePollToken++;
   if(ME==='guest'){c.innerHTML='<p>กรุณาเข้าสู่ระบบ Trainer ก่อนใช้ PvP</p>';return;}
   let players={},rooms={};
-  // Private per-Trainer inbox/outbox: do not read the entire battleRooms collection.
-  // This avoids collection-wide read permissions and the createdAt index dependency.
+  // Read only rooms addressed to this Trainer or created by this Trainer.
+  // The query filters at Firebase itself, so the recipient does not need a separate
+  // inbox write to see an invitation and the sender does not need an outbox write.
   const loadMyBattleRooms=async()=>{
-    const userPath=encodeURIComponent(ME);
-    const [inbox,outbox]=await Promise.all([
-      api('battleInbox/'+userPath+'?orderBy=\"createdAt\"&limitToLast=60'),
-      api('battleOutbox/'+userPath+'?orderBy=\"createdAt\"&limitToLast=60')
-    ]);
-    const indexed=new Map();
-    for(const [id,entry] of [...Object.entries(inbox||{}),...Object.entries(outbox||{})]){
-      if(!entry||typeof entry!=='object')continue;
-      const prior=indexed.get(id);
-      if(!prior||Number(entry.createdAt)>Number(prior.createdAt))indexed.set(id,entry);
-    }
-    const ids=[...indexed.entries()]
-      .sort((a,b)=>(Number(b[1].createdAt)||0)-(Number(a[1].createdAt)||0))
-      .slice(0,60).map(([id])=>id);
-    const pairs=await Promise.all(ids.map(async id=>{
-      const room=await api('battleRooms/'+encodeURIComponent(id));
-      return [id,room];
-    }));
-    return Object.fromEntries(pairs.filter(([,room])=>room&&typeof room==='object'));
+    const equalTo=encodeURIComponent(JSON.stringify(ME));
+    const byRecipient='battleRooms?orderBy='+encodeURIComponent('\"to\"')+'&equalTo='+equalTo+'&limitToLast=60';
+    const byHost='battleRooms?orderBy='+encodeURIComponent('\"host\"')+'&equalTo='+equalTo+'&limitToLast=60';
+    const [incoming,outgoing]=await Promise.all([api(byRecipient),api(byHost)]);
+    const merged={...(incoming||{}),...(outgoing||{})};
+    return Object.fromEntries(Object.entries(merged).filter(([,room])=>room&&typeof room==='object'&&(room.to===ME||room.host===ME||room.guest===ME)));
   };
   try{[players,rooms]=await Promise.all([api('players'),loadMyBattleRooms()]);players=players||{};rooms=rooms||{};}
-  catch(e){if(!silent){say('โหลด PvP ไม่สำเร็จ: '+e.message+' · ตรวจสอบ Firebase Rules: battleInbox / battleOutbox / battleRooms');c.textContent='เชื่อมต่อ Firebase ไม่ได้: '+e.message+'\nกรุณาตรวจสอบ Rules ของ battleInbox, battleOutbox และ battleRooms';}return;}
+  catch(e){if(!silent){say('โหลด PvP ไม่สำเร็จ: '+e.message+' · ตรวจสอบ Firebase URL, การเข้าสู่ระบบ และ Rules ของ battleRooms');c.textContent='โหลดคำท้าไม่สำเร็จ: '+e.message+'\nตรวจสอบ Firebase URL, การเข้าสู่ระบบ และ Rules ของ battleRooms';}return;}
   const now=Date.now(),registry=window.PokemonInstanceRegistry,catalog=window.PokemonMasterMoveCatalog;
+  const firebaseHost=(()=>{try{return new URL(URL_).host}catch(_){return 'ไม่ทราบเซิร์ฟเวอร์'}})();
   let pvpBaseStats;try{pvpBaseStats=await loadPvpBaseStats();}catch(error){pvpBaseStats=new Map();if(!silent)say('⚠️ โหลดค่าสถานะโปเกมอนไม่ครบ: '+error.message+' · ยังเปิดดูห้องได้ แต่ยังเริ่มแมตช์ใหม่ไม่ได้');}
   const owned=registry?.getAll?registry.getAll({collectionOwned:true}).filter(x=>!x.legacy?.requiresProfileResolution&&!x.legacy?.legacySharedProfile):[];
   const game=(()=>{try{return JSON.parse(window.pokemonGameStorage.getItem('pokemon_gacha_cards_v3')||'{}')}catch(_){return {}}})();
@@ -8645,7 +8638,7 @@ async fight(silent=false){
   else{
     const pendingIncoming=relevant.find(([,x])=>x.to===ME&&x.state?.status==='pending');
     const latestRelevant=relevant.slice(0,12);
-    c.innerHTML=`<p>⚔️ Pokémon Battle PvP — ต่อสู้กับผู้เล่นจริงแบบผลัดเทิร์น</p><p class="ol-m">ทีมละ 1–6 ตัว · ใช้ Pokémon Instance จาก Collection · ซิงก์ HP และเทิร์นผ่าน Firebase</p>${online.length?`<select id="bt-opponent"><option value="">เลือกเพื่อนออนไลน์</option>${online.map(([n,p])=>`<option value="${escV(n)}">${escV(n)} · พลัง ${Number(p.power)||0}</option>`).join('')}</select>`:'<div class="ol-r">ยังไม่มีเพื่อนออนไลน์ · คุณยังเลือกทีมและรับคำท้าที่ส่งเข้ามาได้</div>'}${teamPicker()}<button class="ol-b" id="bt-challenge" ${owned.length&&online.length?'':'disabled'}>⚔️ ส่งคำท้าและสร้างห้อง</button><p id="bt-send-status" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffe19a;min-height:1.4em">${escV(msg||'')}</p><hr><b>คำท้า / ห้องต่อสู้ล่าสุด</b>${latestRelevant.length?latestRelevant.map(roomCard).join(''):'<p class="ol-m">ยังไม่มีห้องต่อสู้</p>'}<button class="ol-b g" id="bt-refresh-list">รีเฟรชรายชื่อและห้อง</button>`;
+    c.innerHTML=`<p>⚔️ Pokémon Battle PvP — ต่อสู้กับผู้เล่นจริงแบบผลัดเทิร์น</p><p class="ol-m">ทีมละ 1–6 ตัว · ใช้ Pokémon Instance จาก Collection · ซิงก์ HP และเทิร์นผ่าน Firebase · PvP v118 · Firebase: ${escV(firebaseHost)}</p>${online.length?`<select id="bt-opponent"><option value="">เลือกเพื่อนออนไลน์</option>${online.map(([n,p])=>`<option value="${escV(n)}">${escV(n)} · พลัง ${Number(p.power)||0}</option>`).join('')}</select>`:'<div class="ol-r">ยังไม่มีเพื่อนออนไลน์ · คุณยังเลือกทีมและรับคำท้าที่ส่งเข้ามาได้</div>'}${teamPicker()}<button class="ol-b" id="bt-challenge" ${owned.length&&online.length?'':'disabled'}>⚔️ ส่งคำท้าและสร้างห้อง</button><p id="bt-send-status" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#ffe19a;min-height:1.4em">${escV(msg||'')}</p><hr><b>คำท้า / ห้องต่อสู้ล่าสุด</b>${latestRelevant.length?latestRelevant.map(roomCard).join(''):'<p class="ol-m">ยังไม่มีห้องต่อสู้</p>'}<button class="ol-b g" id="bt-refresh-list">รีเฟรชรายชื่อและห้อง</button>`;
     bindTeamLimit('bt-team');
     const challenge=$('bt-challenge');if(challenge)challenge.onclick=async()=>{
       try {
@@ -8663,14 +8656,12 @@ async fight(silent=false){
         const room={host:ME,to:opponent,guest:'',createdAt:Date.now(),hostTeam,guestTeam:null,state:{status:'pending',turn:ME,turnNo:0,active:{host:0,guest:0},hp:{host:hostTeam.map(x=>x.maxHp)},logs:[ME+' ส่งคำท้าต่อสู้ให้ '+opponent],winner:null,updatedAt:Date.now(),lastAction:{by:ME,type:'challenge',turnNo:0}}};
         const created=await api('battleRooms','POST',room);if(!created?.name)throw new Error('Firebase ไม่ส่งรหัสห้องกลับมา');
         const roomId=String(created.name);createdRoomId=roomId;
-        const index={host:ME,to:opponent,createdAt:room.createdAt};
-        // Publish a private inbox entry for the opponent and an outbox entry for the sender.
-        await Promise.all([
-          api('battleInbox/'+encodeURIComponent(opponent)+'/'+encodeURIComponent(roomId),'PUT',index),
-          api('battleOutbox/'+encodeURIComponent(ME)+'/'+encodeURIComponent(roomId),'PUT',index)
-        ]);
+        // Read-back confirmation: report success only after Firebase returns the saved room.
+        const verified=await api('battleRooms/'+encodeURIComponent(roomId));
+        if(!verified||verified.host!==ME||verified.to!==opponent||verified.state?.status!=='pending')
+          throw new Error('สร้างห้องแล้ว แต่ตรวจสอบข้อมูลห้องกลับจาก Firebase ไม่ผ่าน');
         say('ส่งคำท้าให้ '+opponent+' แล้ว! รหัสห้อง '+roomId);await views.fight();
-      }catch(e){say((createdRoomId?'สร้างห้อง '+createdRoomId+' แล้ว แต่ส่งคำท้าไปอีกฝ่ายไม่สำเร็จ: ':'สร้างห้องไม่สำเร็จ: ')+e.message+' · ตรวจสอบ Firebase Rules ของ battleRooms, battleInbox และ battleOutbox');challenge.disabled=false;}
+      }catch(e){say((createdRoomId?'สร้างห้อง '+createdRoomId+' แล้ว แต่ส่งคำท้าไปอีกฝ่ายไม่สำเร็จ: ':'สร้างห้องไม่สำเร็จ: ')+e.message+' · ตรวจสอบ Firebase Rules ของ battleRooms (อ่าน query by host/to)');challenge.disabled=false;}
       } catch(error) {say('ส่งคำท้าไม่สำเร็จ: '+(error?.message||String(error)));challenge.disabled=false;}
     };
     $('bt-refresh-list').onclick=()=>views.fight();
@@ -8719,7 +8710,7 @@ async fight(silent=false){
     }catch(e){say('ทำรายการไม่ได้: '+e.message);btn.disabled=false;}
   });
   c.querySelectorAll('[data-bopen]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.bopen,entry=relevant.find(([k])=>k===id);if(entry)renderBattle(id,entry[1]);});
-  // Poll only this Trainer's private indexes; surface permission/network errors instead of hiding them.
+  // Poll only this Trainer's own incoming/outgoing room queries; surface errors instead of hiding them.
   battleFingerprint=JSON.stringify(relevant.map(([id,x])=>[id,x.state?.updatedAt,x.state?.status,x.state?.turnNo]));
   const pollToken=++battlePollToken;let pollBusy=false,lastPollError='';battlePoll=setInterval(async()=>{
     if(pollToken!==battlePollToken||pollBusy||P?.hidden||!document.body.contains(c))return;
@@ -8731,7 +8722,7 @@ async fight(silent=false){
       lastPollError='';
       if(fp!==battleFingerprint){battleFingerprint=fp;await views.fight(true);}
     }catch(e){
-      const problem='อัปเดตคำท้าไม่สำเร็จ: '+e.message+' · ตรวจสอบ Rules ของ battleInbox / battleOutbox / battleRooms';
+      const problem='อัปเดตคำท้าไม่สำเร็จ: '+e.message+' · ตรวจสอบ Rules ของ battleRooms และ Index host/to';
       if(problem!==lastPollError){say(problem);lastPollError=problem;}
     }finally{pollBusy=false;}
   },5000);
